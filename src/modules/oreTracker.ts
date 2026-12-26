@@ -377,7 +377,7 @@ export const oreTrackerModule: AtlasModule = {
       if (!meta.lastSyncAt) {
         freshnessPill.className = "freshness-pill danger";
         freshnessPill.textContent = "尚未同步数据";
-      } else if (ageMin <= 5) {
+      } else if (ageMin <= 8) {
         freshnessPill.className = "freshness-pill ok mono";
         freshnessPill.textContent = `数据 ${fmtClock(meta.lastSyncAt)} · ${fmtRelativeAgo(meta.lastSyncAt, now)}`;
       } else if (ageMin <= 15) {
@@ -394,7 +394,7 @@ export const oreTrackerModule: AtlasModule = {
           ? `快照停留在 ${fmtClock(meta.lastSyncAt)}（${fmtRelativeAgo(meta.lastSyncAt, now)}），当前视角有 ${staleCount} 条待核实`
           : `当前视角有 ${staleCount} 条矿脉待核实`;
         freshnessText.textContent =
-          "已过预计刷新 >1 分钟或快照超 5 分钟的可挖矿脉已标为「待核实」，防止误显示为可挖。提示：在矿洞发现已被挖走时可直接点该行「挖走」，手动打卡不会被旧快照覆盖。";
+          "已过预计刷新 >1 分钟或快照超 8 分钟的可挖矿脉已标为「待核实」，防止误显示为可挖。提示：在矿洞发现已被挖走时可直接点该行「挖走」，手动打卡不会被旧快照覆盖。";
       } else {
         freshnessBanner.hidden = true;
       }

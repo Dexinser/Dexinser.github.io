@@ -182,7 +182,7 @@ test("parserCore handles real V2EX depletedAt/respawnAt/now payload and sanitize
   }
 });
 
-test("classifyVeinStatus transitions old snapshots to stale strictly after 60s/5m", () => {
+test("classifyVeinStatus transitions old snapshots to stale strictly after 60s/8m", () => {
   const now = 1798270000000;
   assert.equal(classifyVeinStatus({ entry: null, now }).status, "unknown");
   assert.equal(
@@ -217,10 +217,18 @@ test("classifyVeinStatus transitions old snapshots to stale strictly after 60s/5
     }).status,
     "stale"
   );
-  // Synced ready snapshot >5 min old => stale!
+  // Synced ready snapshot 6 min old => still ready (within 8 min window for 6-min sync cadence)
   assert.equal(
     classifyVeinStatus({
       entry: { veinId: "a", status: "ready", updatedAt: now - 6 * 60_000, source: "state-json" },
+      now
+    }).status,
+    "ready"
+  );
+  // Synced ready snapshot >8 min old => stale!
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "ready", updatedAt: now - 9 * 60_000, source: "state-json" },
       now
     }).status,
     "stale"

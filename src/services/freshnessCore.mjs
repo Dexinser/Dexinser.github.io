@@ -1,4 +1,4 @@
-export const READY_STALE_MS = 5 * 60 * 1000; // Synced "ready" becomes stale after 5 min
+export const READY_STALE_MS = 8 * 60 * 1000; // Synced "ready" becomes stale after 8 min (matches 6-min sync cadence)
 export const MANUAL_READY_STALE_MS = 10 * 60 * 1000; // Manual "ready" becomes stale after 10 min
 export const EXPIRED_COOLING_GRACE_MS = 60 * 1000; // 1 min past expected respawn => stale
 

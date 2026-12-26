@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798293196306,
-  "serverNow": 1798293196.3058474,
+  "syncedAt": 1798293555350,
+  "serverNow": 1798293555.3501217,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -95,32 +95,32 @@
       "respawnAt": 1798293857
     },
     "aldanore-t3-v1": {
-      "depletedAt": 1798289770,
-      "respawnAt": 1798293370
+      "depletedAt": 1798293373,
+      "respawnAt": 1798296973
     },
     "aldanore-t3-v2": {
-      "depletedAt": 1798289665,
-      "respawnAt": 1798293265
+      "depletedAt": 1798293268,
+      "respawnAt": 1798296868
     },
     "aldanore-t3-v3": {
-      "depletedAt": 1798289702,
-      "respawnAt": 1798293302
+      "depletedAt": 1798293304,
+      "respawnAt": 1798296904
     },
     "aldanore-t3-v4": {
-      "depletedAt": 1798289736,
-      "respawnAt": 1798293336
+      "depletedAt": 1798293339,
+      "respawnAt": 1798296939
     },
     "aldanore-t3-v5": {
-      "depletedAt": 1798289828,
-      "respawnAt": 1798293428
+      "depletedAt": 1798293431,
+      "respawnAt": 1798297031
     },
     "aldanore-t3-v6": {
-      "depletedAt": 1798289853,
-      "respawnAt": 1798293453
+      "depletedAt": 1798293456,
+      "respawnAt": 1798297056
     },
     "aldanore-t3-v7": {
-      "depletedAt": 1798289870,
-      "respawnAt": 1798293470
+      "depletedAt": 1798293473,
+      "respawnAt": 1798297073
     },
     "aldanore-t4-v1": {
       "depletedAt": 1798291046,
@@ -434,41 +434,9 @@
       "depletedAt": 1798290763,
       "respawnAt": 1798294363
     },
-    "narondo-t3-v1": {
-      "depletedAt": 1798289781,
-      "respawnAt": 1798293381
-    },
-    "narondo-t3-v2": {
-      "depletedAt": 1798289814,
-      "respawnAt": 1798293414
-    },
     "narondo-t3-v3": {
       "depletedAt": 1798290887,
       "respawnAt": 1798294487
-    },
-    "narondo-t3-v4": {
-      "depletedAt": 1798289828,
-      "respawnAt": 1798293428
-    },
-    "narondo-t3-v5": {
-      "depletedAt": 1798289836,
-      "respawnAt": 1798293436
-    },
-    "narondo-t3-v6": {
-      "depletedAt": 1798289844,
-      "respawnAt": 1798293444
-    },
-    "narondo-t3-v7": {
-      "depletedAt": 1798289852,
-      "respawnAt": 1798293452
-    },
-    "narondo-t3-v8": {
-      "depletedAt": 1798289859,
-      "respawnAt": 1798293459
-    },
-    "narondo-t3-v9": {
-      "depletedAt": 1798289869,
-      "respawnAt": 1798293469
     },
     "narondo-t4-v1": {
       "depletedAt": 1798291072,

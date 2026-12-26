@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798324103281,
-  "serverNow": 1798324103.2806988,
+  "syncedAt": 1798324466874,
+  "serverNow": 1798324466.874113,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -233,6 +233,10 @@
     "narondo-t1-v3": {
       "depletedAt": 1798324056,
       "respawnAt": 1798327656
+    },
+    "narondo-t1-v4": {
+      "depletedAt": 1798324466,
+      "respawnAt": 1798328066
     }
   },
   "gold": {}

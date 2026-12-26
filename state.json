@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798297555434,
-  "serverNow": 1798297555.433554,
+  "syncedAt": 1798297932029,
+  "serverNow": 1798297932.0288665,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -61,10 +61,6 @@
     "aldanore-t1-v9": {
       "depletedAt": 1798295322,
       "respawnAt": 1798298922
-    },
-    "aldanore-t2-v1": {
-      "depletedAt": 1798294328,
-      "respawnAt": 1798297928
     },
     "aldanore-t2-v2": {
       "depletedAt": 1798294339,
@@ -414,45 +410,41 @@
       "depletedAt": 1798294619,
       "respawnAt": 1798298219
     },
-    "narondo-t2-v1": {
-      "depletedAt": 1798294233,
-      "respawnAt": 1798297833
-    },
-    "narondo-t2-v2": {
-      "depletedAt": 1798294249,
-      "respawnAt": 1798297849
-    },
     "narondo-t3-v1": {
-      "depletedAt": 1798294048,
-      "respawnAt": 1798297648
+      "depletedAt": 1798297799,
+      "respawnAt": 1798301399
     },
     "narondo-t3-v2": {
-      "depletedAt": 1798294064,
-      "respawnAt": 1798297664
+      "depletedAt": 1798297805,
+      "respawnAt": 1798301405
+    },
+    "narondo-t3-v3": {
+      "depletedAt": 1798297811,
+      "respawnAt": 1798301411
     },
     "narondo-t3-v4": {
-      "depletedAt": 1798294080,
-      "respawnAt": 1798297680
+      "depletedAt": 1798297817,
+      "respawnAt": 1798301417
     },
     "narondo-t3-v5": {
-      "depletedAt": 1798294095,
-      "respawnAt": 1798297695
+      "depletedAt": 1798297822,
+      "respawnAt": 1798301422
     },
     "narondo-t3-v6": {
-      "depletedAt": 1798294111,
-      "respawnAt": 1798297711
+      "depletedAt": 1798297828,
+      "respawnAt": 1798301428
     },
     "narondo-t3-v7": {
-      "depletedAt": 1798294128,
-      "respawnAt": 1798297728
+      "depletedAt": 1798297833,
+      "respawnAt": 1798301433
     },
     "narondo-t3-v8": {
-      "depletedAt": 1798294145,
-      "respawnAt": 1798297745
+      "depletedAt": 1798297840,
+      "respawnAt": 1798301440
     },
     "narondo-t3-v9": {
-      "depletedAt": 1798294161,
-      "respawnAt": 1798297761
+      "depletedAt": 1798297846,
+      "respawnAt": 1798301446
     }
   },
   "gold": {}

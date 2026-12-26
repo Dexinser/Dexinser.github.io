@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798320469271,
-  "serverNow": 1798320469.270756,
+  "syncedAt": 1798320831906,
+  "serverNow": 1798320831.9059381,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -97,18 +97,6 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798319021,
       "respawnAt": 1798322621
-    },
-    "aldanore-t1-v10": {
-      "depletedAt": 1798316963,
-      "respawnAt": 1798320563
-    },
-    "aldanore-t1-v11": {
-      "depletedAt": 1798316919,
-      "respawnAt": 1798320519
-    },
-    "aldanore-t1-v9": {
-      "depletedAt": 1798316943,
-      "respawnAt": 1798320543
     },
     "aldanore-t3-v1": {
       "depletedAt": 1798318592,

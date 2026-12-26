@@ -1,3 +1,4 @@
+import liveStateSnapshot from "../data/liveStateSnapshot.json";
 import type {
   AppSettings,
   EntrySource,
@@ -7,6 +8,8 @@ import type {
   VeinStatus
 } from "../types/world";
 import { playDepartAlert, playPreAimAlert } from "./sound";
+import { parseWorldStateInput } from "./stateParser";
+import { worldData } from "./worldData";
 
 const STATE_KEY = "v2ex_world_atlas_state_v1";
 const SETTINGS_KEY = "v2ex_world_atlas_settings_v1";
@@ -73,6 +76,50 @@ class StateStore {
     }
     this.settings = { ...DEFAULT_SETTINGS, ...readStorage<Partial<AppSettings>>(SETTINGS_KEY, {}) };
     this.meta = { ...DEFAULT_META, ...readStorage<Partial<SyncMeta>>(META_KEY, {}) };
+    this.hydrateFromBundledLiveSnapshot();
+  }
+
+  private hydrateFromBundledLiveSnapshot(): void {
+    const snap = liveStateSnapshot as {
+      syncedAt?: number;
+      serverNow?: number;
+      coveredTunnels?: string[];
+      ore?: Record<string, { depletedAt?: number; respawnAt?: number }>;
+      gold?: Record<string, unknown>;
+    };
+    if (!snap || typeof snap.syncedAt !== "number" || !snap.ore) return;
+    if (Object.keys(snap.ore).length === 0) return;
+
+    const currentSyncAt = this.meta.lastSyncAt ?? 0;
+    if (snap.syncedAt <= currentSyncAt) return;
+
+    const report = parseWorldStateInput(
+      { ore: snap.ore, gold: snap.gold ?? {}, now: snap.serverNow },
+      {
+        knownVeinIds: worldData.allVeinIds,
+        veinToTunnel: worldData.veinToTunnel,
+        coveredTunnels: snap.coveredTunnels ?? worldData.allTunnelIds,
+        respawnMinutes: this.settings.defaultRespawnMin,
+        source: "state-json"
+      }
+    );
+
+    if (report.entries.length === 0) return;
+
+    this.entries.clear();
+    this.alerted90.clear();
+    this.alerted15.clear();
+    for (const e of report.entries) {
+      this.entries.set(e.veinId, e);
+    }
+    this.meta = {
+      lastSyncAt: snap.syncedAt,
+      lastSource: "state-json",
+      lastSummary: `预置快照：冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
+      extraSections: report.extraSections
+    };
+    this.persistEntries();
+    writeStorage(META_KEY, this.meta);
   }
 
   subscribe(fn: () => void): () => void {

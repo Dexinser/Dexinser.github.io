@@ -4,6 +4,8 @@ import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
 import { el } from "../utils/dom";
 
+const MAX_TUNNELS_PER_REQ = 8;
+
 export interface SyncDialogOptions {
   dialog: HTMLDialogElement;
   bodyHost: HTMLElement;
@@ -15,7 +17,17 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   const { dialog, bodyHost, prefill = "", showToast } = opts;
   bodyHost.replaceChildren();
 
-  const selectedTunnels = new Set<string>(worldData.allTunnelIds);
+  const batch1 = [
+    ...(worldData.byIslandSlug.get("aldanore")?.tunnels ?? []),
+    ...(worldData.byIslandSlug.get("anarnore")?.tunnels ?? [])
+  ];
+  const batch2 = [
+    ...(worldData.byIslandSlug.get("narondo")?.tunnels ?? []),
+    ...(worldData.byIslandSlug.get("helkanore")?.tunnels ?? [])
+  ];
+
+  // Default to Batch 1 (6 tunnels <= 8 limit) so clicking immediately returns HTTP 200
+  const selectedTunnels = new Set<string>(batch1);
   let lastReport: ParsedStateReport | null = null;
   let applyMode: "merge" | "replace" = "merge";
   let inferMissingReady = true;
@@ -27,30 +39,70 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   bodyHost.appendChild(head);
 
   const hint = el("div", { className: "banner" },
-    el("div", { className: "banner-title", textContent: "为什么需要“一键打开 + 粘贴”？" }),
+    el("div", { className: "banner-title", textContent: "官方单次最多查 8 条矿道（分 2 批粘贴即可全图更新）" }),
     el("div", { className: "small muted" },
-      "官方接口 edge.v2ex.com/world/state 需要你本人的 V2EX 登录 Cookie 且未开放跨域 CORS。打开下面链接 → 全选复制（Cmd+A / Cmd+C）→ 回到本页直接 Cmd+V 即可秒速解析并同步 120 条矿脉！"
+      "edge.v2ex.com/world/state 一次传超过 8 条矿道会返回 400 bad-request。点「第 1 批（主岛+太阳岛 6 洞）」复制粘贴合并，再点「第 2 批（火岛+冰岛 8 洞）」粘贴合并，10 秒即可同步全图 120 脉！"
     )
   );
   bodyHost.appendChild(hint);
 
   // Tunnel scope picker
   const scopeBox = el("div", { className: "field" });
-  const scopeLabel = el("label", { textContent: "Step 1：选择要查询的矿道（默认全部 14 条）" });
+  const scopeLabel = el("label", { textContent: "Step 1：选择要查询的矿道（建议分 2 批，每批 ≤ 8 条）" });
   const presetRow = el("div", { className: "btn-group" });
   const checkGrid = el("div", { className: "checkbox-grid", style: "margin-top:6px;" });
+  const linkRow = el("div", { className: "btn-group", style: "margin-top:8px;" });
+  const limitWarn = el("div", { className: "small", style: "margin-top:4px;" });
   const checkMap = new Map<string, HTMLInputElement>();
-
-  const stateLink = el("a", {
-    className: "btn primary",
-    target: "_blank",
-    rel: "noopener noreferrer",
-    textContent: "在新标签页打开官方 /world/state"
-  });
 
   function updateLink(): void {
     const list = Array.from(selectedTunnels);
-    stateLink.setAttribute("href", worldData.buildOfficialStateUrl(list.length ? list : undefined));
+    linkRow.replaceChildren();
+    limitWarn.replaceChildren();
+
+    if (list.length === 0) {
+      linkRow.appendChild(el("span", { className: "small muted", textContent: "请至少选择 1 条矿道" }));
+      return;
+    }
+
+    if (list.length <= MAX_TUNNELS_PER_REQ) {
+      linkRow.appendChild(
+        el("a", {
+          className: "btn primary",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          href: worldData.buildOfficialStateUrl(list),
+          textContent: `打开官方 /world/state（已选 ${list.length} 洞）`
+        })
+      );
+    } else {
+      const part1 = list.slice(0, MAX_TUNNELS_PER_REQ);
+      const part2 = list.slice(MAX_TUNNELS_PER_REQ);
+      limitWarn.appendChild(
+        el("span", {
+          className: "badge badge-imminent",
+          textContent: `官方单次上限 ${MAX_TUNNELS_PER_REQ} 条矿道，当前选了 ${list.length} 条（直接请求会 400），请分两次点开：`
+        })
+      );
+      linkRow.appendChild(
+        el("a", {
+          className: "btn primary",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          href: worldData.buildOfficialStateUrl(part1),
+          textContent: `打开前 ${part1.length} 条`
+        })
+      );
+      linkRow.appendChild(
+        el("a", {
+          className: "btn warn-btn",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          href: worldData.buildOfficialStateUrl(part2),
+          textContent: `打开剩余 ${part2.length} 条`
+        })
+      );
+    }
   }
 
   function applyPreset(tunnelIds: string[]): void {
@@ -63,7 +115,8 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
     runPreview();
   }
 
-  presetRow.appendChild(el("button", { type: "button", className: "btn sm", textContent: "全图 14 洞", onclick: () => applyPreset(worldData.allTunnelIds) }));
+  presetRow.appendChild(el("button", { type: "button", className: "btn sm primary", textContent: "第 1 批：主岛+太阳岛 (6洞)", onclick: () => applyPreset(batch1) }));
+  presetRow.appendChild(el("button", { type: "button", className: "btn sm", textContent: "第 2 批：火岛+冰岛 (8洞)", onclick: () => applyPreset(batch2) }));
   for (const isl of worldData.miningIslands) {
     presetRow.appendChild(
       el("button", {
@@ -76,7 +129,7 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   }
 
   for (const t of worldData.tunnels) {
-    const cb = el("input", { type: "checkbox", checked: true });
+    const cb = el("input", { type: "checkbox", checked: selectedTunnels.has(t.id) });
     cb.addEventListener("change", () => {
       if (cb.checked) selectedTunnels.add(t.id);
       else selectedTunnels.delete(t.id);
@@ -94,7 +147,8 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   scopeBox.appendChild(scopeLabel);
   scopeBox.appendChild(presetRow);
   scopeBox.appendChild(checkGrid);
-  scopeBox.appendChild(el("div", { className: "btn-group", style: "margin-top:8px;" }, stateLink));
+  scopeBox.appendChild(limitWarn);
+  scopeBox.appendChild(linkRow);
   bodyHost.appendChild(scopeBox);
 
   // Paste & Drop zone
@@ -102,7 +156,7 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   const textarea = el("textarea", {
     className: "input",
     rows: 7,
-    placeholder: "Step 2：在这里粘贴 /world/state 返回的 JSON，或拖入 .json 文件（支持任意时间字段：Unix秒/毫秒、剩余秒、ISO时间、mined_at）"
+    placeholder: "Step 2：在这里粘贴 /world/state 返回的 JSON，或拖入 .json 文件（已精确适配 depletedAt / respawnAt / now）"
   });
   textarea.value = prefill;
 
@@ -137,7 +191,7 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
     runPreview();
   });
   const modeSelect = el("select", { className: "input", "aria-label": "应用方式" },
-    el("option", { value: "merge", textContent: "合并更新（保留其他矿脉）" }),
+    el("option", { value: "merge", textContent: "合并更新（推荐：分批粘贴不覆盖）" }),
     el("option", { value: "replace", textContent: "全量覆盖" })
   );
   modeSelect.addEventListener("change", () => {

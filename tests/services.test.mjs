@@ -140,3 +140,37 @@ test("economyData module defines valid Ada items and money routes", () => {
   assert.ok(econText.includes("180 ~ 250 铜/h"));
   assert.ok(econText.includes("500 ~ 1,000 铜/h"));
 });
+
+test("parserCore handles real V2EX depletedAt/respawnAt/now payload and sanitized liveStateSnapshot", () => {
+  const livePayload = {
+    ore: {
+      "aldanore-t1-v1": { depletedAt: 1798258987, respawnAt: 1798262587 }
+    },
+    gold: {},
+    now: 1798260235.9
+  };
+  const r = parseWorldStateInput(livePayload, {
+    knownVeinIds: allVeinIds,
+    veinToTunnel,
+    coveredTunnels: ["aldanore-t1"]
+  });
+  assert.equal(r.coolingCount, 1);
+  assert.equal(r.readyInferredCount, 10);
+  const v1 = r.entries.find((e) => e.veinId === "aldanore-t1-v1");
+  assert.equal(v1?.readyAt, 1798262587000);
+
+  const snapPath = path.resolve(__dirname, "../src/data/liveStateSnapshot.json");
+  const snapRaw = fs.readFileSync(snapPath, "utf-8");
+  for (const forbidden of ["PB3_SESSION", "cf_clearance", "A2O", "A2="]) {
+    assert.ok(!snapRaw.includes(forbidden), `Sensitive key ${forbidden} must never appear in snapshot`);
+  }
+  const snap = JSON.parse(snapRaw);
+  assert.equal(snap.coveredTunnels.length, 14);
+  const full = parseWorldStateInput(snap, {
+    knownVeinIds: allVeinIds,
+    veinToTunnel,
+    coveredTunnels: snap.coveredTunnels
+  });
+  assert.equal(full.entries.length, 120);
+  assert.equal(full.coolingCount + full.readyExplicitCount + full.readyInferredCount, 120);
+});

@@ -1,5 +1,5 @@
 const CONTAINER_KEYS = ["ore", "ores", "veins", "cooldowns", "mining", "nodes"];
-const KNOWN_AUX_SECTIONS = ["trees", "drops", "fires", "campfires", "boats", "ferry", "airship", "players", "shop", "works", "notices", "weather"];
+const KNOWN_AUX_SECTIONS = ["tree", "trees", "drops", "patches", "mine", "fires", "campfires", "boats", "gold", "ferry", "airship", "players", "shop", "works", "notices", "weather"];
 
 const READY_TS_KEYS = [
   "ready_at",
@@ -324,6 +324,12 @@ export function parseWorldStateInput(rawInput, options) {
   const topUsedKey = container && !container.key.startsWith("$") ? container.key.split(".")[0] : null;
   const extraSections = collectExtraSections(root, topUsedKey);
 
+  // Align relative/status checks to server clock `root.now` when provided
+  let effectiveNow = now;
+  if (isPlainObject(root) && typeof root.now === "number" && Number.isFinite(root.now)) {
+    effectiveNow = root.now >= 1e12 ? root.now : root.now >= 1e9 ? root.now * 1000 : now;
+  }
+
   const entryMap = new Map();
   const unknownKeys = [];
   let readyExplicitCount = 0;
@@ -340,7 +346,7 @@ export function parseWorldStateInput(rawInput, options) {
           if (unknownKeys.length < 30) unknownKeys.push(vid);
           continue;
         }
-        const parsed = parseVeinValue(item, now, respawnMs);
+        const parsed = parseVeinValue(item, effectiveNow, respawnMs);
         if (!parsed) {
           if (unknownKeys.length < 30) unknownKeys.push(`${vid} (未识别时间字段)`);
           continue;
@@ -359,7 +365,7 @@ export function parseWorldStateInput(rawInput, options) {
           if (unknownKeys.length < 30) unknownKeys.push(vid);
           continue;
         }
-        const parsed = parseVeinValue(val, now, respawnMs);
+        const parsed = parseVeinValue(val, effectiveNow, respawnMs);
         if (!parsed) {
           if (unknownKeys.length < 30) unknownKeys.push(`${vid} (未识别时间字段)`);
           continue;

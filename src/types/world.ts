@@ -1,0 +1,206 @@
+export type Biome = "temperate" | "desert" | "volcanic";
+
+export type VeinStatus = "ready" | "imminent" | "cooling" | "unknown";
+
+export type EntrySource = "state-json" | "manual" | "share" | "remote-api";
+
+export type ThemePreference = "system" | "light" | "dark";
+
+export interface HarbourPier {
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+  yaw: number;
+  y: number;
+}
+
+export interface Harbour {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  pier?: HarbourPier;
+}
+
+export interface IslandCounts {
+  chunks: number;
+  trees: number;
+  rocks: number;
+  tunnels: number;
+  veins: number;
+  lots: number;
+}
+
+export interface Island {
+  id: number;
+  slug: string;
+  name: string;
+  meaning: string;
+  biome: Biome;
+  center: [number, number];
+  extent: [number, number];
+  peak: number;
+  top: number;
+  bounds: [number, number, number, number];
+  harbour: Harbour;
+  tunnels: string[];
+  counts: IslandCounts;
+}
+
+export interface TunnelMouth {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+export interface Tunnel {
+  id: string;
+  short: string;
+  islandId: number;
+  islandSlug: string;
+  mouth: TunnelMouth;
+  width: number;
+  height: number;
+  length: number;
+  veinCount: number;
+  path: Array<[number, number, number]>;
+  veinIds: string[];
+}
+
+export interface Vein {
+  id: string;
+  tunnelId: string;
+  islandId: number;
+  islandSlug: string;
+  label: string;
+  order: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  item: string;
+  depth: number;
+}
+
+export interface TunnelDistancePair {
+  from: string;
+  to: string;
+  fromShort: string;
+  toShort: string;
+  distance: number;
+}
+
+export interface AreaOutline {
+  x: number;
+  z: number;
+  outline: Array<[number, number]>;
+}
+
+export interface TownInfo {
+  island: number;
+  name: string;
+  area: AreaOutline;
+}
+
+export interface ReserveInfo {
+  id: string;
+  name: string;
+  kind: string;
+  island: number;
+  x: number;
+  z: number;
+  radius: number;
+}
+
+export interface WorldSnapshot {
+  version: number;
+  syncedAt: string;
+  sourceBaseUrl: string;
+  worldSize: number;
+  spawn: TunnelMouth & { island: number };
+  city: { island: number; area: AreaOutline } | null;
+  towns: TownInfo[];
+  reserves: ReserveInfo[];
+  counts: IslandCounts;
+  islands: Island[];
+  tunnels: Tunnel[];
+  veins: Vein[];
+  tunnelDistances: Record<string, TunnelDistancePair[]>;
+}
+
+export interface VeinRuntimeEntry {
+  veinId: string;
+  status: "ready" | "cooling";
+  readyAt?: number;
+  updatedAt: number;
+  source: EntrySource;
+  note?: string;
+}
+
+export interface AppSettings {
+  theme: ThemePreference;
+  defaultRespawnMin: number;
+  imminentThresholdSec: number;
+  soundEnabled: boolean;
+  alert90Enabled: boolean;
+  alert15Enabled: boolean;
+  remoteApiUrl: string;
+  pollIntervalSec: number;
+  showUnknownInQueue: boolean;
+}
+
+export interface ExtraSectionInfo {
+  key: string;
+  type: "array" | "object" | "primitive";
+  count: number;
+}
+
+export interface ParsedSample {
+  veinId: string;
+  status: "ready" | "cooling";
+  readyAt?: number;
+}
+
+export interface ParsedStateReport {
+  entries: VeinRuntimeEntry[];
+  recognizedCount: number;
+  readyInferredCount: number;
+  coolingCount: number;
+  readyExplicitCount: number;
+  unknownKeys: string[];
+  extraSections: ExtraSectionInfo[];
+  sampleRecognized: ParsedSample[];
+  detectedContainer: string | null;
+  error?: string;
+}
+
+export interface SyncMeta {
+  lastSyncAt: number | null;
+  lastSource: EntrySource | null;
+  lastSummary: string;
+  extraSections: ExtraSectionInfo[];
+}
+
+export interface ModuleContext {
+  container: HTMLElement;
+  onNavigateModule: (moduleId: string) => void;
+  onOpenSyncDialog: (prefill?: string) => void;
+  onOpenSettingsDialog: () => void;
+  showToast: (message: string, tone?: "info" | "ok" | "warn" | "danger") => void;
+}
+
+export interface AtlasModuleHandle {
+  updateTick?: (now: number) => void;
+  onStateChange?: () => void;
+  onShow?: () => void;
+  destroy?: () => void;
+}
+
+export interface AtlasModule {
+  id: string;
+  title: string;
+  description: string;
+  mount: (ctx: ModuleContext) => AtlasModuleHandle | void;
+}

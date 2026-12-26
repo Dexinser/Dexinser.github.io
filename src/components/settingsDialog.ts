@@ -1,0 +1,169 @@
+import type { ThemePreference } from "../types/world";
+import { remotePoller } from "../services/remotePoller";
+import { playPreAimAlert } from "../services/sound";
+import { stateStore } from "../services/stateStore";
+import { worldData } from "../services/worldData";
+import { el } from "../utils/dom";
+
+export interface SettingsDialogOptions {
+  dialog: HTMLDialogElement;
+  bodyHost: HTMLElement;
+  applyTheme: (theme: ThemePreference) => void;
+  showToast: (msg: string, tone?: "info" | "ok" | "warn" | "danger") => void;
+}
+
+export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
+  const { dialog, bodyHost, applyTheme, showToast } = opts;
+  bodyHost.replaceChildren();
+  const s = stateStore.getSettings();
+
+  bodyHost.appendChild(
+    el("div", { className: "modal-head" },
+      el("h2", { id: "settings-dialog-title", textContent: "设置与扩展数据源" }),
+      el("button", { type: "button", className: "btn sm", textContent: "关闭", onclick: () => dialog.close() })
+    )
+  );
+
+  // Theme (3-state: system / light / dark)
+  const themeSel = el("select", { id: "set-theme", className: "input" },
+    el("option", { value: "system", textContent: `跟随系统（当前${matchMedia("(prefers-color-scheme: dark)").matches ? "深色" : "浅色"}）` }),
+    el("option", { value: "light", textContent: "始终浅色" }),
+    el("option", { value: "dark", textContent: "始终深色" })
+  );
+  themeSel.value = s.theme;
+
+  const respawnInput = el("input", { id: "set-respawn", className: "input mono", type: "number", min: 1, max: 720, value: s.defaultRespawnMin });
+  const imminentInput = el("input", { id: "set-imminent", className: "input mono", type: "number", min: 30, max: 1800, value: s.imminentThresholdSec });
+
+  bodyHost.appendChild(
+    el("div", { className: "form-grid-2" },
+      el("div", { className: "field" }, el("label", { for: "set-theme", textContent: "界面外观" }), themeSel),
+      el("div", { className: "field" }, el("label", { for: "set-respawn", textContent: "默认矿脉刷新分钟" }), respawnInput),
+      el("div", { className: "field" }, el("label", { for: "set-imminent", textContent: "「即将刷新」高亮阈值（秒）" }), imminentInput)
+    )
+  );
+
+  // Sound alerts
+  const soundCb = el("input", { type: "checkbox", checked: s.soundEnabled });
+  const a90Cb = el("input", { type: "checkbox", checked: s.alert90Enabled });
+  const a15Cb = el("input", { type: "checkbox", checked: s.alert15Enabled });
+
+  bodyHost.appendChild(
+    el("div", { className: "card", style: "padding:10px 12px;" },
+      el("div", { className: "card-header", style: "margin-bottom:6px;" },
+        el("strong", { textContent: "刷新提示音" }),
+        el("button", { type: "button", className: "btn sm", textContent: "试听", onclick: () => playPreAimAlert() })
+      ),
+      el("div", { className: "checkbox-grid" },
+        el("label", { className: "check-pill" }, soundCb, "启用提示音"),
+        el("label", { className: "check-pill" }, a90Cb, "-90 秒出发提醒"),
+        el("label", { className: "check-pill" }, a15Cb, "-15 秒预瞄提醒")
+      )
+    )
+  );
+
+  // Custom read-only remote polling endpoint
+  const apiUrlInput = el("input", {
+    id: "set-api-url",
+    className: "input mono",
+    type: "url",
+    value: s.remoteApiUrl,
+    placeholder: "https://your-relay.example.com/world-state"
+  });
+  const pollSecInput = el("input", {
+    id: "set-poll-sec",
+    className: "input mono",
+    type: "number",
+    min: 10,
+    max: 600,
+    value: s.pollIntervalSec
+  });
+  const pollStatusEl = el("div", { className: "small muted", textContent: remotePoller.getStatus().message });
+
+  bodyHost.appendChild(
+    el("div", { className: "card", style: "padding:10px 12px;display:grid;gap:8px;" },
+      el("strong", { textContent: "自定义只读数据源（可选 / 面向未来扩展）" }),
+      el("div", { className: "small muted", textContent: "如果日后你自己部署了允许 CORS 的中转接口，或官方开放免登录状态接口，在此填入 URL 即可自动轮询刷新。" }),
+      el("div", { className: "form-grid-2" },
+        el("div", { className: "field" }, el("label", { for: "set-api-url", textContent: "只读 JSON 接口 URL" }), apiUrlInput),
+        el("div", { className: "field" }, el("label", { for: "set-poll-sec", textContent: "轮询间隔（秒，≥10）" }), pollSecInput)
+      ),
+      el("div", { className: "toolbar" },
+        pollStatusEl,
+        el("button", {
+          type: "button",
+          className: "btn sm",
+          textContent: "立即拉取测试",
+          onclick: async () => {
+            stateStore.updateSettings({
+              remoteApiUrl: apiUrlInput.value.trim(),
+              pollIntervalSec: Math.max(10, Number(pollSecInput.value) || 30)
+            });
+            const ok = await remotePoller.fetchOnce();
+            pollStatusEl.textContent = remotePoller.getStatus().message;
+            showToast(remotePoller.getStatus().message, ok ? "ok" : "danger");
+          }
+        })
+      )
+    )
+  );
+
+  // Refresh static CDN map snapshot
+  const cdnBtn = el("button", {
+    type: "button",
+    className: "btn",
+    textContent: "从官方 CDN 更新静态地图数据",
+    onclick: async () => {
+      cdnBtn.disabled = true;
+      cdnBtn.textContent = "更新中…";
+      try {
+        const snap = await worldData.refreshStaticFromCdn();
+        showToast(`已更新静态数据：${snap.islands.length} 岛 · ${snap.tunnels.length} 矿道 · ${snap.veins.length} 矿脉`, "ok");
+        stateStore.updateSettings({});
+      } catch (err) {
+        showToast(`更新失败：${err instanceof Error ? err.message : String(err)}`, "danger");
+      } finally {
+        cdnBtn.disabled = false;
+        cdnBtn.textContent = "从官方 CDN 更新静态地图数据";
+      }
+    }
+  });
+
+  const clearBtn = el("button", {
+    type: "button",
+    className: "btn danger-btn",
+    textContent: "清空本地所有冷却记录",
+    onclick: () => {
+      stateStore.clearAll();
+      showToast("已清空全部本地冷却记录", "info");
+    }
+  });
+
+  bodyHost.appendChild(
+    el("div", { className: "toolbar" },
+      el("div", { className: "btn-group" }, cdnBtn, clearBtn),
+      el("button", {
+        type: "button",
+        className: "btn primary",
+        textContent: "保存设置",
+        onclick: () => {
+          const nextTheme = themeSel.value as ThemePreference;
+          stateStore.updateSettings({
+            theme: nextTheme,
+            defaultRespawnMin: Math.max(1, Number(respawnInput.value) || 60),
+            imminentThresholdSec: Math.max(30, Number(imminentInput.value) || 300),
+            soundEnabled: soundCb.checked,
+            alert90Enabled: a90Cb.checked,
+            alert15Enabled: a15Cb.checked,
+            remoteApiUrl: apiUrlInput.value.trim(),
+            pollIntervalSec: Math.max(10, Number(pollSecInput.value) || 30)
+          });
+          applyTheme(nextTheme);
+          remotePoller.syncWithSettings();
+          showToast("设置已保存", "ok");
+          dialog.close();
+        }
+      })
+    )
+  );
+}

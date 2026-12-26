@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { parseWorldStateInput } from "../src/services/parserCore.mjs";
+import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const snapshot = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, "../src/data/worldSnapshot.json"), "utf-8")
+);
+
+const allVeinIds = snapshot.veins.map((v) => v.id);
+const veinToTunnel = Object.fromEntries(snapshot.veins.map((v) => [v.id, v.tunnelId]));
+const veinIndexById = Object.fromEntries(snapshot.veins.map((v, i) => [v.id, i]));
+const veinIdByIndex = snapshot.veins.map((v) => v.id);
+
+test("worldSnapshot.json contains exact 7 islands, 14 tunnels, and 120 veins", () => {
+  assert.equal(snapshot.islands.length, 7);
+  assert.equal(snapshot.tunnels.length, 14);
+  assert.equal(snapshot.veins.length, 120);
+
+  for (const t of snapshot.tunnels) {
+    assert.ok(t.length > 0, `tunnel ${t.id} should have positive length`);
+    assert.ok(t.path.length >= 2, `tunnel ${t.id} should have path polyline`);
+  }
+  for (const v of snapshot.veins) {
+    assert.ok(v.depth > 0, `vein ${v.id} should have positive depth`);
+    assert.ok(veinToTunnel[v.id], `vein ${v.id} should link to a tunnel`);
+  }
+});
+
+test("parserCore handles object map with Unix seconds, Unix ms, remaining seconds, ISO string, and 0=ready", () => {
+  const now = 1798250000000;
+  const payload = {
+    ore: {
+      "aldanore-t1-v1": Math.floor(now / 1000) + 1200, // Unix s (+20m)
+      "aldanore-t1-v2": now + 1800 * 1000, // Unix ms (+30m)
+      "aldanore-t1-v3": 600, // remaining sec (+10m)
+      "aldanore-t1-v4": new Date(now + 300 * 1000).toISOString(), // ISO (+5m)
+      "aldanore-t1-v5": 0 // ready now
+    },
+    boats: [{ id: "b1" }],
+    trees: { cut: 2 }
+  };
+
+  const report = parseWorldStateInput(payload, {
+    knownVeinIds: allVeinIds,
+    veinToTunnel,
+    coveredTunnels: ["aldanore-t1"],
+    now
+  });
+
+  assert.equal(report.detectedContainer, "ore");
+  assert.equal(report.coolingCount, 4);
+  assert.equal(report.readyExplicitCount, 1);
+  // aldanore-t1 has 11 veins total; 5 explicit => 6 inferred ready
+  assert.equal(report.readyInferredCount, 6);
+  assert.equal(report.entries.length, 11);
+  assert.equal(report.extraSections.length, 2);
+
+  const byId = new Map(report.entries.map((e) => [e.veinId, e]));
+  assert.equal(byId.get("aldanore-t1-v1").readyAt, (Math.floor(now / 1000) + 1200) * 1000);
+  assert.equal(byId.get("aldanore-t1-v2").readyAt, now + 1800 * 1000);
+  assert.equal(byId.get("aldanore-t1-v3").readyAt, now + 600 * 1000);
+  assert.equal(byId.get("aldanore-t1-v4").readyAt, now + 300 * 1000);
+  assert.equal(byId.get("aldanore-t1-v5").status, "ready");
+  assert.equal(byId.get("aldanore-t1-v11").status, "ready");
+});
+
+test("parserCore handles array format and mined_at timestamps", () => {
+  const now = 1798250000000;
+  const payload = {
+    data: {
+      veins: [
+        { id: "helkanore-t1-v1", mined_at: now - 20 * 60 * 1000 }, // 40m left on 60m respawn
+        { vein_id: "helkanore-t1-v2", available: true },
+        { id: "narondo-t1-v1", remaining: 120 }
+      ]
+    }
+  };
+
+  const report = parseWorldStateInput(JSON.stringify(payload), {
+    knownVeinIds: allVeinIds,
+    veinToTunnel,
+    now,
+    respawnMinutes: 60
+  });
+
+  assert.equal(report.detectedContainer, "data.veins");
+  assert.equal(report.coolingCount, 2);
+  assert.equal(report.readyExplicitCount, 1);
+
+  const byId = new Map(report.entries.map((e) => [e.veinId, e]));
+  assert.equal(byId.get("helkanore-t1-v1").readyAt, now + 40 * 60 * 1000);
+  assert.equal(byId.get("helkanore-t1-v2").status, "ready");
+  assert.equal(byId.get("narondo-t1-v1").readyAt, now + 120 * 1000);
+});
+
+test("parserCore cleanly reports signin error and invalid JSON", () => {
+  const signinReport = parseWorldStateInput('{"error":"signin"}', { knownVeinIds: allVeinIds });
+  assert.ok(signinReport.error?.includes("signin"));
+  assert.equal(signinReport.entries.length, 0);
+
+  const badJson = parseWorldStateInput("{bad json", { knownVeinIds: allVeinIds });
+  assert.ok(badJson.error?.includes("JSON"));
+  assert.equal(badJson.entries.length, 0);
+});
+
+test("shareCore round-trips entries compactly", () => {
+  const now = 1798250000000;
+  const entries = [
+    { veinId: "aldanore-t1-v1", status: "cooling", readyAt: now + 900_000, updatedAt: now, source: "manual" },
+    { veinId: "aldanore-t1-v2", status: "ready", updatedAt: now, source: "manual" },
+    { veinId: "helkanore-t4-v10", status: "cooling", readyAt: now + 3500_000, updatedAt: now, source: "state-json" }
+  ];
+
+  const hash = encodeShareHash(entries, veinIndexById, now);
+  assert.ok(hash.startsWith("#s="));
+  assert.ok(hash.length < 120, `expected compact hash, got ${hash.length} chars`);
+
+  const decoded = decodeShareHash(hash, veinIdByIndex, now);
+  assert.ok(decoded);
+  assert.equal(decoded.entries.length, 3);
+  assert.equal(decoded.entries[0].veinId, "aldanore-t1-v1");
+  assert.equal(decoded.entries[0].status, "cooling");
+  assert.equal(decoded.entries[0].readyAt, now + 900_000);
+  assert.equal(decoded.entries[1].status, "ready");
+  assert.equal(decoded.entries[2].veinId, "helkanore-t4-v10");
+  assert.equal(decoded.entries[2].readyAt, now + 3500_000);
+});
+
+test("economyData module defines valid Ada items and money routes", () => {
+  const econText = fs.readFileSync(path.resolve(__dirname, "../src/data/economyData.ts"), "utf-8");
+  for (const key of ["charcoal", "iron_ingot", "gold_ingot", "coffee_seed", "roasted_coffee", "flax_rope_sail"]) {
+    assert.ok(econText.includes(`id: "${key}"`), `economyData missing item ${key}`);
+  }
+  assert.ok(econText.includes("180 ~ 250 铜/h"));
+  assert.ok(econText.includes("500 ~ 1,000 铜/h"));
+});

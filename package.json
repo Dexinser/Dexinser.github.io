@@ -1,0 +1,20 @@
+{
+  "name": "v2ex-world-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Shareable, extensible V2EX WORLD Ore Atlas & Cooldown Monitor",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "sync-data": "node scripts/sync-static-world.mjs",
+    "publish:master": "node scripts/publish-master.mjs --push",
+    "test": "node --test tests/services.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

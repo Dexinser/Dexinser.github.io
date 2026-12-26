@@ -38,19 +38,20 @@ jobs:
         env:
           HAS_SECRET: ${{ secrets.V2EX_WORLD_COOKIE != '' }}
           DATA_CHANGED: ${{ steps.fetch.outputs.data_changed }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ -z "$(git status --porcelain state.json)" ]; then
             echo "No changes to state.json"
             exit 0
           fi
 
-          # Avoid noisy timestamp-only commits more often than every 12 minutes
-          if [ "$DATA_CHANGED" != "true" ]; then
+          # Always push on manual workflow_dispatch; on schedule, skip unchanged pushes <5m apart
+          if [ "$EVENT_NAME" != "workflow_dispatch" ] && [ "$DATA_CHANGED" != "true" ]; then
             LAST_TS=$(git log -1 --format=%ct -- state.json 2>/dev/null || echo 0)
             NOW_TS=$(date +%s)
             AGE=$((NOW_TS - LAST_TS))
-            if [ "$AGE" -lt 720 ]; then
-              echo "Ore data unchanged and last state.json commit was ${AGE}s ago (<720s), skipping push."
+            if [ "$AGE" -lt 300 ]; then
+              echo "Ore data unchanged and last state.json commit was ${AGE}s ago (<300s), skipping push."
               git checkout -- state.json
               exit 0
             fi

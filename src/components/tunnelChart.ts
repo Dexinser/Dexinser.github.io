@@ -20,6 +20,26 @@ export interface TunnelChartCallbacks {
   onBackIsland: () => void;
 }
 
+export const ISLAND_CN: Record<string, string> = {
+  aldanore: "树之地",
+  anarnore: "日之地",
+  narondo: "火之石",
+  helkanore: "冰之地",
+  laiquahresta: "绿岸",
+  ehtele: "水泉",
+  "tol-lome": "暮岛"
+};
+
+export const ISLAND_SHORT_CN: Record<string, string> = {
+  aldanore: "树",
+  anarnore: "日",
+  narondo: "火",
+  helkanore: "冰",
+  laiquahresta: "绿",
+  ehtele: "泉",
+  "tol-lome": "暮"
+};
+
 const STATUS_COLORS: Record<VeinStatus, string> = {
   ready: "var(--ready)",
   imminent: "var(--imminent)",
@@ -33,6 +53,68 @@ function islandColor(island: Island): string {
   if (island.biome === "desert") return "var(--biome-desert)";
   if (island.biome === "volcanic") return "var(--biome-volcanic)";
   return "var(--biome-temperate)";
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function formatTunnelVeinTag(status: VeinStatus, remainingMs: number, depth: number): string {
+  if (status === "ready") return "可挖";
+  if (status === "stale") return "待核实";
+  if (status === "unknown") return `${depth}m`;
+  return fmtRemaining(remainingMs);
+}
+
+/**
+ * Simple 2D box de-collision pass so tunnel mouth badges never overlap each other.
+ */
+function resolveBoxCollisions(
+  boxes: Array<{ x: number; y: number; w: number; h: number }>,
+  W: number,
+  H: number
+): void {
+  const padX = 12;
+  const padTop = 24;
+  const padBottom = 14;
+  for (let iter = 0; iter < 12; iter++) {
+    let moved = false;
+    for (let i = 0; i < boxes.length; i++) {
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const b = boxes[j];
+        const overlapX = (a.w + b.w) / 2 + 8 - Math.abs(a.x - b.x);
+        const overlapY = (a.h + b.h) / 2 + 6 - Math.abs(a.y - b.y);
+        if (overlapX > 0 && overlapY > 0) {
+          moved = true;
+          if (overlapY <= overlapX) {
+            const shift = overlapY / 2 + 1;
+            if (a.y <= b.y) {
+              a.y -= shift;
+              b.y += shift;
+            } else {
+              a.y += shift;
+              b.y -= shift;
+            }
+          } else {
+            const shift = overlapX / 2 + 1;
+            if (a.x <= b.x) {
+              a.x -= shift;
+              b.x += shift;
+            } else {
+              a.x += shift;
+              b.x -= shift;
+            }
+          }
+        }
+      }
+    }
+    for (const b of boxes) {
+      b.x = clamp(b.x, padX + b.w / 2, W - padX - b.w / 2);
+      b.y = clamp(b.y, padTop + b.h / 2, H - padBottom - b.h / 2);
+    }
+    if (!moved) break;
+  }
 }
 
 export function renderTunnelChart(
@@ -62,7 +144,7 @@ export function renderTunnelChart(
         el("button", {
           type: "button",
           className: `btn sm${selection.zoom === "island" ? " active" : ""}`,
-          textContent: isl.name,
+          textContent: `${ISLAND_CN[isl.slug] ?? isl.name}`,
           onclick: () => callbacks.onBackIsland()
         })
       );
@@ -76,7 +158,7 @@ export function renderTunnelChart(
       crumb.appendChild(
         el("span", {
           className: "badge badge-accent mono",
-          textContent: `${t.short} (${t.length}m · ${t.veinCount}脉)`
+          textContent: `${t.short} · ${t.length}m · ${t.veinCount}脉`
         })
       );
     }
@@ -103,51 +185,86 @@ export function renderTunnelChart(
   host.appendChild(shell);
 
   // Legend
-  const legend = el("div", { className: "chart-legend" },
-    el("span", null, el("span", { className: "legend-dot", style: "background:var(--ready);" }), "可开采"),
-    el("span", null, el("span", { className: "legend-dot", style: "background:var(--imminent);" }), "即将刷新 (≤5m)"),
-    el("span", null, el("span", { className: "legend-dot", style: "background:var(--cooling);" }), "冷却中"),
-    el("span", null, el("span", { className: "legend-dot", style: "background:var(--stale);" }), "待核实(偏旧)"),
-    el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
-    el("span", { className: "muted", textContent: "点击岛屿 / 矿道 / 矿脉节点可钻取或快捷打卡" })
+  host.appendChild(
+    el("div", { className: "chart-legend" },
+      el("span", null, el("span", { className: "legend-dot", style: "background:var(--ready);" }), "可开采"),
+      el("span", null, el("span", { className: "legend-dot", style: "background:var(--imminent);" }), "即将刷新(≤5m)"),
+      el("span", null, el("span", { className: "legend-dot", style: "background:var(--cooling);" }), "冷却中"),
+      el("span", null, el("span", { className: "legend-dot", style: "background:var(--stale);" }), "待核实(偏旧)"),
+      el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
+      el("span", { className: "muted", textContent: "点击 T1/T2 标签放大矿道 · 点击圆点选中矿脉" })
+    )
   );
-  host.appendChild(legend);
 
-  // Inspector bar for selected vein
+  // Inspector bar for selected vein (with data-inspector-time for in-place tick updates)
   if (selection.selectedVeinId) {
     const v = worldData.byVeinId.get(selection.selectedVeinId);
     if (v) {
       const st = stateStore.computeStatus(v.id, now);
       const t = worldData.byTunnelId.get(v.tunnelId);
       const isl = worldData.byIslandSlug.get(v.islandSlug);
-      const statusBadge =
-        st.status === "ready"
-          ? el("span", { className: "badge badge-ready", textContent: "可开采" })
-          : st.status === "imminent"
-            ? el("span", { className: "badge badge-imminent mono", textContent: `即将 ${fmtRemaining(st.remainingMs)}` })
-            : st.status === "cooling"
-              ? el("span", { className: "badge badge-cooling mono", textContent: `冷却 ${fmtRemaining(st.remainingMs)}` })
-              : st.status === "stale"
-                ? el("span", { className: "badge badge-stale", textContent: "待核实(快照偏旧)" })
-                : el("span", { className: "badge badge-unknown", textContent: "未记录" });
+      const cn = isl ? ISLAND_CN[isl.slug] ?? isl.name : v.islandSlug;
 
-      const bar = el("div", { className: "inspector-bar" },
-        el("div", null,
-          el("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap;" },
-            el("strong", { className: "mono", textContent: `${isl?.name ?? v.islandSlug} · ${v.label}` }),
-            statusBadge
+      const statusBadge = el("span", {
+        className: `badge badge-${st.status === "unknown" ? "unknown" : st.status} mono`,
+        dataset: { inspectorBadge: v.id },
+        textContent:
+          st.status === "ready"
+            ? (st.statusDetail ? `可开采 · ${st.statusDetail}` : "可开采")
+            : st.status === "imminent"
+              ? `即将 ${fmtRemaining(st.remainingMs)}`
+              : st.status === "cooling"
+                ? `冷却 ${fmtRemaining(st.remainingMs)}`
+                : st.status === "stale"
+                  ? `待核实 · ${st.staleReason}`
+                  : "未记录"
+      });
+
+      host.appendChild(
+        el("div", { className: "inspector-bar" },
+          el("div", null,
+            el("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap;" },
+              el("strong", { className: "mono", textContent: `${cn} · ${v.label}` }),
+              statusBadge
+            ),
+            el("div", { className: "small muted mono", textContent: `坐标 (${v.x}, ${v.z}) · 洞深 ${v.depth}m / ${t?.length ?? "?"}m · ${v.id}` })
           ),
-          el("div", { className: "small muted mono", textContent: `坐标 (${v.x}, ${v.z}) · 洞深 ${v.depth}m / ${t?.length ?? "?"}m · ID: ${v.id}` })
-        ),
-        el("div", { className: "btn-group" },
-          el("button", { type: "button", className: "btn sm warn-btn", textContent: "刚刚挖走", onclick: () => stateStore.markMined(v.id) }),
-          el("button", { type: "button", className: "btn sm ready-btn", textContent: "标记可挖", onclick: () => stateStore.markReady(v.id) }),
-          st.entry ? el("button", { type: "button", className: "btn sm", textContent: "-1m", onclick: () => stateStore.adjustTime(v.id, -1) }) : null,
-          st.entry ? el("button", { type: "button", className: "btn sm", textContent: "+1m", onclick: () => stateStore.adjustTime(v.id, 1) }) : null,
-          st.entry ? el("button", { type: "button", className: "btn sm", textContent: "清除", onclick: () => stateStore.clearVein(v.id) }) : null
+          el("div", { className: "btn-group" },
+            el("button", { type: "button", className: "btn sm warn-btn", textContent: "刚刚挖走", onclick: () => stateStore.markMined(v.id) }),
+            el("button", { type: "button", className: "btn sm ready-btn", textContent: "标记可挖", onclick: () => stateStore.markReady(v.id) }),
+            st.entry ? el("button", { type: "button", className: "btn sm", textContent: "-1m", onclick: () => stateStore.adjustTime(v.id, -1) }) : null,
+            st.entry ? el("button", { type: "button", className: "btn sm", textContent: "+1m", onclick: () => stateStore.adjustTime(v.id, 1) }) : null,
+            st.entry ? el("button", { type: "button", className: "btn sm", textContent: "清除", onclick: () => stateStore.clearVein(v.id) }) : null
+          )
         )
       );
-      host.appendChild(bar);
+    }
+  }
+}
+
+/**
+ * Lightweight 1-second patch inside existing SVG + inspector bar (zero DOM teardown!).
+ */
+export function patchChartCountdown(host: HTMLElement, now = Date.now()): void {
+  const labels = host.querySelectorAll<SVGTextElement>("[data-vein-svg-label]");
+  for (const elNode of labels) {
+    const vid = elNode.dataset.veinSvgLabel;
+    if (!vid) continue;
+    const v = worldData.byVeinId.get(vid);
+    if (!v) continue;
+    const st = stateStore.computeStatus(vid, now);
+    elNode.textContent = `${v.label} · ${formatTunnelVeinTag(st.status, st.remainingMs, v.depth)}`;
+  }
+
+  const badge = host.querySelector<HTMLElement>("[data-inspector-badge]");
+  if (badge) {
+    const vid = badge.dataset.inspectorBadge;
+    if (vid) {
+      const st = stateStore.computeStatus(vid, now);
+      if (st.status === "imminent") badge.textContent = `即将 ${fmtRemaining(st.remainingMs)}`;
+      else if (st.status === "cooling") badge.textContent = `冷却 ${fmtRemaining(st.remainingMs)}`;
+      else if (st.status === "stale") badge.textContent = `待核实 · ${st.staleReason}`;
+      else if (st.status === "ready") badge.textContent = st.statusDetail ? `可开采 · ${st.statusDetail}` : "可开采";
     }
   }
 }
@@ -162,14 +279,11 @@ function addGridAndCompass(svg: SVGSVGElement, W: number, H: number, step = 76):
   }
   svg.appendChild(g);
 
-  // Subtle compass rose top-right
-  const cx = W - 40;
-  const cy = 40;
-  const rose = svgEl("g", { transform: `translate(${cx}, ${cy})`, opacity: "0.7" },
-    svgEl("circle", { cx: 0, cy: 0, r: 18, fill: "none", stroke: "var(--muted)", "stroke-width": 1 }),
-    svgEl("path", { d: "M0 -13 L3.2 0 L0 13 L-3.2 0 Z", fill: "var(--muted)", opacity: "0.55" }),
-    svgEl("path", { d: "M0 -13 L3.2 0 L-3.2 0 Z", fill: "var(--accent)" }),
-    svgEl("text", { x: 0, y: -22, "text-anchor": "middle", fill: "var(--muted)", "font-size": 10, "font-family": "var(--mono)" }, "N -Z")
+  const rose = svgEl("g", { transform: `translate(${W - 38}, 38)`, opacity: "0.75" },
+    svgEl("circle", { cx: 0, cy: 0, r: 16, fill: "var(--surface)", "fill-opacity": "0.65", stroke: "var(--border)", "stroke-width": 1 }),
+    svgEl("path", { d: "M0 -11 L3 0 L0 11 L-3 0 Z", fill: "var(--muted)", opacity: "0.5" }),
+    svgEl("path", { d: "M0 -11 L3 0 L-3 0 Z", fill: "var(--accent)" }),
+    svgEl("text", { x: 0, y: -19, "text-anchor": "middle", fill: "var(--muted)", "font-size": 9.5, "font-family": "var(--mono)" }, "N -Z")
   );
   svg.appendChild(rose);
 }
@@ -190,7 +304,7 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
     minZ = Math.min(minZ, isl.bounds[1]);
     maxZ = Math.max(maxZ, isl.bounds[3]);
   }
-  const pad = 420;
+  const pad = 480;
   minX -= pad; maxX += pad; minZ -= pad; maxZ += pad;
   const spanX = maxX - minX;
   const spanZ = maxZ - minZ;
@@ -200,17 +314,20 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
   const sx = (x: number) => offX + (x - minX) * scale;
   const sy = (z: number) => offY + (z - minZ) * scale;
 
+  const islandLayer = svgEl("g");
+  const labelLayer = svgEl("g");
+
   for (const isl of worldData.islands) {
     const x1 = sx(isl.bounds[0]);
     const y1 = sy(isl.bounds[1]);
-    const rw = Math.max(18, sx(isl.bounds[2]) - x1);
-    const rh = Math.max(16, sy(isl.bounds[3]) - y1);
+    const rw = Math.max(22, sx(isl.bounds[2]) - x1);
+    const rh = Math.max(18, sy(isl.bounds[3]) - y1);
     const cx = sx(isl.center[0]);
     const cy = sy(isl.center[1]);
     const hasMines = isl.tunnels.length > 0;
     const fill = islandColor(isl);
 
-    let ready = 0, imminent = 0, cooling = 0;
+    let ready = 0, imminent = 0, cooling = 0, stale = 0;
     if (hasMines) {
       for (const tid of isl.tunnels) {
         for (const v of worldData.veinsByTunnel.get(tid) ?? []) {
@@ -218,98 +335,87 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
           if (st === "ready") ready++;
           else if (st === "imminent") imminent++;
           else if (st === "cooling") cooling++;
+          else if (st === "stale") stale++;
         }
       }
     }
 
-    const group = svgEl("g", {
-      style: hasMines ? "cursor:pointer" : "opacity:0.65"
-    });
+    const shapeGroup = svgEl("g", { style: hasMines ? "cursor:pointer" : "opacity:0.6" });
+    shapeGroup.appendChild(
+      svgEl("rect", {
+        x: x1, y: y1, width: rw, height: rh,
+        rx: Math.min(rw, rh) * 0.34,
+        fill, "fill-opacity": hasMines ? "0.22" : "0.10",
+        stroke: fill, "stroke-width": hasMines ? "1.8" : "1"
+      })
+    );
+
     if (hasMines) {
-      group.setAttribute("tabindex", "0");
-      group.setAttribute("role", "button");
-      group.setAttribute("aria-label", `${isl.name}，${isl.counts.tunnels}条矿道，${isl.counts.veins}条矿脉`);
-      group.addEventListener("click", () => callbacks.onSelectIsland(isl.slug));
-      group.addEventListener("keydown", (e) => {
+      for (const tid of isl.tunnels) {
+        const t = worldData.byTunnelId.get(tid);
+        if (!t) continue;
+        shapeGroup.appendChild(
+          svgEl("circle", {
+            cx: sx(t.mouth.x), cy: sy(t.mouth.z), r: 3.2,
+            fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 0.9
+          })
+        );
+      }
+      shapeGroup.addEventListener("click", () => callbacks.onSelectIsland(isl.slug));
+    }
+    islandLayer.appendChild(shapeGroup);
+
+    // Top-most island pill label
+    const cnName = ISLAND_CN[isl.slug] ?? isl.name;
+    const sub = hasMines
+      ? `${isl.counts.tunnels}洞${isl.counts.veins}脉 · 可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}`
+      : "无矿道";
+    const pillW = Math.max(hasMines ? 128 : 68, sub.length * 6.8 + 18);
+    const pillH = hasMines ? 34 : 22;
+    const lx = clamp(cx, pillW / 2 + 8, W - pillW / 2 - 8);
+    const ly = clamp(cy, pillH / 2 + 8, H - pillH / 2 - 8);
+
+    const lblGroup = svgEl("g", { style: hasMines ? "cursor:pointer" : "" });
+    if (hasMines) {
+      lblGroup.setAttribute("tabindex", "0");
+      lblGroup.setAttribute("role", "button");
+      lblGroup.setAttribute("aria-label", `${cnName} ${isl.name}，${isl.counts.tunnels}条矿道`);
+      lblGroup.addEventListener("click", () => callbacks.onSelectIsland(isl.slug));
+      lblGroup.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           callbacks.onSelectIsland(isl.slug);
         }
       });
     }
-
-    group.appendChild(
+    lblGroup.appendChild(
       svgEl("rect", {
-        x: x1,
-        y: y1,
-        width: rw,
-        height: rh,
-        rx: Math.min(rw, rh) * 0.34,
-        fill,
-        "fill-opacity": hasMines ? "0.22" : "0.10",
-        stroke: fill,
-        "stroke-width": hasMines ? "1.8" : "1"
+        x: lx - pillW / 2, y: ly - pillH / 2, width: pillW, height: pillH, rx: 7,
+        fill: "var(--surface)", "fill-opacity": hasMines ? "0.94" : "0.82",
+        stroke: hasMines ? fill : "var(--border)", "stroke-width": hasMines ? 1.4 : 1
       })
     );
-
-    // Plot harbour anchor
-    group.appendChild(
-      svgEl("circle", {
-        cx: sx(isl.harbour.x),
-        cy: sy(isl.harbour.z),
-        r: 3,
-        fill: "var(--ink)",
-        opacity: "0.55"
-      })
+    lblGroup.appendChild(
+      svgEl("text", {
+        x: lx, y: ly + (hasMines ? -2 : 4),
+        "text-anchor": "middle", fill: "var(--ink)",
+        "font-size": hasMines ? 12 : 10.5, "font-weight": "700"
+      }, hasMines ? `${cnName} · ${isl.name}` : cnName)
     );
-
-    // Plot individual tunnels subtly inside mining islands
     if (hasMines) {
-      for (const tid of isl.tunnels) {
-        const t = worldData.byTunnelId.get(tid);
-        if (!t) continue;
-        group.appendChild(
-          svgEl("circle", {
-            cx: sx(t.mouth.x),
-            cy: sy(t.mouth.z),
-            r: 4,
-            fill: "var(--accent)",
-            stroke: "var(--surface)",
-            "stroke-width": 1.2
-          })
-        );
-      }
+      lblGroup.appendChild(
+        svgEl("text", {
+          x: lx, y: ly + 11.5,
+          "text-anchor": "middle", fill: "var(--muted)",
+          "font-size": 10, "font-family": "var(--mono)"
+        }, sub)
+      );
     }
-
-    const labelY = cy - (hasMines ? 4 : 0);
-    group.appendChild(
-      svgEl("text", {
-        x: cx,
-        y: labelY,
-        "text-anchor": "middle",
-        fill: "var(--ink)",
-        "font-size": hasMines ? 13 : 11,
-        "font-weight": hasMines ? "700" : "500"
-      }, isl.name)
-    );
-
-    const sub = hasMines
-      ? `${isl.counts.tunnels}洞 ${isl.counts.veins}脉${ready + imminent + cooling > 0 ? ` · 绿${ready} 黄${imminent} 灰${cooling}` : ""}`
-      : "无矿道";
-    group.appendChild(
-      svgEl("text", {
-        x: cx,
-        y: labelY + 15,
-        "text-anchor": "middle",
-        fill: "var(--muted)",
-        "font-size": 10.5,
-        "font-family": "var(--mono)"
-      }, sub)
-    );
-
-    svg.appendChild(group);
+    labelLayer.appendChild(lblGroup);
   }
 
+  svg.appendChild(islandLayer);
+  svg.appendChild(labelLayer);
   return svg;
 }
 
@@ -328,6 +434,8 @@ function buildIslandSvg(
     role: "img",
     "aria-label": `${isl?.name ?? islandSlug} 矿道分布图`
   });
+
+  // Layer 1: Grid, compass, background tint, harbour
   addGridAndCompass(svg, W, H);
   if (!isl) return svg;
 
@@ -339,19 +447,18 @@ function buildIslandSvg(
       minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
     }
   }
-  const padX = Math.max(120, (maxX - minX) * 0.16);
-  const padZ = Math.max(120, (maxZ - minZ) * 0.16);
+  const padX = Math.max(120, (maxX - minX) * 0.2);
+  const padZ = Math.max(120, (maxZ - minZ) * 0.2);
   minX -= padX; maxX += padX; minZ -= padZ; maxZ += padZ;
 
   const spanX = Math.max(200, maxX - minX);
   const spanZ = Math.max(200, maxZ - minZ);
-  const scale = Math.min((W - 60) / spanX, (H - 60) / spanZ);
+  const scale = Math.min((W - 76) / spanX, (H - 76) / spanZ);
   const offX = (W - spanX * scale) / 2;
   const offY = (H - spanZ * scale) / 2;
   const sx = (x: number) => offX + (x - minX) * scale;
   const sy = (z: number) => offY + (z - minZ) * scale;
 
-  // Background tint
   const color = islandColor(isl);
   svg.appendChild(
     svgEl("rect", {
@@ -360,58 +467,67 @@ function buildIslandSvg(
     })
   );
 
-  // Harbour marker
+  // Island title corner chip
+  svg.appendChild(
+    svgEl("text", {
+      x: 28, y: 38, fill: "var(--muted)", "font-size": 12, "font-weight": "700"
+    }, `${ISLAND_CN[isl.slug] ?? isl.name} · ${isl.name}（点击 T 编号放大单洞）`)
+  );
+
   const hx = sx(isl.harbour.x);
   const hy = sy(isl.harbour.z);
   svg.appendChild(svgEl("rect", { x: hx - 5, y: hy - 5, width: 10, height: 10, rx: 2, fill: "var(--surface)", stroke: "var(--ink)", "stroke-width": 1.5 }));
-  svg.appendChild(svgEl("text", { x: hx + 10, y: hy + 4, fill: "var(--muted)", "font-size": 11, "font-family": "var(--mono)" }, `港口 (${Math.round(isl.harbour.x)}, ${Math.round(isl.harbour.z)})`));
+  svg.appendChild(
+    svgEl("text", {
+      x: clamp(hx + 10, 28, W - 120), y: clamp(hy + 4, 30, H - 22),
+      fill: "var(--muted)", "font-size": 10.5, "font-family": "var(--mono)"
+    }, `港口 (${Math.round(isl.harbour.x)}, ${Math.round(isl.harbour.z)})`)
+  );
 
-  // Draw tunnels
+  // Layer 2: ALL tunnel corridor polylines
+  const corridorLayer = svgEl("g");
+  // Layer 3: ALL vein dots
+  const veinLayer = svgEl("g");
+  // Layer 4: ALL mouth callout badges (ALWAYS top-most so veins can NEVER cover T1/T2!)
+  const badgeLayer = svgEl("g");
+
+  const badgeSpecs: Array<{
+    tunnelId: string;
+    short: string;
+    mx: number;
+    my: number;
+    text: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    ready: number;
+    imminent: number;
+  }> = [];
+
   for (const t of tunnels) {
     const pts = t.path.map((p) => `${sx(p[0]).toFixed(1)},${sy(p[2]).toFixed(1)}`).join(" ");
-    svg.appendChild(
+    corridorLayer.appendChild(
       svgEl("polyline", {
-        points: pts,
-        fill: "none",
-        stroke: color,
-        "stroke-width": 7,
-        "stroke-linecap": "round",
-        "stroke-linejoin": "round",
-        "stroke-opacity": "0.35",
+        points: pts, fill: "none", stroke: color,
+        "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-opacity": "0.35",
         style: "cursor:pointer"
       })
     );
     const hitLine = svgEl("polyline", {
-      points: pts,
-      fill: "none",
-      stroke: "var(--ink)",
-      "stroke-width": 1.6,
-      "stroke-opacity": "0.55",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
+      points: pts, fill: "none", stroke: "var(--ink)",
+      "stroke-width": 1.5, "stroke-opacity": "0.55", "stroke-linecap": "round", "stroke-linejoin": "round",
       style: "cursor:pointer"
     });
     hitLine.addEventListener("click", () => callbacks.onSelectTunnel(t.id));
-    svg.appendChild(hitLine);
+    corridorLayer.appendChild(hitLine);
 
-    // Mouth badge
-    const mx = sx(t.mouth.x);
-    const my = sy(t.mouth.z);
-    const mouthGroup = svgEl("g", { style: "cursor:pointer", tabindex: "0", role: "button", "aria-label": `放大矿道 ${t.short}` });
-    mouthGroup.addEventListener("click", () => callbacks.onSelectTunnel(t.id));
-    mouthGroup.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        callbacks.onSelectTunnel(t.id);
-      }
-    });
-    mouthGroup.appendChild(svgEl("rect", { x: mx - 20, y: my - 26, width: 40, height: 18, rx: 5, fill: "var(--surface)", stroke: color, "stroke-width": 1.4 }));
-    mouthGroup.appendChild(svgEl("text", { x: mx, y: my - 13, "text-anchor": "middle", fill: "var(--ink)", "font-size": 11, "font-weight": "700", "font-family": "var(--mono)" }, t.short));
-    svg.appendChild(mouthGroup);
-
-    // Veins along tunnel
+    let ready = 0, imminent = 0;
     for (const v of worldData.veinsByTunnel.get(t.id) ?? []) {
       const st = stateStore.computeStatus(v.id, now).status;
+      if (st === "ready") ready++;
+      else if (st === "imminent") imminent++;
+
       const vx = sx(v.x);
       const vy = sy(v.z);
       const node = svgEl("g", { class: "vein-node", tabindex: "0", role: "button", "aria-label": `${v.label}` });
@@ -423,20 +539,107 @@ function buildIslandSvg(
         }
       });
       if (st === "imminent") {
-        node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 8, fill: "var(--imminent)", class: "vein-pulse" }));
+        node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 6.5, fill: "var(--imminent)", class: "vein-pulse" }));
       }
       node.appendChild(
         svgEl("circle", {
-          cx: vx, cy: vy, r: selectedVeinId === v.id ? 7 : 5,
+          cx: vx, cy: vy, r: selectedVeinId === v.id ? 5.8 : 3.7,
           fill: STATUS_COLORS[st],
           stroke: selectedVeinId === v.id ? "var(--ink)" : "var(--surface)",
-          "stroke-width": selectedVeinId === v.id ? 2 : 1.2
+          "stroke-width": selectedVeinId === v.id ? 1.8 : 0.9
         })
       );
-      svg.appendChild(node);
+      veinLayer.appendChild(node);
     }
+
+    // Compute outward vector from tunnel interior so badge floats OUTSIDE mouth away from veins
+    const mx = sx(t.mouth.x);
+    const my = sy(t.mouth.z);
+    const refPt = t.path[Math.min(3, Math.max(0, t.path.length - 1))];
+    let dx = mx - sx(refPt[0]);
+    let dy = my - sy(refPt[2]);
+    const len = Math.hypot(dx, dy);
+    if (len < 0.01) {
+      dx = 0;
+      dy = -1;
+    } else {
+      dx /= len;
+      dy /= len;
+    }
+
+    const extra = ready > 0 ? ` · ${ready}可` : imminent > 0 ? ` · ${imminent}近` : ` · ${t.veinCount}脉`;
+    const text = `${t.short}${extra}`;
+    const w = Math.max(66, text.length * 7.8 + 16);
+    const h = 23;
+    const dist = 36;
+    badgeSpecs.push({
+      tunnelId: t.id,
+      short: t.short,
+      mx,
+      my,
+      text,
+      x: mx + dx * dist,
+      y: my + dy * dist,
+      w,
+      h,
+      ready,
+      imminent
+    });
   }
 
+  // De-collide mouth badges and keep inside viewport
+  resolveBoxCollisions(badgeSpecs, W, H);
+
+  for (const b of badgeSpecs) {
+    const strokeColor = b.ready > 0 ? "var(--ready)" : b.imminent > 0 ? "var(--imminent)" : color;
+    const g = svgEl("g", {
+      class: "mouth-badge",
+      style: "cursor:pointer",
+      tabindex: "0",
+      role: "button",
+      "aria-label": `放大查看矿道 ${b.short}`
+    });
+    g.addEventListener("click", () => callbacks.onSelectTunnel(b.tunnelId));
+    g.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        callbacks.onSelectTunnel(b.tunnelId);
+      }
+    });
+
+    // Leader line + mouth dot underneath pill
+    g.appendChild(
+      svgEl("line", {
+        x1: b.mx, y1: b.my, x2: b.x, y2: b.y,
+        stroke: strokeColor, "stroke-width": 1.4, "stroke-dasharray": "3 2"
+      })
+    );
+    g.appendChild(
+      svgEl("circle", {
+        cx: b.mx, cy: b.my, r: 4.5,
+        fill: strokeColor, stroke: "var(--surface)", "stroke-width": 1.4
+      })
+    );
+    // Opaque pill badge on top of everything
+    g.appendChild(
+      svgEl("rect", {
+        x: b.x - b.w / 2, y: b.y - b.h / 2, width: b.w, height: b.h, rx: 6,
+        fill: "var(--surface)", stroke: strokeColor, "stroke-width": 1.6
+      })
+    );
+    g.appendChild(
+      svgEl("text", {
+        x: b.x, y: b.y + 4,
+        "text-anchor": "middle", fill: "var(--ink)",
+        "font-size": 11.5, "font-weight": "700", "font-family": "var(--mono)"
+      }, b.text)
+    );
+    badgeLayer.appendChild(g);
+  }
+
+  svg.appendChild(corridorLayer);
+  svg.appendChild(veinLayer);
+  svg.appendChild(badgeLayer);
   return svg;
 }
 
@@ -468,71 +671,88 @@ function buildTunnelSvg(
     minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
     minZ = Math.min(minZ, v.z); maxZ = Math.max(maxZ, v.z);
   }
-  const padX = Math.max(18, (maxX - minX) * 0.24);
-  const padZ = Math.max(18, (maxZ - minZ) * 0.24);
+  const padX = Math.max(22, (maxX - minX) * 0.3);
+  const padZ = Math.max(22, (maxZ - minZ) * 0.25);
   minX -= padX; maxX += padX; minZ -= padZ; maxZ += padZ;
 
-  const spanX = maxX - minX;
-  const spanZ = maxZ - minZ;
-  const scale = Math.min((W - 80) / spanX, (H - 80) / spanZ);
+  const spanX = Math.max(10, maxX - minX);
+  const spanZ = Math.max(10, maxZ - minZ);
+  const scale = Math.min((W - 140) / spanX, (H - 90) / spanZ);
   const offX = (W - spanX * scale) / 2;
   const offY = (H - spanZ * scale) / 2;
   const sx = (x: number) => offX + (x - minX) * scale;
   const sy = (z: number) => offY + (z - minZ) * scale;
 
-  // Tunnel corridor wide stroke
+  // Layer 1: Corridor & scale bar
   const pts = t.path.map((p) => `${sx(p[0]).toFixed(1)},${sy(p[2]).toFixed(1)}`).join(" ");
   svg.appendChild(
     svgEl("polyline", {
-      points: pts,
-      fill: "none",
-      stroke: "var(--surface)",
-      "stroke-width": Math.max(16, t.width * scale * 2.2),
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "stroke-opacity": "0.9"
+      points: pts, fill: "none", stroke: "var(--surface)",
+      "stroke-width": Math.max(18, t.width * scale * 2.2),
+      "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-opacity": "0.92"
     })
   );
   svg.appendChild(
     svgEl("polyline", {
-      points: pts,
-      fill: "none",
-      stroke: "var(--border)",
-      "stroke-width": 2,
-      "stroke-dasharray": "6 6",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round"
+      points: pts, fill: "none", stroke: "var(--border)",
+      "stroke-width": 2, "stroke-dasharray": "6 6", "stroke-linecap": "round", "stroke-linejoin": "round"
     })
   );
 
-  // Mouth marker
+  const barPx = clamp(20 * scale, 24, 140);
+  svg.appendChild(svgEl("line", { x1: 24, y1: H - 22, x2: 24 + barPx, y2: H - 22, stroke: "var(--ink)", "stroke-width": 2.2 }));
+  svg.appendChild(svgEl("line", { x1: 24, y1: H - 27, x2: 24, y2: H - 17, stroke: "var(--ink)", "stroke-width": 2 }));
+  svg.appendChild(svgEl("line", { x1: 24 + barPx, y1: H - 27, x2: 24 + barPx, y2: H - 17, stroke: "var(--ink)", "stroke-width": 2 }));
+  svg.appendChild(svgEl("text", { x: 24 + barPx / 2, y: H - 30, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11, "font-family": "var(--mono)" }, "20m"));
+
+  // Layer 2: Vein dots & mouth marker
+  const dotLayer = svgEl("g");
+  const labelLayer = svgEl("g");
+
   const mx = sx(t.mouth.x);
   const my = sy(t.mouth.z);
-  svg.appendChild(svgEl("circle", { cx: mx, cy: my, r: 9, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 }));
-  svg.appendChild(
+  const p1 = t.path[Math.min(1, t.path.length - 1)];
+  let mdx = mx - sx(p1[0]);
+  let mdy = my - sy(p1[2]);
+  const mlen = Math.hypot(mdx, mdy);
+  if (mlen < 0.01) { mdx = 0; mdy = -1; } else { mdx /= mlen; mdy /= mlen; }
+  const mouthLabelX = clamp(mx + mdx * 26, 86, W - 86);
+  const mouthLabelY = clamp(my + mdy * 26, 22, H - 22);
+
+  dotLayer.appendChild(svgEl("circle", { cx: mx, cy: my, r: 8.5, fill: "var(--accent)", stroke: "var(--surface)", "stroke-width": 2 }));
+  labelLayer.appendChild(
+    svgEl("rect", {
+      x: mouthLabelX - 72, y: mouthLabelY - 12, width: 144, height: 22, rx: 6,
+      fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 1.4
+    })
+  );
+  labelLayer.appendChild(
     svgEl("text", {
-      x: mx, y: my - 15, "text-anchor": "middle",
-      fill: "var(--accent)", "font-size": 12, "font-weight": "700", "font-family": "var(--mono)"
+      x: mouthLabelX, y: mouthLabelY + 3, "text-anchor": "middle",
+      fill: "var(--accent)", "font-size": 11, "font-weight": "700", "font-family": "var(--mono)"
     }, `洞口 (${Math.round(t.mouth.x)}, ${Math.round(t.mouth.z)})`)
   );
 
-  // Draw scale bar bottom-left (20m)
-  const barPx = 20 * scale;
-  svg.appendChild(svgEl("line", { x1: 24, y1: H - 24, x2: 24 + barPx, y2: H - 24, stroke: "var(--ink)", "stroke-width": 2.2 }));
-  svg.appendChild(svgEl("line", { x1: 24, y1: H - 29, x2: 24, y2: H - 19, stroke: "var(--ink)", "stroke-width": 2 }));
-  svg.appendChild(svgEl("line", { x1: 24 + barPx, y1: H - 29, x2: 24 + barPx, y2: H - 19, stroke: "var(--ink)", "stroke-width": 2 }));
-  svg.appendChild(svgEl("text", { x: 24 + barPx / 2, y: H - 32, "text-anchor": "middle", fill: "var(--muted)", "font-size": 11, "font-family": "var(--mono)" }, "20m"));
+  // Build label boxes on left/right side with vertical de-collision
+  const labelSpecs: Array<{
+    veinId: string;
+    label: string;
+    vx: number;
+    vy: number;
+    side: "left" | "right";
+    ly: number;
+    status: VeinStatus;
+    text: string;
+    w: number;
+  }> = [];
 
-  // Veins
   for (const v of veins) {
     const st = stateStore.computeStatus(v.id, now);
     const vx = sx(v.x);
     const vy = sy(v.z);
     const isSel = selectedVeinId === v.id;
     const node = svgEl("g", {
-      class: "vein-node",
-      tabindex: "0",
-      role: "button",
+      class: "vein-node", tabindex: "0", role: "button",
       "aria-label": `${v.label}，深度 ${v.depth}米`
     });
     node.addEventListener("click", () => callbacks.onSelectVein(v.id));
@@ -548,52 +768,95 @@ function buildTunnelSvg(
     }
     node.appendChild(
       svgEl("circle", {
-        cx: vx, cy: vy, r: 14,
-        fill: "none",
+        cx: vx, cy: vy, r: 13.5, fill: "none",
         stroke: isSel ? "var(--ink)" : "transparent",
-        "stroke-width": 2.4,
-        class: "vein-hit-ring",
-        opacity: isSel ? "1" : "0"
+        "stroke-width": 2.4, class: "vein-hit-ring", opacity: isSel ? "1" : "0"
       })
     );
     node.appendChild(
       svgEl("circle", {
-        cx: vx, cy: vy, r: 10,
-        fill: STATUS_COLORS[st.status],
-        stroke: "var(--surface)",
-        "stroke-width": 2
+        cx: vx, cy: vy, r: 9.5,
+        fill: STATUS_COLORS[st.status], stroke: "var(--surface)", "stroke-width": 2
       })
     );
     node.appendChild(
       svgEl("text", {
-        x: vx, y: vy + 3.5, "text-anchor": "middle",
-        fill: "var(--surface)", "font-size": 9.5, "font-weight": "700", "font-family": "var(--mono)"
+        x: vx, y: vy + 3.4, "text-anchor": "middle",
+        fill: "var(--surface)", "font-size": 9.2, "font-weight": "700", "font-family": "var(--mono)"
       }, `v${v.order}`)
     );
+    dotLayer.appendChild(node);
 
-    const statusTag =
-      st.status === "ready"
-        ? "可挖"
-        : st.status === "stale"
-          ? "待核实"
-          : st.status === "unknown"
-            ? `${v.depth}m`
-            : fmtRemaining(st.remainingMs);
-    const labelOffsetX = v.order % 2 === 0 ? 15 : -15;
-    const anchor = v.order % 2 === 0 ? "start" : "end";
-    node.appendChild(
-      svgEl("text", {
-        x: vx + labelOffsetX, y: vy + 4,
-        "text-anchor": anchor,
-        fill: "var(--ink)",
-        "font-size": 11,
-        "font-weight": "600",
-        "font-family": "var(--mono)"
-      }, `${v.label} · ${statusTag}`)
-    );
-
-    svg.appendChild(node);
+    const side: "left" | "right" = v.order % 2 === 0 ? "right" : "left";
+    const text = `${v.label} · ${formatTunnelVeinTag(st.status, st.remainingMs, v.depth)}`;
+    labelSpecs.push({
+      veinId: v.id,
+      label: v.label,
+      vx,
+      vy,
+      side,
+      ly: vy,
+      status: st.status,
+      text,
+      w: Math.max(98, text.length * 7.6 + 14)
+    });
   }
 
+  // De-collide labels per side so they never overlap
+  for (const side of ["left", "right"] as const) {
+    const group = labelSpecs.filter((s) => s.side === side).sort((a, b) => a.vy - b.vy);
+    const minGap = 24;
+    for (let i = 1; i < group.length; i++) {
+      if (group[i].ly - group[i - 1].ly < minGap) {
+        group[i].ly = group[i - 1].ly + minGap;
+      }
+    }
+    // Pull back if bottom overflows
+    if (group.length > 0 && group[group.length - 1].ly > H - 22) {
+      let overflow = group[group.length - 1].ly - (H - 22);
+      for (let i = group.length - 1; i >= 0 && overflow > 0; i--) {
+        const shift = Math.min(overflow, group[i].ly - (22 + i * minGap));
+        group[i].ly -= Math.max(0, shift);
+        overflow -= Math.max(0, shift);
+      }
+    }
+  }
+
+  // Layer 3: Render pill labels on top
+  for (const s of labelSpecs) {
+    const isSel = selectedVeinId === s.veinId;
+    const strokeColor = isSel ? "var(--ink)" : STATUS_COLORS[s.status];
+    const lx = s.side === "right"
+      ? clamp(s.vx + 20 + s.w / 2, s.w / 2 + 8, W - s.w / 2 - 8)
+      : clamp(s.vx - 20 - s.w / 2, s.w / 2 + 8, W - s.w / 2 - 8);
+    const lineEndX = s.side === "right" ? lx - s.w / 2 : lx + s.w / 2;
+
+    const g = svgEl("g", { style: "cursor:pointer" });
+    g.addEventListener("click", () => callbacks.onSelectVein(s.veinId));
+
+    g.appendChild(
+      svgEl("line", {
+        x1: s.vx, y1: s.vy, x2: lineEndX, y2: s.ly,
+        stroke: strokeColor, "stroke-width": 1, opacity: "0.55"
+      })
+    );
+    g.appendChild(
+      svgEl("rect", {
+        x: lx - s.w / 2, y: s.ly - 10.5, width: s.w, height: 21, rx: 5,
+        fill: "var(--surface)", "fill-opacity": "0.95", stroke: strokeColor, "stroke-width": isSel ? 1.8 : 1.1
+      })
+    );
+    g.appendChild(
+      svgEl("text", {
+        x: lx, y: s.ly + 3.8, "text-anchor": "middle",
+        fill: "var(--ink)", "font-size": 10.5, "font-weight": "600", "font-family": "var(--mono)",
+        "data-vein-svg-label": s.veinId
+      }, s.text)
+    );
+    labelLayer.appendChild(g);
+  }
+
+  svg.appendChild(dotLayer);
+  svg.appendChild(labelLayer);
   return svg;
 }

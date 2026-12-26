@@ -5,7 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseWorldStateInput } from "../src/services/parserCore.mjs";
-import { classifyVeinStatus } from "../src/services/freshnessCore.mjs";
+import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/freshnessCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -182,7 +182,7 @@ test("parserCore handles real V2EX depletedAt/respawnAt/now payload and sanitize
   }
 });
 
-test("classifyVeinStatus transitions old snapshots to stale instead of falsely showing all ready", () => {
+test("classifyVeinStatus transitions old snapshots to stale strictly after 60s/5m", () => {
   const now = 1798270000000;
   assert.equal(classifyVeinStatus({ entry: null, now }).status, "unknown");
   assert.equal(
@@ -201,28 +201,47 @@ test("classifyVeinStatus transitions old snapshots to stale instead of falsely s
     }).status,
     "imminent"
   );
-  // Respawned 5 minutes ago => ready
+  // Respawned 30 seconds ago => still ready (within 60s grace)
   assert.equal(
     classifyVeinStatus({
-      entry: { veinId: "a", status: "cooling", readyAt: now - 5 * 60_000, updatedAt: now - 65 * 60_000, source: "state-json" },
+      entry: { veinId: "a", status: "cooling", readyAt: now - 30_000, updatedAt: now - 60 * 60_000, source: "state-json" },
       now
     }).status,
     "ready"
   );
-  // Respawned 25 minutes ago without sync => stale!
+  // Respawned 3 minutes ago without sync => stale!
   assert.equal(
     classifyVeinStatus({
-      entry: { veinId: "a", status: "cooling", readyAt: now - 25 * 60_000, updatedAt: now - 85 * 60_000, source: "state-json" },
+      entry: { veinId: "a", status: "cooling", readyAt: now - 3 * 60_000, updatedAt: now - 63 * 60_000, source: "state-json" },
       now
     }).status,
     "stale"
   );
-  // Inferred ready snapshot >20 min old => stale!
+  // Synced ready snapshot >5 min old => stale!
   assert.equal(
     classifyVeinStatus({
-      entry: { veinId: "a", status: "ready", updatedAt: now - 30 * 60_000, source: "state-json" },
+      entry: { veinId: "a", status: "ready", updatedAt: now - 6 * 60_000, source: "state-json" },
       now
     }).status,
     "stale"
   );
+  // Manual ready check-in 7 min old => still ready (10 min window)
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "ready", updatedAt: now - 7 * 60_000, source: "manual" },
+      now
+    }).status,
+    "ready"
+  );
+});
+
+test("shouldOverwriteVeinEntry protects newer manual check-ins from older remote snapshots", () => {
+  const manualTs = 1798271000000;
+  const olderRemoteTs = manualTs - 5 * 60_000;
+  const newerRemoteTs = manualTs + 60_000;
+
+  const manualEntry = { veinId: "aldanore-t1-v1", status: "cooling", updatedAt: manualTs, source: "manual" };
+  assert.equal(shouldOverwriteVeinEntry(null, olderRemoteTs), true);
+  assert.equal(shouldOverwriteVeinEntry(manualEntry, olderRemoteTs), false);
+  assert.equal(shouldOverwriteVeinEntry(manualEntry, newerRemoteTs), true);
 });

@@ -625,6 +625,28 @@ textarea.input {
 
 .queue-card.ready { border-color: var(--ready); background: var(--ready-soft); }
 .queue-card.imminent { border-color: var(--imminent); background: var(--imminent-soft); }
+.queue-card.stale { border-color: var(--stale); background: var(--stale-soft); border-style: dashed; }
+
+.freshness-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.freshness-pill.ok { background: var(--ready-soft); color: var(--ready); border-color: var(--ready); }
+.freshness-pill.warn { background: var(--imminent-soft); color: var(--imminent); border-color: var(--imminent); }
+.freshness-pill.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+
+.mouth-badge:hover rect,
+.mouth-badge:focus-visible rect {
+  stroke-width: 2.5;
+  filter: brightness(1.06);
+}
+.mouth-badge:focus-visible { outline: none; }
 
 .queue-top {
   display: flex;

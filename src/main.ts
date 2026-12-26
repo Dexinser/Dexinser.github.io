@@ -142,7 +142,7 @@ document.getElementById("btn-jump-money")?.addEventListener("click", () => {
 });
 document.getElementById("btn-refresh-state")?.addEventListener("click", async () => {
   const res = await remotePoller.fetchOnce(true);
-  showToast(res.message, res.ok ? (res.updated ? "ok" : "info") : "danger");
+  showToast(res.message, res.ok ? (res.updated ? "ok" : res.stale ? "warn" : "info") : "danger");
 });
 document.getElementById("btn-open-sync")?.addEventListener("click", () => openSyncDialog());
 document.getElementById("btn-open-settings")?.addEventListener("click", () => openSettingsDialog());

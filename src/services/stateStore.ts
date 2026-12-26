@@ -7,7 +7,7 @@ import type {
   VeinRuntimeEntry,
   VeinStatus
 } from "../types/world";
-import { classifyVeinStatus } from "./freshnessCore.mjs";
+import { classifyVeinStatus, shouldOverwriteVeinEntry } from "./freshnessCore.mjs";
 import { playDepartAlert, playPreAimAlert } from "./sound";
 import { parseWorldStateInput } from "./stateParser";
 import { worldData } from "./worldData";
@@ -58,6 +58,7 @@ export interface ComputedVeinState {
   readyAt: number | null;
   remainingMs: number;
   staleReason: string;
+  statusDetail: string;
   entry: VeinRuntimeEntry | null;
 }
 
@@ -68,6 +69,14 @@ export interface RemoteSnapshotPayload {
   ore?: Record<string, unknown>;
   gold?: Record<string, unknown>;
   [key: string]: unknown;
+}
+
+export interface ApplySnapshotResult {
+  updated: boolean;
+  appliedCount: number;
+  skippedOlderCount: number;
+  syncedAt: number | null;
+  report: ParsedStateReport | null;
 }
 
 class StateStore {
@@ -96,16 +105,17 @@ class StateStore {
   }
 
   /**
-   * Apply a structured remote or bundled snapshot.
-   * Only overwrites existing local state if `snapshot.syncedAt > meta.lastSyncAt` (unless `force=true`).
-   * Always stamps `entry.updatedAt = effectiveSyncedAt` so stale detection reflects real fetch time.
+   * Apply a structured remote or bundled snapshot using per-vein newer-wins merge.
+   * Never wipes out newer manual "挖走" check-ins with an older state.json snapshot!
    */
   applyRemoteSnapshot(
     snap: RemoteSnapshotPayload,
     source: EntrySource = "remote-api",
     force = false
-  ): { updated: boolean; report: ParsedStateReport | null } {
-    if (!snap || typeof snap !== "object") return { updated: false, report: null };
+  ): ApplySnapshotResult {
+    if (!snap || typeof snap !== "object") {
+      return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: null, report: null };
+    }
 
     const snapTimeMs =
       typeof snap.syncedAt === "number" && Number.isFinite(snap.syncedAt)
@@ -114,11 +124,11 @@ class StateStore {
           ? Math.round(snap.serverNow * 1000)
           : 0;
 
+    const effectiveNow = snapTimeMs > 0 ? snapTimeMs : Date.now();
     if (!force && snapTimeMs > 0 && snapTimeMs <= (this.meta.lastSyncAt ?? 0)) {
-      return { updated: false, report: null };
+      return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report: null };
     }
 
-    const effectiveNow = snapTimeMs > 0 ? snapTimeMs : Date.now();
     const covered =
       Array.isArray(snap.coveredTunnels) && snap.coveredTunnels.length > 0
         ? snap.coveredTunnels
@@ -134,25 +144,46 @@ class StateStore {
     });
 
     if (report.error || report.entries.length === 0) {
-      return { updated: false, report };
+      return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report };
     }
 
-    this.entries.clear();
-    this.alerted90.clear();
-    this.alerted15.clear();
+    let appliedCount = 0;
+    let skippedOlderCount = 0;
     for (const e of report.entries) {
+      const existing = this.entries.get(e.veinId);
+      if (!shouldOverwriteVeinEntry(existing, effectiveNow)) {
+        skippedOlderCount++;
+        continue;
+      }
       this.entries.set(e.veinId, { ...e, updatedAt: effectiveNow, source });
+      appliedCount++;
+      if (e.readyAt && e.readyAt - Date.now() > 90000) {
+        this.alerted90.delete(e.veinId);
+        this.alerted15.delete(e.veinId);
+      }
     }
-    this.meta = {
-      lastSyncAt: effectiveNow,
-      lastSource: source,
-      lastSummary: `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
-      extraSections: report.extraSections
+
+    const nextSyncAt = Math.max(this.meta.lastSyncAt ?? 0, effectiveNow);
+    const syncAdvanced = nextSyncAt > (this.meta.lastSyncAt ?? 0);
+    if (appliedCount > 0 || syncAdvanced) {
+      this.meta = {
+        lastSyncAt: nextSyncAt,
+        lastSource: appliedCount > 0 ? source : this.meta.lastSource,
+        lastSummary: `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
+        extraSections: report.extraSections
+      };
+      this.persistEntries();
+      writeStorage(META_KEY, this.meta);
+      this.emit();
+    }
+
+    return {
+      updated: appliedCount > 0 || syncAdvanced,
+      appliedCount,
+      skippedOlderCount,
+      syncedAt: nextSyncAt,
+      report
     };
-    this.persistEntries();
-    writeStorage(META_KEY, this.meta);
-    this.emit();
-    return { updated: true, report };
   }
 
   subscribe(fn: () => void): () => void {
@@ -203,12 +234,14 @@ class StateStore {
       readyAt: number | null;
       remainingMs: number;
       staleReason: string;
+      statusDetail: string;
     };
     return {
       status: classified.status,
       readyAt: classified.readyAt,
       remainingMs: classified.remainingMs,
       staleReason: classified.staleReason,
+      statusDetail: classified.statusDetail,
       entry
     };
   }

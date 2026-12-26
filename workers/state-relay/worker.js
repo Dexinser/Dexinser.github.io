@@ -48,10 +48,23 @@ export default {
       });
     }
 
+    const reqUrl = new URL(request.url);
+    const force = reqUrl.searchParams.get("force") === "1";
     const cache = caches.default;
     const cacheKey = new Request(new URL("/state.json", request.url).toString(), { method: "GET" });
-    const cached = await cache.match(cacheKey);
-    if (cached) return cached;
+    const throttleKey = new Request(new URL("/state-force-lock", request.url).toString(), { method: "GET" });
+
+    if (!force) {
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+    } else {
+      // Allow instant force refresh, throttled to once every 10s to protect upstream
+      const locked = await cache.match(throttleKey);
+      if (locked) {
+        const cached = await cache.match(cacheKey);
+        if (cached) return cached;
+      }
+    }
 
     try {
       const ore = {};
@@ -99,6 +112,14 @@ export default {
         })
       });
       ctx.waitUntil(cache.put(cacheKey, response.clone()));
+      if (force) {
+        ctx.waitUntil(
+          cache.put(
+            throttleKey,
+            new Response("1", { headers: { "Cache-Control": "public, max-age=10" } })
+          )
+        );
+      }
       return response;
     } catch (err) {
       return new Response(JSON.stringify({ error: "upstream-error", detail: String(err.message || err) }), {

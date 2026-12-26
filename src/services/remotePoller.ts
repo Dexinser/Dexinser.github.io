@@ -1,4 +1,5 @@
 import { stateStore, type RemoteSnapshotPayload } from "./stateStore";
+import { fmtClock, fmtRelativeAgo } from "../utils/dom";
 
 export interface PollStatus {
   state: "idle" | "polling" | "ok" | "error";
@@ -10,6 +11,7 @@ export interface PollStatus {
 export interface FetchResult {
   ok: boolean;
   updated: boolean;
+  stale: boolean;
   message: string;
   syncedAt: number | null;
 }
@@ -57,7 +59,6 @@ class RemotePoller {
       lastAt: this.status.lastAt
     });
 
-    // Fetch immediately on startup/settings change
     void this.fetchOnce(false);
     this.timerId = window.setInterval(() => {
       void this.fetchOnce(false);
@@ -76,15 +77,16 @@ class RemotePoller {
     const customUrl = remoteApiUrl.trim();
     const isCustom = Boolean(customUrl);
     const sep = customUrl.includes("?") ? "&" : "?";
+    const forceParam = isCustom && force ? "&force=1" : "";
     const targetUrl = isCustom
-      ? `${customUrl}${sep}t=${Date.now()}`
+      ? `${customUrl}${sep}t=${Date.now()}${forceParam}`
       : `./state.json?t=${Date.now()}`;
 
     this.setStatus({
       ...this.status,
       mode: isCustom ? "custom" : "builtin",
       state: "polling",
-      message: isCustom ? "正在拉取自定义接口…" : "正在检查云端 ./state.json…"
+      message: isCustom ? "正在实时拉取中转接口…" : "正在检查云端 ./state.json…"
     });
 
     try {
@@ -95,43 +97,53 @@ class RemotePoller {
       if (!res.ok) {
         const msg = `HTTP ${res.status} 拉取失败`;
         this.setStatus({ state: "error", mode: isCustom ? "custom" : "builtin", message: msg, lastAt: Date.now() });
-        return { ok: false, updated: false, message: msg, syncedAt: null };
+        return { ok: false, updated: false, stale: false, message: msg, syncedAt: null };
       }
 
       const data = (await res.json()) as RemoteSnapshotPayload;
-      const { updated, report } = stateStore.applyRemoteSnapshot(
+      const result = stateStore.applyRemoteSnapshot(
         data,
         isCustom ? "remote-api" : "state-json",
         force
       );
 
-      const syncedAt =
+      if (result.report && result.report.error) {
+        this.setStatus({ state: "error", mode: isCustom ? "custom" : "builtin", message: result.report.error, lastAt: Date.now() });
+        return { ok: false, updated: false, stale: false, message: result.report.error, syncedAt: result.syncedAt };
+      }
+
+      const now = Date.now();
+      const rawSnapTime =
         typeof data.syncedAt === "number"
           ? data.syncedAt
           : typeof data.serverNow === "number"
             ? Math.round(data.serverNow * 1000)
-            : stateStore.getMeta().lastSyncAt;
+            : result.syncedAt;
+      const ageMs = rawSnapTime ? now - rawSnapTime : 0;
+      const isStale = rawSnapTime ? ageMs > 10 * 60 * 1000 : false;
+      const timeLabel = rawSnapTime ? `${fmtClock(rawSnapTime)}（${fmtRelativeAgo(rawSnapTime, now)}）` : "未知时间";
 
-      if (report && report.error) {
-        this.setStatus({ state: "error", mode: isCustom ? "custom" : "builtin", message: report.error, lastAt: Date.now() });
-        return { ok: false, updated: false, message: report.error, syncedAt };
+      let msg: string;
+      if (result.updated && result.report) {
+        const skipNote = result.skippedOlderCount > 0 ? `，已保留 ${result.skippedOlderCount} 条更新的手动打卡` : "";
+        msg = `已拉取 ${timeLabel} 快照：冷却 ${result.report.coolingCount} · 可挖 ${result.report.readyExplicitCount + result.report.readyInferredCount}${skipNote}`;
+      } else if (isStale) {
+        msg = `云端快照仍停留在 ${timeLabel}，暂未产生更新。如需秒级最新数据，请点「同步实时状态」或配置 Cloudflare Worker`;
+      } else {
+        msg = `云端已是最新：${timeLabel}`;
       }
-
-      const msg = updated && report
-        ? `已更新至最新快照（冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}）`
-        : "当前已是最新云端快照";
 
       this.setStatus({
         state: "ok",
         mode: isCustom ? "custom" : "builtin",
         message: msg,
-        lastAt: Date.now()
+        lastAt: now
       });
-      return { ok: true, updated, message: msg, syncedAt };
+      return { ok: true, updated: result.updated, stale: isStale, message: msg, syncedAt: rawSnapTime };
     } catch (err) {
       const msg = `网络或 CORS 错误：${err instanceof Error ? err.message : String(err)}`;
       this.setStatus({ state: "error", mode: isCustom ? "custom" : "builtin", message: msg, lastAt: Date.now() });
-      return { ok: false, updated: false, message: msg, syncedAt: null };
+      return { ok: false, updated: false, stale: false, message: msg, syncedAt: null };
     }
   }
 }

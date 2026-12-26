@@ -67,10 +67,49 @@ interface HostTooltipState {
   target: TooltipTarget | null;
 }
 
+interface CameraState {
+  scopeKey: string;
+  scale: number;
+  cx: number;
+  cy: number;
+}
+
 const tooltipStates = new WeakMap<HTMLElement, HostTooltipState>();
+const cameraStore = new WeakMap<HTMLElement, CameraState>();
+const panAbortStore = new WeakMap<HTMLElement, AbortController>();
+
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 8;
+const ZOOM_DETAIL_THRESHOLD = 1.85;
+const DRAG_THRESHOLD_PX = 4;
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
+}
+
+function formatMiniVeinTag(status: VeinStatus, remainingMs: number): string {
+  if (status === "ready") return "可挖";
+  if (status === "stale") return "旧";
+  if (status === "unknown") return "--";
+  return fmtRemaining(remainingMs);
+}
+
+function applyCamera(
+  svg: SVGSVGElement,
+  cam: CameraState,
+  zoomPctEl: HTMLElement,
+  resetBtn: HTMLButtonElement,
+  W: number,
+  H: number
+): void {
+  const vbW = W / cam.scale;
+  const vbH = H / cam.scale;
+  const vbX = cam.cx - vbW / 2;
+  const vbY = cam.cy - vbH / 2;
+  svg.setAttribute("viewBox", `${vbX.toFixed(2)} ${vbY.toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`);
+  svg.classList.toggle("zoomed-detail", cam.scale >= ZOOM_DETAIL_THRESHOLD);
+  zoomPctEl.textContent = `${Math.round(cam.scale * 100)}%`;
+  resetBtn.disabled = cam.scale <= 1.001 && Math.abs(cam.cx - W / 2) < 1 && Math.abs(cam.cy - H / 2) < 1;
 }
 
 function fmtClockShort(ts: number): string {
@@ -314,6 +353,12 @@ export function renderTunnelChart(
   callbacks: TunnelChartCallbacks,
   now = Date.now()
 ): void {
+  // Clean up previous pan/zoom listeners so window listeners never leak across re-renders
+  panAbortStore.get(host)?.abort();
+  const abortController = new AbortController();
+  const { signal } = abortController;
+  panAbortStore.set(host, abortController);
+
   host.replaceChildren();
 
   const header = el("div", { className: "card-header" });
@@ -388,6 +433,198 @@ export function renderTunnelChart(
 
   shell.appendChild(svg);
   shell.appendChild(tip);
+
+  // Camera state persists within the same zoom/island/tunnel scope across 1s/state re-renders
+  const scopeKey = `${selection.zoom}:${selection.islandSlug}:${selection.tunnelId}`;
+  const prevCam = cameraStore.get(host);
+  const cam: CameraState =
+    prevCam && prevCam.scopeKey === scopeKey
+      ? prevCam
+      : { scopeKey, scale: 1, cx: W / 2, cy: H / 2 };
+  cameraStore.set(host, cam);
+
+  const zoomOutBtn = el("button", {
+    type: "button",
+    className: "chart-zoom-btn",
+    title: "缩小",
+    "aria-label": "缩小地图",
+    textContent: "−"
+  });
+  const zoomPctBtn = el("button", {
+    type: "button",
+    className: "chart-zoom-btn chart-zoom-pct mono",
+    title: "点击重置到 100%",
+    "aria-label": "重置缩放比例",
+    textContent: "100%"
+  });
+  const zoomInBtn = el("button", {
+    type: "button",
+    className: "chart-zoom-btn",
+    title: "放大",
+    "aria-label": "放大地图",
+    textContent: "+"
+  });
+  const resetBtn = el("button", {
+    type: "button",
+    className: "chart-zoom-btn",
+    title: "复位视图",
+    "aria-label": "复位地图视图",
+    textContent: "复位"
+  });
+  const zoomControls = el("div", { className: "chart-zoom-controls", role: "group", "aria-label": "地图缩放控制" },
+    zoomOutBtn,
+    zoomPctBtn,
+    zoomInBtn,
+    resetBtn
+  );
+  shell.appendChild(zoomControls);
+
+  const syncCamera = () => applyCamera(svg, cam, zoomPctBtn, resetBtn, W, H);
+  const resetCamera = () => {
+    cam.scale = 1;
+    cam.cx = W / 2;
+    cam.cy = H / 2;
+    syncCamera();
+  };
+  const zoomAtClientPoint = (nextScaleRaw: number, clientX?: number, clientY?: number) => {
+    const nextScale = clamp(nextScaleRaw, MIN_ZOOM, MAX_ZOOM);
+    if (nextScale <= 1.001) {
+      resetCamera();
+      return;
+    }
+    const rect = svg.getBoundingClientRect();
+    const vbW = W / cam.scale;
+    const vbH = H / cam.scale;
+    const vbX = cam.cx - vbW / 2;
+    const vbY = cam.cy - vbH / 2;
+
+    let fracX = 0.5;
+    let fracY = 0.5;
+    if (clientX !== undefined && clientY !== undefined && rect.width > 0 && rect.height > 0) {
+      fracX = clamp((clientX - rect.left) / rect.width, 0, 1);
+      fracY = clamp((clientY - rect.top) / rect.height, 0, 1);
+    }
+    const anchorX = vbX + fracX * vbW;
+    const anchorY = vbY + fracY * vbH;
+
+    const nextVbW = W / nextScale;
+    const nextVbH = H / nextScale;
+    cam.scale = nextScale;
+    cam.cx = clamp(anchorX + (0.5 - fracX) * nextVbW, 0, W);
+    cam.cy = clamp(anchorY + (0.5 - fracY) * nextVbH, 0, H);
+    syncCamera();
+  };
+
+  zoomOutBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideChartTooltip(host);
+    zoomAtClientPoint(cam.scale / 1.35);
+  }, { signal });
+  zoomInBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideChartTooltip(host);
+    zoomAtClientPoint(cam.scale * 1.35);
+  }, { signal });
+  zoomPctBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideChartTooltip(host);
+    resetCamera();
+  }, { signal });
+  resetBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    hideChartTooltip(host);
+    resetCamera();
+  }, { signal });
+
+  // Mouse wheel zoom centered on cursor
+  shell.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    hideChartTooltip(host);
+    const delta = clamp(e.deltaY, -120, 120);
+    const factor = Math.exp(-delta * 0.0028);
+    zoomAtClientPoint(cam.scale * factor, e.clientX, e.clientY);
+  }, { passive: false, signal });
+
+  // Drag-to-pan with click suppression so dragging never triggers unintended node clicks
+  let dragState: {
+    active: boolean;
+    dragging: boolean;
+    startX: number;
+    startY: number;
+    startCx: number;
+    startCy: number;
+  } = { active: false, dragging: false, startX: 0, startY: 0, startCx: cam.cx, startCy: cam.cy };
+  let suppressNextClick = false;
+
+  shell.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const target = e.target as Element | null;
+    if (target?.closest(".chart-zoom-controls")) return;
+    dragState = {
+      active: true,
+      dragging: false,
+      startX: e.clientX,
+      startY: e.clientY,
+      startCx: cam.cx,
+      startCy: cam.cy
+    };
+  }, { signal });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragState.active) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    if (!dragState.dragging) {
+      if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+      dragState.dragging = true;
+      shell.classList.add("is-dragging");
+      hideChartTooltip(host);
+    }
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const svgDx = (dx / rect.width) * (W / cam.scale);
+    const svgDy = (dy / rect.height) * (H / cam.scale);
+    const minCx = cam.scale > 1.001 ? 0 : W * 0.2;
+    const maxCx = cam.scale > 1.001 ? W : W * 0.8;
+    const minCy = cam.scale > 1.001 ? 0 : H * 0.2;
+    const maxCy = cam.scale > 1.001 ? H : H * 0.8;
+    cam.cx = clamp(dragState.startCx - svgDx, minCx, maxCx);
+    cam.cy = clamp(dragState.startCy - svgDy, minCy, maxCy);
+    syncCamera();
+  }, { signal });
+
+  const endDrag = () => {
+    if (!dragState.active) return;
+    if (dragState.dragging) {
+      suppressNextClick = true;
+      queueMicrotask(() => {
+        suppressNextClick = false;
+      });
+    }
+    dragState.active = false;
+    dragState.dragging = false;
+    shell.classList.remove("is-dragging");
+  };
+  window.addEventListener("pointerup", endDrag, { signal });
+  window.addEventListener("pointercancel", endDrag, { signal });
+
+  shell.addEventListener("click", (e) => {
+    if (!suppressNextClick) return;
+    e.stopPropagation();
+    e.preventDefault();
+    suppressNextClick = false;
+  }, { capture: true, signal });
+
+  // Double-click empty area zooms in toward cursor (or resets when already deeply zoomed)
+  svg.addEventListener("dblclick", (e) => {
+    const target = e.target as Element | null;
+    if (target?.closest(".vein-node, .mouth-badge, .chart-zoom-controls")) return;
+    hideChartTooltip(host);
+    if (cam.scale >= 4) resetCamera();
+    else zoomAtClientPoint(cam.scale * 1.8, e.clientX, e.clientY);
+  }, { signal });
+
+  syncCamera();
   host.appendChild(shell);
 
   // Legend
@@ -398,7 +635,7 @@ export function renderTunnelChart(
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--cooling);" }), "冷却中"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--stale);" }), "待核实(偏旧)"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
-      el("span", { className: "muted", textContent: "悬停圆点查看倒计时 · 点击 T1/T2 放大矿道" })
+      el("span", { className: "muted", textContent: "滚轮缩放 · 拖拽平移 · 悬停查看倒计时 · 点击 T1/T2 放大矿道" })
     )
   );
 
@@ -467,6 +704,16 @@ export function patchChartCountdown(host: HTMLElement, now = Date.now()): void {
     if (!v) continue;
     const st = stateStore.computeStatus(vid, now);
     elNode.textContent = `${v.label} · ${formatTunnelVeinTag(st.status, st.remainingMs, v.depth)}`;
+  }
+
+  const miniLabels = host.querySelectorAll<SVGTextElement>("[data-vein-svg-mini-label]");
+  for (const elNode of miniLabels) {
+    const vid = elNode.dataset.veinSvgMiniLabel;
+    if (!vid) continue;
+    const v = worldData.byVeinId.get(vid);
+    if (!v) continue;
+    const st = stateStore.computeStatus(vid, now);
+    elNode.textContent = `${v.label} ${formatMiniVeinTag(st.status, st.remainingMs)}`;
   }
 
   const badge = host.querySelector<HTMLElement>("[data-inspector-badge]");
@@ -588,7 +835,7 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
     const sub = hasMines
       ? `${isl.counts.tunnels}洞${isl.counts.veins}脉 · 可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}`
       : "无矿道";
-    const pillW = Math.max(hasMines ? 128 : 68, sub.length * 6.8 + 18);
+    const pillW = Math.max(hasMines ? 128 : 68, sub.length * 6.8 + 18) + (imminent > 0 ? 14 : 0);
     const pillH = hasMines ? 34 : 22;
     const lx = clamp(cx, pillW / 2 + 8, W - pillW / 2 - 8);
     const ly = clamp(cy, pillH / 2 + 8, H - pillH / 2 - 8);
@@ -610,12 +857,23 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
       svgEl("rect", {
         x: lx - pillW / 2, y: ly - pillH / 2, width: pillW, height: pillH, rx: 7,
         fill: "var(--surface)", "fill-opacity": hasMines ? "0.94" : "0.82",
-        stroke: hasMines ? fill : "var(--border)", "stroke-width": hasMines ? 1.4 : 1
+        stroke: hasMines ? (imminent > 0 ? "var(--imminent)" : fill) : "var(--border)",
+        "stroke-width": hasMines ? 1.4 : 1
       })
     );
+    if (imminent > 0) {
+      const dotX = lx - pillW / 2 + 11;
+      const dotY = ly - 5;
+      lblGroup.appendChild(
+        svgEl("circle", { cx: dotX, cy: dotY, r: 5.5, fill: "var(--imminent)", class: "vein-pulse" })
+      );
+      lblGroup.appendChild(
+        svgEl("circle", { cx: dotX, cy: dotY, r: 3.1, fill: "var(--imminent)" })
+      );
+    }
     lblGroup.appendChild(
       svgEl("text", {
-        x: lx, y: ly + (hasMines ? -2 : 4),
+        x: lx + (imminent > 0 ? 5 : 0), y: ly + (hasMines ? -2 : 4),
         "text-anchor": "middle", fill: "var(--ink)",
         "font-size": hasMines ? 12 : 10.5, "font-weight": "700"
       }, hasMines ? `${cnName} · ${isl.name}` : cnName)
@@ -707,6 +965,8 @@ function buildIslandSvg(
   const corridorLayer = svgEl("g");
   // Layer 3: ALL vein dots
   const veinLayer = svgEl("g");
+  // Layer 3.5: Zoom-revealed mini vein detail labels (fade in when zoomed >= 185%)
+  const zoomDetailLayer = svgEl("g", { class: "zoom-detail-layer" });
   // Layer 4: ALL mouth callout badges (ALWAYS top-most so veins can NEVER cover T1/T2!)
   const badgeLayer = svgEl("g");
 
@@ -743,7 +1003,8 @@ function buildIslandSvg(
 
     let ready = 0, imminent = 0;
     for (const v of worldData.veinsByTunnel.get(t.id) ?? []) {
-      const st = stateStore.computeStatus(v.id, now).status;
+      const computed = stateStore.computeStatus(v.id, now);
+      const st = computed.status;
       if (st === "ready") ready++;
       else if (st === "imminent") imminent++;
 
@@ -762,7 +1023,12 @@ function buildIslandSvg(
         }
       });
       if (st === "imminent") {
-        node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 6.5, fill: "var(--imminent)", class: "vein-pulse" }));
+        node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 8.5, fill: "var(--imminent)", class: "vein-pulse" }));
+        node.appendChild(svgEl("circle", {
+          cx: vx, cy: vy, r: 5.5, fill: "none",
+          stroke: "var(--imminent)", "stroke-width": 1.8,
+          "vector-effect": "non-scaling-stroke", class: "vein-pulse-ring"
+        }));
       }
       if (watched) {
         node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 7.4, fill: "none", stroke: "#f59e0b", "stroke-width": 1.4, "stroke-dasharray": "2 1.6" }));
@@ -776,6 +1042,20 @@ function buildIslandSvg(
         })
       );
       veinLayer.appendChild(node);
+
+      const miniText = `${v.label} ${formatMiniVeinTag(st, computed.remainingMs)}`;
+      zoomDetailLayer.appendChild(
+        svgEl("text", {
+          x: (vx + 5.5).toFixed(1),
+          y: (vy + 2).toFixed(1),
+          fill: "var(--ink)",
+          "font-size": 5.2,
+          "font-weight": "700",
+          "font-family": "var(--mono)",
+          class: "zoom-detail-label",
+          "data-vein-svg-mini-label": v.id
+        }, miniText)
+      );
     }
 
     // Compute outward vector from tunnel interior so badge floats OUTSIDE mouth away from veins
@@ -841,6 +1121,15 @@ function buildIslandSvg(
         stroke: strokeColor, "stroke-width": 1.4, "stroke-dasharray": "3 2"
       })
     );
+    if (b.imminent > 0) {
+      g.appendChild(
+        svgEl("circle", {
+          cx: b.mx, cy: b.my, r: 6.5, fill: "none",
+          stroke: "var(--imminent)", "stroke-width": 1.6,
+          "vector-effect": "non-scaling-stroke", class: "vein-pulse-ring"
+        })
+      );
+    }
     g.appendChild(
       svgEl("circle", {
         cx: b.mx, cy: b.my, r: 4.5,
@@ -866,6 +1155,7 @@ function buildIslandSvg(
 
   svg.appendChild(corridorLayer);
   svg.appendChild(veinLayer);
+  svg.appendChild(zoomDetailLayer);
   svg.appendChild(badgeLayer);
   return svg;
 }
@@ -994,7 +1284,12 @@ function buildTunnelSvg(
     });
 
     if (st.status === "imminent") {
-      node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 15, fill: "var(--imminent)", class: "vein-pulse" }));
+      node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 15.5, fill: "var(--imminent)", class: "vein-pulse" }));
+      node.appendChild(svgEl("circle", {
+        cx: vx, cy: vy, r: 11, fill: "none",
+        stroke: "var(--imminent)", "stroke-width": 2.2,
+        "vector-effect": "non-scaling-stroke", class: "vein-pulse-ring"
+      }));
     }
     if (watched) {
       node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 12.2, fill: "none", stroke: "#f59e0b", "stroke-width": 1.8, "stroke-dasharray": "3 2" }));

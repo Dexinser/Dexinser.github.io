@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798289191121,
-  "serverNow": 1798289191.1209292,
+  "syncedAt": 1798289554335,
+  "serverNow": 1798289554.3349655,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -18,86 +18,6 @@
     "helkanore-t4"
   ],
   "ore": {
-    "anarnore-t1-v1": {
-      "depletedAt": 1798285817,
-      "respawnAt": 1798289417
-    },
-    "anarnore-t1-v10": {
-      "depletedAt": 1798285950,
-      "respawnAt": 1798289550
-    },
-    "anarnore-t1-v2": {
-      "depletedAt": 1798285827,
-      "respawnAt": 1798289427
-    },
-    "anarnore-t1-v3": {
-      "depletedAt": 1798285836,
-      "respawnAt": 1798289436
-    },
-    "anarnore-t1-v4": {
-      "depletedAt": 1798285843,
-      "respawnAt": 1798289443
-    },
-    "anarnore-t1-v5": {
-      "depletedAt": 1798285849,
-      "respawnAt": 1798289449
-    },
-    "anarnore-t1-v6": {
-      "depletedAt": 1798285857,
-      "respawnAt": 1798289457
-    },
-    "anarnore-t1-v7": {
-      "depletedAt": 1798285880,
-      "respawnAt": 1798289480
-    },
-    "anarnore-t1-v8": {
-      "depletedAt": 1798285936,
-      "respawnAt": 1798289536
-    },
-    "anarnore-t1-v9": {
-      "depletedAt": 1798285944,
-      "respawnAt": 1798289544
-    },
-    "anarnore-t2-v1": {
-      "depletedAt": 1798286512,
-      "respawnAt": 1798290112
-    },
-    "anarnore-t2-v10": {
-      "depletedAt": 1798286590,
-      "respawnAt": 1798290190
-    },
-    "anarnore-t2-v2": {
-      "depletedAt": 1798286521,
-      "respawnAt": 1798290121
-    },
-    "anarnore-t2-v3": {
-      "depletedAt": 1798286526,
-      "respawnAt": 1798290126
-    },
-    "anarnore-t2-v4": {
-      "depletedAt": 1798286533,
-      "respawnAt": 1798290133
-    },
-    "anarnore-t2-v5": {
-      "depletedAt": 1798286540,
-      "respawnAt": 1798290140
-    },
-    "anarnore-t2-v6": {
-      "depletedAt": 1798286549,
-      "respawnAt": 1798290149
-    },
-    "anarnore-t2-v7": {
-      "depletedAt": 1798286557,
-      "respawnAt": 1798290157
-    },
-    "anarnore-t2-v8": {
-      "depletedAt": 1798286564,
-      "respawnAt": 1798290164
-    },
-    "anarnore-t2-v9": {
-      "depletedAt": 1798286576,
-      "respawnAt": 1798290176
-    },
     "aldanore-t1-v1": {
       "depletedAt": 1798287811,
       "respawnAt": 1798291411
@@ -190,6 +110,86 @@
       "depletedAt": 1798288826,
       "respawnAt": 1798292426
     },
+    "anarnore-t1-v1": {
+      "depletedAt": 1798289425,
+      "respawnAt": 1798293025
+    },
+    "anarnore-t1-v10": {
+      "depletedAt": 1798289553,
+      "respawnAt": 1798293153
+    },
+    "anarnore-t1-v2": {
+      "depletedAt": 1798289430,
+      "respawnAt": 1798293030
+    },
+    "anarnore-t1-v3": {
+      "depletedAt": 1798289439,
+      "respawnAt": 1798293039
+    },
+    "anarnore-t1-v4": {
+      "depletedAt": 1798289456,
+      "respawnAt": 1798293056
+    },
+    "anarnore-t1-v5": {
+      "depletedAt": 1798289456,
+      "respawnAt": 1798293056
+    },
+    "anarnore-t1-v6": {
+      "depletedAt": 1798289460,
+      "respawnAt": 1798293060
+    },
+    "anarnore-t1-v7": {
+      "depletedAt": 1798289483,
+      "respawnAt": 1798293083
+    },
+    "anarnore-t1-v8": {
+      "depletedAt": 1798289539,
+      "respawnAt": 1798293139
+    },
+    "anarnore-t1-v9": {
+      "depletedAt": 1798289547,
+      "respawnAt": 1798293147
+    },
+    "anarnore-t2-v1": {
+      "depletedAt": 1798286512,
+      "respawnAt": 1798290112
+    },
+    "anarnore-t2-v10": {
+      "depletedAt": 1798286590,
+      "respawnAt": 1798290190
+    },
+    "anarnore-t2-v2": {
+      "depletedAt": 1798286521,
+      "respawnAt": 1798290121
+    },
+    "anarnore-t2-v3": {
+      "depletedAt": 1798286526,
+      "respawnAt": 1798290126
+    },
+    "anarnore-t2-v4": {
+      "depletedAt": 1798286533,
+      "respawnAt": 1798290133
+    },
+    "anarnore-t2-v5": {
+      "depletedAt": 1798286540,
+      "respawnAt": 1798290140
+    },
+    "anarnore-t2-v6": {
+      "depletedAt": 1798286549,
+      "respawnAt": 1798290149
+    },
+    "anarnore-t2-v7": {
+      "depletedAt": 1798286557,
+      "respawnAt": 1798290157
+    },
+    "anarnore-t2-v8": {
+      "depletedAt": 1798286564,
+      "respawnAt": 1798290164
+    },
+    "anarnore-t2-v9": {
+      "depletedAt": 1798286576,
+      "respawnAt": 1798290176
+    },
     "helkanore-t1-v1": {
       "depletedAt": 1798288930,
       "respawnAt": 1798292530
@@ -211,20 +211,20 @@
       "respawnAt": 1798292614
     },
     "helkanore-t1-v6": {
-      "depletedAt": 1798285832,
-      "respawnAt": 1798289432
+      "depletedAt": 1798289455,
+      "respawnAt": 1798293055
     },
     "helkanore-t1-v7": {
-      "depletedAt": 1798285839,
-      "respawnAt": 1798289439
+      "depletedAt": 1798289471,
+      "respawnAt": 1798293071
     },
     "helkanore-t1-v8": {
-      "depletedAt": 1798285847,
-      "respawnAt": 1798289447
+      "depletedAt": 1798289487,
+      "respawnAt": 1798293087
     },
     "helkanore-t1-v9": {
-      "depletedAt": 1798285854,
-      "respawnAt": 1798289454
+      "depletedAt": 1798289503,
+      "respawnAt": 1798293103
     },
     "helkanore-t2-v1": {
       "depletedAt": 1798287833,
@@ -297,10 +297,6 @@
     "helkanore-t3-v9": {
       "depletedAt": 1798288352,
       "respawnAt": 1798291952
-    },
-    "helkanore-t4-v1": {
-      "depletedAt": 1798285944,
-      "respawnAt": 1798289544
     },
     "helkanore-t4-v10": {
       "depletedAt": 1798288076,
@@ -381,46 +377,6 @@
     "narondo-t1-v9": {
       "depletedAt": 1798286890,
       "respawnAt": 1798290490
-    },
-    "narondo-t3-v1": {
-      "depletedAt": 1798285707,
-      "respawnAt": 1798289307
-    },
-    "narondo-t3-v2": {
-      "depletedAt": 1798285633,
-      "respawnAt": 1798289233
-    },
-    "narondo-t3-v3": {
-      "depletedAt": 1798285641,
-      "respawnAt": 1798289241
-    },
-    "narondo-t3-v4": {
-      "depletedAt": 1798285647,
-      "respawnAt": 1798289247
-    },
-    "narondo-t3-v5": {
-      "depletedAt": 1798285653,
-      "respawnAt": 1798289253
-    },
-    "narondo-t3-v6": {
-      "depletedAt": 1798285660,
-      "respawnAt": 1798289260
-    },
-    "narondo-t3-v7": {
-      "depletedAt": 1798285666,
-      "respawnAt": 1798289266
-    },
-    "narondo-t3-v8": {
-      "depletedAt": 1798285672,
-      "respawnAt": 1798289272
-    },
-    "narondo-t3-v9": {
-      "depletedAt": 1798285679,
-      "respawnAt": 1798289279
-    },
-    "narondo-t4-v1": {
-      "depletedAt": 1798285841,
-      "respawnAt": 1798289441
     },
     "narondo-t4-v2": {
       "depletedAt": 1798286221,

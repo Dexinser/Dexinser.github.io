@@ -48,15 +48,206 @@ const STATUS_COLORS: Record<VeinStatus, string> = {
   unknown: "var(--muted)"
 };
 
+const STATUS_LABELS: Record<VeinStatus, string> = {
+  ready: "可开采",
+  imminent: "即将刷新",
+  cooling: "冷却中",
+  stale: "待核实",
+  unknown: "未记录"
+};
+
+interface TooltipTarget {
+  kind: "vein" | "tunnel";
+  id: string;
+}
+
+interface HostTooltipState {
+  shell: HTMLElement;
+  tip: HTMLElement;
+  target: TooltipTarget | null;
+}
+
+const tooltipStates = new WeakMap<HTMLElement, HostTooltipState>();
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function fmtClockShort(ts: number): string {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): void {
+  tip.replaceChildren();
+
+  if (target.kind === "vein") {
+    const v = worldData.byVeinId.get(target.id);
+    if (!v) return;
+    const t = worldData.byTunnelId.get(v.tunnelId);
+    const isl = worldData.byIslandSlug.get(v.islandSlug);
+    const cn = isl ? ISLAND_CN[isl.slug] ?? isl.name : v.islandSlug;
+    const st = stateStore.computeStatus(v.id, now);
+    const watched = stateStore.isWatched(v.id);
+
+    const head = el("div", { className: "chart-tooltip-head" },
+      el("strong", { className: "mono", textContent: `${cn} · ${v.label}` }),
+      watched ? el("span", { className: "chart-tooltip-star", textContent: "★ 已盯防" }) : null,
+      el("span", {
+        className: `badge badge-${st.status === "unknown" ? "unknown" : st.status}`,
+        textContent: STATUS_LABELS[st.status]
+      })
+    );
+    tip.appendChild(head);
+
+    let mainText = "暂无记录（点击后可手动打卡）";
+    let mainCls = "chart-tooltip-time";
+    if (st.status === "ready") {
+      mainText = st.statusDetail ? `确认可开采 · ${st.statusDetail}` : "确认可开采";
+      mainCls = "chart-tooltip-time ready";
+    } else if ((st.status === "imminent" || st.status === "cooling") && st.readyAt) {
+      mainText = `还有 ${fmtRemaining(st.remainingMs)} 刷新（预计 ${fmtClockShort(st.readyAt)}）`;
+      mainCls = `chart-tooltip-time ${st.status}`;
+    } else if (st.status === "stale") {
+      mainText = `待核实 · ${st.staleReason || "快照偏旧"}`;
+      mainCls = "chart-tooltip-time stale";
+    }
+    tip.appendChild(el("div", { className: `${mainCls} mono`, textContent: mainText }));
+
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-meta mono",
+        textContent: `洞深 ${v.depth}m / ${t?.length ?? "?"}m · 坐标 (${Math.round(v.x)}, ${Math.round(v.z)})`
+      })
+    );
+    tip.appendChild(el("div", { className: "chart-tooltip-hint", textContent: "点击选中 · 可在下方打卡或盯防" }));
+    return;
+  }
+
+  // Tunnel badge summary tooltip
+  const t = worldData.byTunnelId.get(target.id);
+  if (!t) return;
+  const isl = worldData.byIslandSlug.get(t.islandSlug);
+  const cn = isl ? ISLAND_CN[isl.slug] ?? isl.name : t.islandSlug;
+  const veins = worldData.veinsByTunnel.get(t.id) ?? [];
+
+  let ready = 0;
+  let imminent = 0;
+  let cooling = 0;
+  let stale = 0;
+  let soonest: { label: string; remainingMs: number; readyAt: number } | null = null;
+  for (const v of veins) {
+    const st = stateStore.computeStatus(v.id, now);
+    if (st.status === "ready") ready++;
+    else if (st.status === "stale") stale++;
+    else if (st.status === "imminent" || st.status === "cooling") {
+      if (st.status === "imminent") imminent++;
+      else cooling++;
+      if (st.readyAt && (!soonest || st.remainingMs < soonest.remainingMs)) {
+        soonest = { label: v.label, remainingMs: st.remainingMs, readyAt: st.readyAt };
+      }
+    }
+  }
+
+  tip.appendChild(
+    el("div", { className: "chart-tooltip-head" },
+      el("strong", { className: "mono", textContent: `${cn} · ${t.short}` }),
+      el("span", { className: "badge badge-accent mono", textContent: `${t.veinCount} 脉 · ${t.length}m` })
+    )
+  );
+  tip.appendChild(
+    el("div", {
+      className: "chart-tooltip-meta mono",
+      textContent: `可挖 ${ready} · 即将 ${imminent} · 冷却 ${cooling}${stale > 0 ? ` · 待核实 ${stale}` : ""}`
+    })
+  );
+  if (soonest) {
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-time mono",
+        textContent: `最快刷新：${soonest.label} 还有 ${fmtRemaining(soonest.remainingMs)}（${fmtClockShort(soonest.readyAt)}）`
+      })
+    );
+  } else if (ready > 0) {
+    tip.appendChild(el("div", { className: "chart-tooltip-time ready mono", textContent: `当前有 ${ready} 脉确认可挖` }));
+  } else {
+    tip.appendChild(el("div", { className: "chart-tooltip-time stale", textContent: "暂无有效冷却倒计时" }));
+  }
+  tip.appendChild(el("div", { className: "chart-tooltip-hint", textContent: "点击放大查看单矿道剖面" }));
+}
+
+function positionTooltip(state: HostTooltipState, clientX: number, clientY: number): void {
+  const { shell, tip } = state;
+  const sRect = shell.getBoundingClientRect();
+  const relX = clientX - sRect.left;
+  const relY = clientY - sRect.top;
+  const tRect = tip.getBoundingClientRect();
+  const pad = 8;
+  const offset = 14;
+
+  let left = relX + offset;
+  if (left + tRect.width + pad > sRect.width) {
+    left = relX - tRect.width - offset;
+  }
+  left = clamp(left, pad, Math.max(pad, sRect.width - tRect.width - pad));
+
+  let top = relY - tRect.height - offset;
+  if (top < pad) {
+    top = relY + offset;
+  }
+  top = clamp(top, pad, Math.max(pad, sRect.height - tRect.height - pad));
+
+  tip.style.left = `${Math.round(left)}px`;
+  tip.style.top = `${Math.round(top)}px`;
+}
+
+function bindTooltipHandlers(
+  node: SVGElement,
+  target: TooltipTarget,
+  tipState: HostTooltipState
+): void {
+  const showAt = (clientX: number, clientY: number) => {
+    tipState.target = target;
+    populateTooltip(tipState.tip, target, Date.now());
+    tipState.tip.hidden = false;
+    positionTooltip(tipState, clientX, clientY);
+  };
+  const hide = () => {
+    if (tipState.target?.kind === target.kind && tipState.target?.id === target.id) {
+      tipState.target = null;
+      tipState.tip.hidden = true;
+    }
+  };
+  node.addEventListener("pointerenter", (e) => {
+    const pe = e as PointerEvent;
+    showAt(pe.clientX, pe.clientY);
+  });
+  node.addEventListener("pointermove", (e) => {
+    if (!tipState.target || tipState.tip.hidden) return;
+    const pe = e as PointerEvent;
+    positionTooltip(tipState, pe.clientX, pe.clientY);
+  });
+  node.addEventListener("pointerleave", hide);
+  node.addEventListener("focus", () => {
+    const r = node.getBoundingClientRect();
+    showAt(r.left + r.width / 2, r.top + r.height / 2);
+  });
+  node.addEventListener("blur", hide);
+}
+
+export function hideChartTooltip(host: HTMLElement): void {
+  const state = tooltipStates.get(host);
+  if (!state) return;
+  state.target = null;
+  state.tip.hidden = true;
+}
+
 function islandColor(island: Island): string {
   if (island.slug === "helkanore") return "var(--biome-icy)";
   if (island.biome === "desert") return "var(--biome-desert)";
   if (island.biome === "volcanic") return "var(--biome-volcanic)";
   return "var(--biome-temperate)";
-}
-
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
 }
 
 function formatTunnelVeinTag(status: VeinStatus, remainingMs: number, depth: number): string {
@@ -154,11 +345,21 @@ export function renderTunnelChart(
   if (selection.tunnelId !== "all") {
     const t = worldData.byTunnelId.get(selection.tunnelId);
     if (t) {
+      const tVeins = worldData.veinsByTunnel.get(t.id) ?? [];
+      const allWatched = tVeins.length > 0 && tVeins.every((v) => stateStore.isWatched(v.id));
       crumb.appendChild(el("span", { className: "muted small", textContent: "/" }));
       crumb.appendChild(
         el("span", {
           className: "badge badge-accent mono",
           textContent: `${t.short} · ${t.length}m · ${t.veinCount}脉`
+        })
+      );
+      crumb.appendChild(
+        el("button", {
+          type: "button",
+          className: `btn sm${allWatched ? " star-active" : ""}`,
+          textContent: allWatched ? "★ 已盯防整洞" : "☆ 盯防整条矿道",
+          onclick: () => stateStore.watchTunnel(t.id)
         })
       );
     }
@@ -169,19 +370,24 @@ export function renderTunnelChart(
   host.appendChild(header);
 
   const shell = el("div", { className: "chart-shell" });
+  const tip = el("div", { className: "chart-tooltip", role: "tooltip", hidden: true });
+  const tipState: HostTooltipState = { shell, tip, target: null };
+  tooltipStates.set(host, tipState);
+
   const W = 760;
   const H = 570;
 
   let svg: SVGSVGElement;
   if (selection.zoom === "tunnel" && selection.tunnelId !== "all") {
-    svg = buildTunnelSvg(selection.tunnelId, selection.selectedVeinId, callbacks, now, W, H);
+    svg = buildTunnelSvg(selection.tunnelId, selection.selectedVeinId, callbacks, tipState, now, W, H);
   } else if (selection.zoom === "island" && selection.islandSlug !== "all") {
-    svg = buildIslandSvg(selection.islandSlug, selection.selectedVeinId, callbacks, now, W, H);
+    svg = buildIslandSvg(selection.islandSlug, selection.selectedVeinId, callbacks, tipState, now, W, H);
   } else {
     svg = buildWorldSvg(callbacks, now, W, H);
   }
 
   shell.appendChild(svg);
+  shell.appendChild(tip);
   host.appendChild(shell);
 
   // Legend
@@ -192,7 +398,7 @@ export function renderTunnelChart(
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--cooling);" }), "冷却中"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--stale);" }), "待核实(偏旧)"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
-      el("span", { className: "muted", textContent: "点击 T1/T2 标签放大矿道 · 点击圆点选中矿脉" })
+      el("span", { className: "muted", textContent: "悬停圆点查看倒计时 · 点击 T1/T2 放大矿道" })
     )
   );
 
@@ -220,6 +426,7 @@ export function renderTunnelChart(
                   : "未记录"
       });
 
+      const watched = stateStore.isWatched(v.id);
       host.appendChild(
         el("div", { className: "inspector-bar" },
           el("div", null,
@@ -230,6 +437,12 @@ export function renderTunnelChart(
             el("div", { className: "small muted mono", textContent: `坐标 (${v.x}, ${v.z}) · 洞深 ${v.depth}m / ${t?.length ?? "?"}m · ${v.id}` })
           ),
           el("div", { className: "btn-group" },
+            el("button", {
+              type: "button",
+              className: `btn sm${watched ? " star-active" : ""}`,
+              textContent: watched ? "★ 已盯防" : "☆ 盯防",
+              onclick: () => stateStore.toggleWatch(v.id)
+            }),
             el("button", { type: "button", className: "btn sm warn-btn", textContent: "刚刚挖走", onclick: () => stateStore.markMined(v.id) }),
             el("button", { type: "button", className: "btn sm ready-btn", textContent: "标记可挖", onclick: () => stateStore.markReady(v.id) }),
             st.entry ? el("button", { type: "button", className: "btn sm", textContent: "-1m", onclick: () => stateStore.adjustTime(v.id, -1) }) : null,
@@ -266,6 +479,11 @@ export function patchChartCountdown(host: HTMLElement, now = Date.now()): void {
       else if (st.status === "stale") badge.textContent = `待核实 · ${st.staleReason}`;
       else if (st.status === "ready") badge.textContent = st.statusDetail ? `可开采 · ${st.statusDetail}` : "可开采";
     }
+  }
+
+  const tipState = tooltipStates.get(host);
+  if (tipState && tipState.target && !tipState.tip.hidden) {
+    populateTooltip(tipState.tip, tipState.target, now);
   }
 }
 
@@ -423,6 +641,7 @@ function buildIslandSvg(
   islandSlug: string,
   selectedVeinId: string | null,
   callbacks: TunnelChartCallbacks,
+  tipState: HostTooltipState,
   now: number,
   W: number,
   H: number
@@ -530,7 +749,11 @@ function buildIslandSvg(
 
       const vx = sx(v.x);
       const vy = sy(v.z);
+      const watched = stateStore.isWatched(v.id);
       const node = svgEl("g", { class: "vein-node", tabindex: "0", role: "button", "aria-label": `${v.label}` });
+      // Invisible expanded hit target so hovering small dots is effortless
+      node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 9.5, fill: "transparent" }));
+      bindTooltipHandlers(node, { kind: "vein", id: v.id }, tipState);
       node.addEventListener("click", () => callbacks.onSelectVein(v.id));
       node.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -541,9 +764,12 @@ function buildIslandSvg(
       if (st === "imminent") {
         node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 6.5, fill: "var(--imminent)", class: "vein-pulse" }));
       }
+      if (watched) {
+        node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 7.4, fill: "none", stroke: "#f59e0b", "stroke-width": 1.4, "stroke-dasharray": "2 1.6" }));
+      }
       node.appendChild(
         svgEl("circle", {
-          cx: vx, cy: vy, r: selectedVeinId === v.id ? 5.8 : 3.7,
+          cx: vx, cy: vy, r: selectedVeinId === v.id ? 5.8 : 4.2,
           fill: STATUS_COLORS[st],
           stroke: selectedVeinId === v.id ? "var(--ink)" : "var(--surface)",
           "stroke-width": selectedVeinId === v.id ? 1.8 : 0.9
@@ -599,6 +825,7 @@ function buildIslandSvg(
       role: "button",
       "aria-label": `放大查看矿道 ${b.short}`
     });
+    bindTooltipHandlers(g, { kind: "tunnel", id: b.tunnelId }, tipState);
     g.addEventListener("click", () => callbacks.onSelectTunnel(b.tunnelId));
     g.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -647,6 +874,7 @@ function buildTunnelSvg(
   tunnelId: string,
   selectedVeinId: string | null,
   callbacks: TunnelChartCallbacks,
+  tipState: HostTooltipState,
   now: number,
   W: number,
   H: number
@@ -751,10 +979,12 @@ function buildTunnelSvg(
     const vx = sx(v.x);
     const vy = sy(v.z);
     const isSel = selectedVeinId === v.id;
+    const watched = stateStore.isWatched(v.id);
     const node = svgEl("g", {
       class: "vein-node", tabindex: "0", role: "button",
       "aria-label": `${v.label}，深度 ${v.depth}米`
     });
+    bindTooltipHandlers(node, { kind: "vein", id: v.id }, tipState);
     node.addEventListener("click", () => callbacks.onSelectVein(v.id));
     node.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -765,6 +995,9 @@ function buildTunnelSvg(
 
     if (st.status === "imminent") {
       node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 15, fill: "var(--imminent)", class: "vein-pulse" }));
+    }
+    if (watched) {
+      node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 12.2, fill: "none", stroke: "#f59e0b", "stroke-width": 1.8, "stroke-dasharray": "3 2" }));
     }
     node.appendChild(
       svgEl("circle", {
@@ -832,6 +1065,7 @@ function buildTunnelSvg(
     const lineEndX = s.side === "right" ? lx - s.w / 2 : lx + s.w / 2;
 
     const g = svgEl("g", { style: "cursor:pointer" });
+    bindTooltipHandlers(g, { kind: "vein", id: s.veinId }, tipState);
     g.addEventListener("click", () => callbacks.onSelectVein(s.veinId));
 
     g.appendChild(

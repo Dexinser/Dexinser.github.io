@@ -246,6 +246,7 @@ export function parseWorldStateInput(rawInput, options) {
     knownVeinIds,
     veinToTunnel = {},
     coveredTunnels = [],
+    allowEmptyInference = false,
     now = Date.now(),
     respawnMinutes = 60,
     source = "state-json"
@@ -381,9 +382,23 @@ export function parseWorldStateInput(rawInput, options) {
     }
   }
 
+  // Guardrail: `/world/state` called WITHOUT `?tunnels=...` returns `"ore": {}` alongside boats/drops/tree.
+  // Refuse to blindly infer every covered vein as "ready" when zero vein IDs were recognized.
+  const recognizedCount = readyExplicitCount + coolingCount;
+  let emptyOreWarning = false;
+  if (
+    Array.isArray(coveredTunnels) &&
+    coveredTunnels.length > 0 &&
+    container &&
+    recognizedCount === 0 &&
+    !allowEmptyInference
+  ) {
+    emptyOreWarning = true;
+  }
+
   // Optional tunnel-scoped completion: veins inside coveredTunnels absent from cooling map are marked ready
   let readyInferredCount = 0;
-  if (Array.isArray(coveredTunnels) && coveredTunnels.length > 0 && container) {
+  if (Array.isArray(coveredTunnels) && coveredTunnels.length > 0 && container && !emptyOreWarning) {
     const coveredSet = new Set(coveredTunnels);
     for (const vid of knownSet) {
       const tid = veinToTunnel[vid];
@@ -404,17 +419,21 @@ export function parseWorldStateInput(rawInput, options) {
 
   const report = {
     entries,
-    recognizedCount: readyExplicitCount + coolingCount,
+    recognizedCount,
     readyInferredCount,
     coolingCount,
     readyExplicitCount,
     unknownKeys,
     extraSections,
     sampleRecognized,
-    detectedContainer: container ? container.key : null
+    detectedContainer: container ? container.key : null,
+    ...(emptyOreWarning ? { emptyOreWarning: true } : {})
   };
 
-  if (entries.length === 0 && extraSections.length === 0) {
+  if (emptyOreWarning) {
+    report.error =
+      `检测到 "${container.key}" 为空（识别到 0 条矿脉）。官方 /world/state 接口必须携带 ?tunnels=... 参数才会返回矿脉冷却数据，否则会返回空的 "ore": {}。为避免把全部矿脉误标为「可挖取」，已拦截本次推断。请点击上方「打开官方 /world/state」链接重新获取。`;
+  } else if (entries.length === 0 && extraSections.length === 0) {
     report.error =
       "未识别到任何已知矿脉 ID（如 aldanore-t1-v1）。你可以展开「原始结构诊断」查看字段，或确认粘贴的是 /world/state 返回的完整 JSON。";
   }

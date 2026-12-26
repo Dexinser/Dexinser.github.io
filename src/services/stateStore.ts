@@ -15,12 +15,14 @@ import { worldData } from "./worldData";
 const STATE_KEY = "v2ex_world_atlas_state_v1";
 const SETTINGS_KEY = "v2ex_world_atlas_settings_v1";
 const META_KEY = "v2ex_world_atlas_meta_v1";
+const WATCH_KEY = "v2ex_world_atlas_watch_v1";
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: "system",
   defaultRespawnMin: 60,
   imminentThresholdSec: 300,
   soundEnabled: false,
+  desktopNotifyEnabled: false,
   alert90Enabled: true,
   alert15Enabled: true,
   remoteApiUrl: "",
@@ -81,6 +83,7 @@ export interface ApplySnapshotResult {
 
 class StateStore {
   private entries = new Map<string, VeinRuntimeEntry>();
+  private watchedVeinIds = new Set<string>();
   private settings: AppSettings;
   private meta: SyncMeta;
   private listeners = new Set<() => void>();
@@ -92,6 +95,14 @@ class StateStore {
     for (const [k, v] of Object.entries(rawEntries)) {
       if (v && typeof v === "object" && v.veinId) {
         this.entries.set(k, v);
+      }
+    }
+    const rawWatch = readStorage<string[]>(WATCH_KEY, []);
+    if (Array.isArray(rawWatch)) {
+      for (const vid of rawWatch) {
+        if (typeof vid === "string" && worldData.byVeinId.has(vid)) {
+          this.watchedVeinIds.add(vid);
+        }
       }
     }
     this.settings = { ...DEFAULT_SETTINGS, ...readStorage<Partial<AppSettings>>(SETTINGS_KEY, {}) };
@@ -106,12 +117,14 @@ class StateStore {
 
   /**
    * Apply a structured remote or bundled snapshot using per-vein newer-wins merge.
-   * Never wipes out newer manual "挖走" check-ins with an older state.json snapshot!
+   * Never wipes out newer manual "挖走" check-ins with an older state.json snapshot
+   * unless `resetLocal` is explicitly true (e.g. user clicked "重置为云端快照").
    */
   applyRemoteSnapshot(
     snap: RemoteSnapshotPayload,
     source: EntrySource = "remote-api",
-    force = false
+    force = false,
+    resetLocal = false
   ): ApplySnapshotResult {
     if (!snap || typeof snap !== "object") {
       return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: null, report: null };
@@ -125,7 +138,7 @@ class StateStore {
           : 0;
 
     const effectiveNow = snapTimeMs > 0 ? snapTimeMs : Date.now();
-    if (!force && snapTimeMs > 0 && snapTimeMs <= (this.meta.lastSyncAt ?? 0)) {
+    if (!force && !resetLocal && snapTimeMs > 0 && snapTimeMs <= (this.meta.lastSyncAt ?? 0)) {
       return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report: null };
     }
 
@@ -133,11 +146,17 @@ class StateStore {
       Array.isArray(snap.coveredTunnels) && snap.coveredTunnels.length > 0
         ? snap.coveredTunnels
         : worldData.allTunnelIds;
+    const isStructuredServerSnapshot =
+      Array.isArray(snap.coveredTunnels) &&
+      snap.coveredTunnels.length > 0 &&
+      typeof snap.syncedAt === "number" &&
+      Number.isFinite(snap.syncedAt);
 
     const report = parseWorldStateInput(snap, {
       knownVeinIds: worldData.allVeinIds,
       veinToTunnel: worldData.veinToTunnel,
       coveredTunnels: covered,
+      allowEmptyInference: isStructuredServerSnapshot,
       now: effectiveNow,
       respawnMinutes: this.settings.defaultRespawnMin,
       source
@@ -147,11 +166,17 @@ class StateStore {
       return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report };
     }
 
+    if (resetLocal) {
+      this.entries.clear();
+      this.alerted90.clear();
+      this.alerted15.clear();
+    }
+
     let appliedCount = 0;
     let skippedOlderCount = 0;
     for (const e of report.entries) {
       const existing = this.entries.get(e.veinId);
-      if (!shouldOverwriteVeinEntry(existing, effectiveNow)) {
+      if (!resetLocal && !shouldOverwriteVeinEntry(existing, effectiveNow)) {
         skippedOlderCount++;
         continue;
       }
@@ -163,8 +188,8 @@ class StateStore {
       }
     }
 
-    const nextSyncAt = Math.max(this.meta.lastSyncAt ?? 0, effectiveNow);
-    const syncAdvanced = nextSyncAt > (this.meta.lastSyncAt ?? 0);
+    const nextSyncAt = resetLocal ? effectiveNow : Math.max(this.meta.lastSyncAt ?? 0, effectiveNow);
+    const syncAdvanced = resetLocal || nextSyncAt > (this.meta.lastSyncAt ?? 0);
     if (appliedCount > 0 || syncAdvanced) {
       this.meta = {
         lastSyncAt: nextSyncAt,
@@ -199,6 +224,57 @@ class StateStore {
     const obj: Record<string, VeinRuntimeEntry> = {};
     for (const [k, v] of this.entries.entries()) obj[k] = v;
     writeStorage(STATE_KEY, obj);
+  }
+
+  private persistWatchlist(): void {
+    writeStorage(WATCH_KEY, Array.from(this.watchedVeinIds));
+  }
+
+  isWatched(veinId: string): boolean {
+    return this.watchedVeinIds.has(veinId);
+  }
+
+  getWatchedIds(): string[] {
+    return Array.from(this.watchedVeinIds);
+  }
+
+  toggleWatch(veinId: string): boolean {
+    if (!worldData.byVeinId.has(veinId)) return false;
+    let added = false;
+    if (this.watchedVeinIds.has(veinId)) {
+      this.watchedVeinIds.delete(veinId);
+    } else {
+      this.watchedVeinIds.add(veinId);
+      added = true;
+    }
+    this.persistWatchlist();
+    this.emit();
+    return added;
+  }
+
+  /**
+   * Toggle watch status for all veins in a tunnel.
+   * Returns true if the tunnel was added to watchlist, false if removed.
+   */
+  watchTunnel(tunnelId: string): boolean {
+    const veins = worldData.veinsByTunnel.get(tunnelId) ?? [];
+    if (veins.length === 0) return false;
+    const allWatched = veins.every((v) => this.watchedVeinIds.has(v.id));
+    if (allWatched) {
+      for (const v of veins) this.watchedVeinIds.delete(v.id);
+    } else {
+      for (const v of veins) this.watchedVeinIds.add(v.id);
+    }
+    this.persistWatchlist();
+    this.emit();
+    return !allWatched;
+  }
+
+  clearWatchlist(): void {
+    if (this.watchedVeinIds.size === 0) return;
+    this.watchedVeinIds.clear();
+    this.persistWatchlist();
+    this.emit();
   }
 
   getSettings(): AppSettings {
@@ -358,17 +434,47 @@ class StateStore {
   }
 
   checkAlerts(now = Date.now()): void {
-    if (!this.settings.soundEnabled) return;
+    const wantSound = this.settings.soundEnabled;
+    const wantNotify =
+      this.settings.desktopNotifyEnabled &&
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted";
+    if (!wantSound && !wantNotify) return;
+
+    const filterByWatch = this.watchedVeinIds.size > 0;
     for (const [veinId, entry] of this.entries.entries()) {
+      if (filterByWatch && !this.watchedVeinIds.has(veinId)) continue;
       if (entry.status !== "cooling" || !entry.readyAt) continue;
       const remain = entry.readyAt - now;
+      const v = worldData.byVeinId.get(veinId);
+      const label = v ? `${v.islandSlug} · ${v.label}` : veinId;
       if (this.settings.alert90Enabled && remain <= 90000 && remain > 15000 && !this.alerted90.has(veinId)) {
         this.alerted90.add(veinId);
-        playDepartAlert();
+        if (wantSound) playDepartAlert();
+        if (wantNotify) {
+          try {
+            new Notification(`准备出发 · ${label}`, {
+              body: `还有约 ${Math.ceil(remain / 1000)} 秒刷新，可提前动身进洞。`,
+              tag: `v2ex-ore-90-${veinId}`
+            });
+          } catch {
+            // Ignore notification errors
+          }
+        }
       }
       if (this.settings.alert15Enabled && remain <= 15000 && remain > -3000 && !this.alerted15.has(veinId)) {
         this.alerted15.add(veinId);
-        playPreAimAlert();
+        if (wantSound) playPreAimAlert();
+        if (wantNotify) {
+          try {
+            new Notification(`预瞄抢矿 · ${label}`, {
+              body: `还有约 ${Math.max(1, Math.ceil(remain / 1000))} 秒刷新！`,
+              tag: `v2ex-ore-15-${veinId}`
+            });
+          } catch {
+            // Ignore notification errors
+          }
+        }
       }
     }
   }

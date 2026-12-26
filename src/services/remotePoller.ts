@@ -72,7 +72,8 @@ class RemotePoller {
     }
   }
 
-  async fetchOnce(force = false): Promise<FetchResult> {
+  async fetchOnce(force = false, options?: { resetLocal?: boolean }): Promise<FetchResult> {
+    const resetLocal = Boolean(options?.resetLocal);
     const { remoteApiUrl } = stateStore.getSettings();
     const customUrl = remoteApiUrl.trim();
     const isCustom = Boolean(customUrl);
@@ -104,7 +105,8 @@ class RemotePoller {
       const result = stateStore.applyRemoteSnapshot(
         data,
         isCustom ? "remote-api" : "state-json",
-        force
+        force || resetLocal,
+        resetLocal
       );
 
       if (result.report && result.report.error) {
@@ -124,7 +126,9 @@ class RemotePoller {
       const timeLabel = rawSnapTime ? `${fmtClock(rawSnapTime)}（${fmtRelativeAgo(rawSnapTime, now)}）` : "未知时间";
 
       let msg: string;
-      if (result.updated && result.report) {
+      if (resetLocal && result.updated && result.report) {
+        msg = `已重置为云端快照（${timeLabel}）：冷却 ${result.report.coolingCount} · 可挖 ${result.report.readyExplicitCount + result.report.readyInferredCount}`;
+      } else if (result.updated && result.report) {
         const skipNote = result.skippedOlderCount > 0 ? `，已保留 ${result.skippedOlderCount} 条更新的手动打卡` : "";
         msg = `已拉取 ${timeLabel} 快照：冷却 ${result.report.coolingCount} · 可挖 ${result.report.readyExplicitCount + result.report.readyInferredCount}${skipNote}`;
       } else if (isStale) {

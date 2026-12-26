@@ -144,6 +144,7 @@ export interface AppSettings {
   defaultRespawnMin: number;
   imminentThresholdSec: number;
   soundEnabled: boolean;
+  desktopNotifyEnabled: boolean;
   alert90Enabled: boolean;
   alert15Enabled: boolean;
   remoteApiUrl: string;
@@ -173,6 +174,7 @@ export interface ParsedStateReport {
   extraSections: ExtraSectionInfo[];
   sampleRecognized: ParsedSample[];
   detectedContainer: string | null;
+  emptyOreWarning?: boolean;
   error?: string;
 }
 

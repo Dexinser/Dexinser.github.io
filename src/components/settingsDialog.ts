@@ -43,22 +43,57 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
     )
   );
 
-  // Sound alerts
+  // Sound & Desktop notifications
   const soundCb = el("input", { type: "checkbox", checked: s.soundEnabled });
+  const notifySupported = typeof Notification !== "undefined";
+  const notifyCb = el("input", {
+    type: "checkbox",
+    checked: s.desktopNotifyEnabled && notifySupported && Notification.permission === "granted",
+    disabled: !notifySupported
+  });
+  const notifyStatus = el("span", {
+    className: "small muted",
+    textContent: !notifySupported
+      ? "当前浏览器不支持桌面通知"
+      : Notification.permission === "granted"
+        ? "已授权桌面通知"
+        : Notification.permission === "denied"
+          ? "浏览器已拦截通知权限，请在地址栏解锁"
+          : "勾选时将请求浏览器通知权限"
+  });
+  notifyCb.addEventListener("change", async () => {
+    if (!notifySupported) return;
+    if (notifyCb.checked && Notification.permission !== "granted") {
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          notifyCb.checked = false;
+          notifyStatus.textContent = perm === "denied" ? "通知权限已被拒绝" : "未授予通知权限";
+          return;
+        }
+        notifyStatus.textContent = "已授权桌面通知";
+      } catch {
+        notifyCb.checked = false;
+        notifyStatus.textContent = "请求通知权限失败";
+      }
+    }
+  });
   const a90Cb = el("input", { type: "checkbox", checked: s.alert90Enabled });
   const a15Cb = el("input", { type: "checkbox", checked: s.alert15Enabled });
 
   bodyHost.appendChild(
-    el("div", { className: "card", style: "padding:10px 12px;" },
-      el("div", { className: "card-header", style: "margin-bottom:6px;" },
-        el("strong", { textContent: "刷新提示音" }),
-        el("button", { type: "button", className: "btn sm", textContent: "试听", onclick: () => playPreAimAlert() })
+    el("div", { className: "card", style: "padding:10px 12px;display:grid;gap:8px;" },
+      el("div", { className: "card-header", style: "margin-bottom:2px;" },
+        el("strong", { textContent: "刷新提醒（有盯防列表时仅提醒盯防矿脉）" }),
+        el("button", { type: "button", className: "btn sm", textContent: "试听提示音", onclick: () => playPreAimAlert() })
       ),
       el("div", { className: "checkbox-grid" },
         el("label", { className: "check-pill" }, soundCb, "启用提示音"),
+        el("label", { className: "check-pill" }, notifyCb, "启用桌面通知"),
         el("label", { className: "check-pill" }, a90Cb, "-90 秒出发提醒"),
         el("label", { className: "check-pill" }, a15Cb, "-15 秒预瞄提醒")
-      )
+      ),
+      notifyStatus
     )
   );
 
@@ -129,10 +164,27 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
     }
   });
 
+  const resetCloudBtn = el("button", {
+    type: "button",
+    className: "btn warn-btn",
+    textContent: "重置为云端快照",
+    onclick: async () => {
+      resetCloudBtn.disabled = true;
+      resetCloudBtn.textContent = "重置中…";
+      try {
+        const res = await remotePoller.fetchOnce(true, { resetLocal: true });
+        showToast(res.message, res.ok ? "ok" : "danger");
+      } finally {
+        resetCloudBtn.disabled = false;
+        resetCloudBtn.textContent = "重置为云端快照";
+      }
+    }
+  });
+
   const clearBtn = el("button", {
     type: "button",
     className: "btn danger-btn",
-    textContent: "清空本地所有冷却记录",
+    textContent: "清空本地记录",
     onclick: () => {
       stateStore.clearAll();
       showToast("已清空全部本地冷却记录", "info");
@@ -141,7 +193,7 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
 
   bodyHost.appendChild(
     el("div", { className: "toolbar" },
-      el("div", { className: "btn-group" }, cdnBtn, clearBtn),
+      el("div", { className: "btn-group" }, cdnBtn, resetCloudBtn, clearBtn),
       el("button", {
         type: "button",
         className: "btn primary",
@@ -153,6 +205,7 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
             defaultRespawnMin: Math.max(1, Number(respawnInput.value) || 60),
             imminentThresholdSec: Math.max(30, Number(imminentInput.value) || 300),
             soundEnabled: soundCb.checked,
+            desktopNotifyEnabled: notifyCb.checked,
             alert90Enabled: a90Cb.checked,
             alert15Enabled: a15Cb.checked,
             remoteApiUrl: apiUrlInput.value.trim(),

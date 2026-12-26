@@ -245,3 +245,36 @@ test("shouldOverwriteVeinEntry protects newer manual check-ins from older remote
   assert.equal(shouldOverwriteVeinEntry(manualEntry, olderRemoteTs), false);
   assert.equal(shouldOverwriteVeinEntry(manualEntry, newerRemoteTs), true);
 });
+
+test("parserCore blocks blind ready inference on empty ore:{} payload missing ?tunnels", () => {
+  const barePayload = {
+    tree: { t2_m2_165: { felledAt: 1798270257, regrowAt: 1798284657 } },
+    ore: {},
+    drops: [{ id: "d1", item: "wood" }],
+    boats: [{ owner: 1, name: "Livid" }],
+    gold: {},
+    now: 1798271947.89735
+  };
+
+  const blocked = parseWorldStateInput(barePayload, {
+    knownVeinIds: allVeinIds,
+    veinToTunnel,
+    coveredTunnels: ["aldanore-t1", "aldanore-t2", "aldanore-t3", "aldanore-t4"]
+  });
+  assert.equal(blocked.emptyOreWarning, true);
+  assert.equal(blocked.entries.length, 0);
+  assert.equal(blocked.readyInferredCount, 0);
+  assert.ok(blocked.error?.includes("?tunnels="));
+
+  // Explicit opt-in override still works when user confirms all tunnels are truly clear
+  const forced = parseWorldStateInput(barePayload, {
+    knownVeinIds: allVeinIds,
+    veinToTunnel,
+    coveredTunnels: ["aldanore-t1"],
+    allowEmptyInference: true
+  });
+  assert.equal(forced.emptyOreWarning, undefined);
+  assert.equal(forced.error, undefined);
+  assert.equal(forced.readyInferredCount, 11);
+  assert.equal(forced.entries.length, 11);
+});

@@ -2,6 +2,7 @@ import type { AtlasModule, VeinStatus } from "../types/world";
 import {
   ISLAND_CN,
   ISLAND_SHORT_CN,
+  hideChartTooltip,
   patchChartCountdown,
   renderTunnelChart,
   type ChartSelection
@@ -9,7 +10,9 @@ import {
 import { remotePoller } from "../services/remotePoller";
 import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
-import { el, fmtClock, fmtRelativeAgo, fmtRemaining } from "../utils/dom";
+import { copyToClipboard, el, fmtClock, fmtRelativeAgo, fmtRemaining } from "../utils/dom";
+
+const BASE_TITLE = "V2EX WORLD 矿脉海图与冷却监控";
 
 const SOURCE_LABELS = {
   "state-json": "状态导入",
@@ -32,7 +35,7 @@ export const oreTrackerModule: AtlasModule = {
       tunnelId: "all",
       selectedVeinId: null
     };
-    let statusFilter: "all" | VeinStatus | "tracked" | "soon10" = "all";
+    let statusFilter: "all" | VeinStatus | "tracked" | "watched" | "soon10" = "all";
     let searchQuery = "";
     let sortMode: "soonest" | "tunnel" | "depth" = "soonest";
     let lastStatusSignature = "";
@@ -88,6 +91,16 @@ export const oreTrackerModule: AtlasModule = {
         el("div", { className: "btn-group" },
           el("button", {
             type: "button",
+            className: "btn sm warn-btn",
+            textContent: "重置为云端快照",
+            title: "清除本地手动记录或误粘贴，强制用云端 state.json 覆盖",
+            onclick: async () => {
+              const res = await remotePoller.fetchOnce(true, { resetLocal: true });
+              ctx.showToast(res.message, res.ok ? "ok" : "danger");
+            }
+          }),
+          el("button", {
+            type: "button",
             className: "btn sm",
             textContent: "部署30秒实时中转说明",
             onclick: () => ctx.onNavigateModule("extensions")
@@ -111,6 +124,10 @@ export const oreTrackerModule: AtlasModule = {
     adviceBanner.appendChild(adviceText);
     root.appendChild(adviceBanner);
 
+    // Island Tunnel Heat-Bar Strip (shown when viewing a mining island)
+    const tunnelStrip = el("div", { className: "tunnel-strip", hidden: true });
+    root.appendChild(tunnelStrip);
+
     // 2-pane Dispatch Console
     const grid = el("div", { className: "dispatch-grid" });
 
@@ -121,6 +138,10 @@ export const oreTrackerModule: AtlasModule = {
     // Right Pane: Controls + Queue + Responsive Table
     const rightCol = el("div", { className: "module-stack" });
 
+    // Watchlist bar (shown when >= 1 vein watched)
+    const watchBar = el("div", { className: "watch-bar", hidden: true });
+    rightCol.appendChild(watchBar);
+
     // Filters Card
     const filterCard = el("div", { className: "card", style: "display:grid;gap:10px;" });
     const islandBtnsRow = el("div", { className: "btn-group" });
@@ -128,6 +149,7 @@ export const oreTrackerModule: AtlasModule = {
 
     const statusSelect = el("select", { className: "input", "aria-label": "按状态筛选" },
       el("option", { value: "all", textContent: "全部状态" }),
+      el("option", { value: "watched", textContent: "★ 仅已盯防" }),
       el("option", { value: "soon10", textContent: "10 分钟内刷新" }),
       el("option", { value: "ready", textContent: "仅确认可挖" }),
       el("option", { value: "imminent", textContent: "仅即将刷新 (≤5m)" }),
@@ -154,7 +176,7 @@ export const oreTrackerModule: AtlasModule = {
     const searchInput = el("input", {
       type: "search",
       className: "input",
-      placeholder: "搜索如 T1-v9 或 树 / 冰",
+      placeholder: "搜索如 T1-v9 或 树 / 冰（按 / 聚焦）",
       "aria-label": "搜索矿脉"
     });
     searchInput.addEventListener("input", () => {
@@ -413,11 +435,211 @@ export const oreTrackerModule: AtlasModule = {
       return coolingList;
     }
 
+    function updateTabTitle(now: number, scopedCooling: Array<{ id: string; label: string; islandSlug: string; remainingMs: number }>): void {
+      const watchedIds = stateStore.getWatchedIds();
+      let target: { label: string; islandSlug: string; remainingMs: number } | null = null;
+      if (watchedIds.length > 0) {
+        let best = Infinity;
+        for (const vid of watchedIds) {
+          const st = stateStore.computeStatus(vid, now);
+          if ((st.status === "cooling" || st.status === "imminent") && st.readyAt && st.remainingMs < best) {
+            const v = worldData.byVeinId.get(vid);
+            if (v) {
+              best = st.remainingMs;
+              target = { label: v.label, islandSlug: v.islandSlug, remainingMs: st.remainingMs };
+            }
+          }
+        }
+      } else if (scopedCooling.length > 0) {
+        target = scopedCooling[0];
+      }
+
+      if (target) {
+        const prefix = watchedIds.length > 0 ? "★ " : "";
+        document.title = `${prefix}${fmtRemaining(target.remainingMs)} · ${target.label} | V2EX WORLD`;
+      } else {
+        document.title = BASE_TITLE;
+      }
+    }
+
+    function renderTunnelStrip(now: number): void {
+      tunnelStrip.replaceChildren();
+      if (chartSel.islandSlug === "all") {
+        tunnelStrip.hidden = true;
+        return;
+      }
+      const tunnels = worldData.tunnelsByIsland.get(chartSel.islandSlug) ?? [];
+      if (tunnels.length === 0) {
+        tunnelStrip.hidden = true;
+        return;
+      }
+      tunnelStrip.hidden = false;
+      for (const t of tunnels) {
+        const veins = worldData.veinsByTunnel.get(t.id) ?? [];
+        let ready = 0;
+        let imminent = 0;
+        let cooling = 0;
+        let stale = 0;
+        let unknown = 0;
+        let soonest: { label: string; remainingMs: number } | null = null;
+        for (const v of veins) {
+          const st = stateStore.computeStatus(v.id, now);
+          if (st.status === "ready") ready++;
+          else if (st.status === "imminent") {
+            imminent++;
+            if (!soonest || st.remainingMs < soonest.remainingMs) soonest = { label: v.label, remainingMs: st.remainingMs };
+          } else if (st.status === "cooling") {
+            cooling++;
+            if (!soonest || st.remainingMs < soonest.remainingMs) soonest = { label: v.label, remainingMs: st.remainingMs };
+          } else if (st.status === "stale") stale++;
+          else unknown++;
+        }
+        const total = Math.max(1, veins.length);
+        const allWatched = veins.length > 0 && veins.every((v) => stateStore.isWatched(v.id));
+        const coordText = `${Math.round(t.mouth.x)}, ${Math.round(t.mouth.z)}`;
+        const isActive = chartSel.tunnelId === t.id;
+
+        const heatBar = el("div", { className: "heat-bar", "aria-label": `${t.short} 状态分布` },
+          ready > 0 ? el("span", { className: "heat-seg ready", style: `width:${(ready / total) * 100}%`, title: `可挖 ${ready}` }) : null,
+          imminent > 0 ? el("span", { className: "heat-seg imminent", style: `width:${(imminent / total) * 100}%`, title: `即将 ${imminent}` }) : null,
+          cooling > 0 ? el("span", { className: "heat-seg cooling", style: `width:${(cooling / total) * 100}%`, title: `冷却 ${cooling}` }) : null,
+          stale > 0 ? el("span", { className: "heat-seg stale", style: `width:${(stale / total) * 100}%`, title: `待核实 ${stale}` }) : null,
+          unknown > 0 ? el("span", { className: "heat-seg unknown", style: `width:${(unknown / total) * 100}%`, title: `未记录 ${unknown}` }) : null
+        );
+
+        const nextEl = el("div", {
+          className: "small mono",
+          dataset: { tunnelNext: t.id },
+          textContent: soonest
+            ? `最快 ${soonest.label}: ${fmtRemaining(soonest.remainingMs)}`
+            : ready > 0
+              ? `当前 ${ready} 脉确认可挖`
+              : "暂无冷却倒计时"
+        });
+
+        const card = el("div", {
+          className: `tunnel-card${isActive ? " active" : ""}`,
+          role: "button",
+          tabindex: "0",
+          onclick: () => chartCallbacks.onSelectTunnel(t.id),
+          onkeydown: (e: KeyboardEvent) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              chartCallbacks.onSelectTunnel(t.id);
+            }
+          }
+        },
+          el("div", { className: "tunnel-card-head" },
+            el("strong", { className: "mono", textContent: `${t.short} · ${t.veinCount}脉` }),
+            el("div", { className: "btn-group" },
+              el("button", {
+                type: "button",
+                className: `btn sm${allWatched ? " star-active" : ""}`,
+                textContent: allWatched ? "★" : "☆",
+                title: allWatched ? "取消盯防整洞" : "盯防整条矿道",
+                "aria-label": `${allWatched ? "取消" : ""}盯防 ${t.short}`,
+                onclick: (e: Event) => {
+                  e.stopPropagation();
+                  const added = stateStore.watchTunnel(t.id);
+                  ctx.showToast(added ? `已盯防 ${t.short} 全部 ${veins.length} 脉` : `已取消盯防 ${t.short}`, "info");
+                }
+              }),
+              el("button", {
+                type: "button",
+                className: "btn sm",
+                textContent: "复制坐标",
+                title: `复制洞口坐标 (${coordText})`,
+                onclick: async (e: Event) => {
+                  e.stopPropagation();
+                  const ok = await copyToClipboard(coordText);
+                  ctx.showToast(ok ? `已复制 ${t.short} 洞口坐标：${coordText}` : `复制失败：${coordText}`, ok ? "ok" : "warn");
+                }
+              })
+            )
+          ),
+          el("div", { className: "small muted mono", textContent: `洞口 (${coordText}) · 长 ${t.length}m` }),
+          heatBar,
+          el("div", { className: "small muted mono", textContent: `可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}` }),
+          nextEl
+        );
+        tunnelStrip.appendChild(card);
+      }
+    }
+
+    function renderWatchBar(): void {
+      watchBar.replaceChildren();
+      const watchedIds = stateStore.getWatchedIds();
+      if (watchedIds.length === 0) {
+        watchBar.hidden = true;
+        return;
+      }
+      watchBar.hidden = false;
+      const notifySupported = typeof Notification !== "undefined";
+      const notifyReady = notifySupported && Notification.permission === "granted" && stateStore.getSettings().desktopNotifyEnabled;
+
+      watchBar.appendChild(
+        el("div", { className: "btn-group" },
+          el("strong", { className: "small", textContent: `★ 已盯防 ${watchedIds.length} 脉` }),
+          el("span", { className: "small muted", textContent: "（提醒与浏览器标签倒计时优先追踪盯防矿脉）" })
+        )
+      );
+      watchBar.appendChild(
+        el("div", { className: "btn-group" },
+          el("button", {
+            type: "button",
+            className: `btn sm${statusFilter === "watched" ? " active" : ""}`,
+            textContent: statusFilter === "watched" ? "显示全部" : "只看盯防",
+            onclick: () => {
+              statusFilter = statusFilter === "watched" ? "all" : "watched";
+              statusSelect.value = statusFilter;
+              renderStructure();
+            }
+          }),
+          notifySupported && !notifyReady
+            ? el("button", {
+                type: "button",
+                className: "btn sm primary",
+                textContent: "开启桌面通知",
+                onclick: async () => {
+                  try {
+                    const perm = await Notification.requestPermission();
+                    if (perm === "granted") {
+                      stateStore.updateSettings({ desktopNotifyEnabled: true });
+                      ctx.showToast("已开启桌面通知（-90s 与 -15s 自动弹窗）", "ok");
+                    } else {
+                      ctx.showToast("浏览器未授予桌面通知权限", "warn");
+                    }
+                  } catch {
+                    ctx.showToast("无法请求桌面通知权限", "danger");
+                  }
+                }
+              })
+            : null,
+          el("button", {
+            type: "button",
+            className: "btn sm",
+            textContent: "清空关注",
+            onclick: () => {
+              stateStore.clearWatchlist();
+              if (statusFilter === "watched") {
+                statusFilter = "all";
+                statusSelect.value = "all";
+              }
+              ctx.showToast("已清空盯防列表", "info");
+            }
+          })
+        )
+      );
+    }
+
     function renderStructure(now = Date.now()): void {
       lastStatusSignature = computeStatusSignature(now);
       renderFilterButtons(now);
+      renderTunnelStrip(now);
+      renderWatchBar();
       renderTunnelChart(mapCard, chartSel, chartCallbacks, now);
       const coolingList = updateTelemetryAndBanners(now);
+      updateTabTitle(now, coolingList);
 
       // Upcoming queue (top 6 in current scope)
       queueGrid.replaceChildren();
@@ -448,6 +670,8 @@ export const oreTrackerModule: AtlasModule = {
       let rows = getScopedVeins().map((v) => ({ v, st: stateStore.computeStatus(v.id, now) }));
       if (statusFilter === "tracked") {
         rows = rows.filter((r) => r.st.status !== "unknown");
+      } else if (statusFilter === "watched") {
+        rows = rows.filter((r) => stateStore.isWatched(r.v.id));
       } else if (statusFilter === "soon10") {
         rows = rows.filter((r) => (r.st.status === "imminent" || r.st.status === "cooling") && r.st.remainingMs <= 10 * 60 * 1000);
       } else if (statusFilter !== "all") {
@@ -513,7 +737,19 @@ export const oreTrackerModule: AtlasModule = {
 
           const srcText = st.entry ? SOURCE_LABELS[st.entry.source] : "—";
 
+          const watched = stateStore.isWatched(v.id);
           const actions = el("div", { className: "btn-group" },
+            el("button", {
+              type: "button",
+              className: `btn sm${watched ? " star-active" : ""}`,
+              textContent: watched ? "★" : "☆",
+              title: watched ? "取消盯防" : "加入盯防",
+              "aria-label": `${watched ? "取消" : "加入"}盯防 ${v.label}`,
+              onclick: (e: Event) => {
+                e.stopPropagation();
+                stateStore.toggleWatch(v.id);
+              }
+            }),
             el("button", {
               type: "button",
               className: "btn sm warn-btn",
@@ -574,8 +810,29 @@ export const oreTrackerModule: AtlasModule = {
         return;
       }
 
-      updateTelemetryAndBanners(now);
+      const coolingList = updateTelemetryAndBanners(now);
+      updateTabTitle(now, coolingList);
       patchChartCountdown(mapCard, now);
+
+      const tunnelNextNodes = tunnelStrip.querySelectorAll<HTMLElement>("[data-tunnel-next]");
+      for (const n of tunnelNextNodes) {
+        const tid = n.dataset.tunnelNext;
+        if (!tid) continue;
+        let ready = 0;
+        let soonest: { label: string; remainingMs: number } | null = null;
+        for (const v of worldData.veinsByTunnel.get(tid) ?? []) {
+          const st = stateStore.computeStatus(v.id, now);
+          if (st.status === "ready") ready++;
+          else if ((st.status === "imminent" || st.status === "cooling") && (!soonest || st.remainingMs < soonest.remainingMs)) {
+            soonest = { label: v.label, remainingMs: st.remainingMs };
+          }
+        }
+        n.textContent = soonest
+          ? `最快 ${soonest.label}: ${fmtRemaining(soonest.remainingMs)}`
+          : ready > 0
+            ? `当前 ${ready} 脉确认可挖`
+            : "暂无冷却倒计时";
+      }
 
       const qNodes = queueGrid.querySelectorAll<HTMLElement>("[data-queue-time]");
       for (const n of qNodes) {
@@ -597,11 +854,32 @@ export const oreTrackerModule: AtlasModule = {
       }
     }
 
+    // Keyboard shortcuts: "/" focuses search; "Esc" clears selection & hides tooltip
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (document.querySelector("dialog[open]")) return;
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
+      if (e.key === "/" && !isEditable && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape") {
+        hideChartTooltip(mapCard);
+        if (chartSel.selectedVeinId) {
+          chartSel.selectedVeinId = null;
+          renderStructure();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+
     renderStructure();
     return {
       updateTick: (now) => patchTick(now),
       onStateChange: () => renderStructure(),
-      onShow: () => renderStructure()
+      onShow: () => renderStructure(),
+      destroy: () => window.removeEventListener("keydown", onKeyDown)
     };
   }
 };

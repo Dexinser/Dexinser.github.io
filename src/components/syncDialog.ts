@@ -31,6 +31,7 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   let lastReport: ParsedStateReport | null = null;
   let applyMode: "merge" | "replace" = "merge";
   let inferMissingReady = true;
+  let allowEmptyInference = false;
 
   const head = el("div", { className: "modal-head" },
     el("h2", { id: "sync-dialog-title", textContent: "同步实时矿脉状态（/world/state）" }),
@@ -176,6 +177,7 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
     const reader = new FileReader();
     reader.onload = () => {
       textarea.value = String(reader.result ?? "");
+      allowEmptyInference = false;
       runPreview();
     };
     reader.readAsText(file);
@@ -222,10 +224,38 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
       knownVeinIds: worldData.allVeinIds,
       veinToTunnel: worldData.veinToTunnel,
       coveredTunnels: inferMissingReady ? Array.from(selectedTunnels) : [],
+      allowEmptyInference,
       respawnMinutes: stateStore.getSettings().defaultRespawnMin,
       source: "state-json"
     });
     lastReport = report;
+
+    if (report.emptyOreWarning) {
+      applyBtn.disabled = true;
+      const warnBox = el("div", { className: "banner danger", style: "margin-top:4px;" },
+        el("div", { className: "banner-title", textContent: "已拦截：矿脉数据为空（缺少 ?tunnels=... 参数）" }),
+        el("p", { className: "small", style: "margin:4px 0 6px;", textContent: report.error ?? "" })
+      );
+      const overrideCb = el("input", { type: "checkbox", checked: allowEmptyInference });
+      overrideCb.addEventListener("change", () => {
+        allowEmptyInference = overrideCb.checked;
+        runPreview();
+      });
+      warnBox.appendChild(
+        el("label", { className: "check-pill", style: "align-self:flex-start;" }, overrideCb, "我已核实所选矿道确实全部无冷却，强制标为可挖")
+      );
+      previewBox.appendChild(warnBox);
+      if (report.extraSections.length > 0) {
+        previewBox.appendChild(
+          el("div", {
+            className: "small muted",
+            style: "margin-top:6px;",
+            textContent: `检测到其它字段：${report.extraSections.map((s) => `${s.key}(${s.count})`).join("、")}（说明此 JSON 可能是未带 ?tunnels= 的通用 /world/state 返回）`
+          })
+        );
+      }
+      return;
+    }
 
     if (report.error && report.entries.length === 0) {
       applyBtn.disabled = true;
@@ -235,6 +265,18 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
     }
 
     applyBtn.disabled = report.entries.length === 0;
+    if (allowEmptyInference && report.recognizedCount === 0 && report.readyInferredCount > 0) {
+      const overrideCb = el("input", { type: "checkbox", checked: true });
+      overrideCb.addEventListener("change", () => {
+        allowEmptyInference = overrideCb.checked;
+        runPreview();
+      });
+      previewBox.appendChild(
+        el("div", { className: "banner warn", style: "margin-bottom:8px;" },
+          el("label", { className: "check-pill", style: "align-self:flex-start;" }, overrideCb, "已强制启用空矿表推断（请确认所选矿道确实全部可挖）")
+        )
+      );
+    }
     const summaryRow = el("div", { className: "btn-group" },
       el("span", { className: "badge badge-ready", textContent: `显式可挖 ${report.readyExplicitCount}` }),
       el("span", { className: "badge badge-accent", textContent: `推断可挖 ${report.readyInferredCount}` }),
@@ -269,7 +311,10 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
     }
   }
 
-  textarea.addEventListener("input", runPreview);
+  textarea.addEventListener("input", () => {
+    allowEmptyInference = false;
+    runPreview();
+  });
   bodyHost.appendChild(previewBox);
 
   applyBtn.addEventListener("click", () => {

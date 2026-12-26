@@ -5,6 +5,7 @@ export interface ParseOptions {
   knownVeinIds: Iterable<string>;
   veinToTunnel?: Record<string, string>;
   coveredTunnels?: string[];
+  allowEmptyInference?: boolean;
   now?: number;
   respawnMinutes?: number;
   source?: EntrySource;

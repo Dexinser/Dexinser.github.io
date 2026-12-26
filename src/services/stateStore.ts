@@ -7,6 +7,7 @@ import type {
   VeinRuntimeEntry,
   VeinStatus
 } from "../types/world";
+import { classifyVeinStatus } from "./freshnessCore.mjs";
 import { playDepartAlert, playPreAimAlert } from "./sound";
 import { parseWorldStateInput } from "./stateParser";
 import { worldData } from "./worldData";
@@ -56,7 +57,17 @@ export interface ComputedVeinState {
   status: VeinStatus;
   readyAt: number | null;
   remainingMs: number;
+  staleReason: string;
   entry: VeinRuntimeEntry | null;
+}
+
+export interface RemoteSnapshotPayload {
+  syncedAt?: number;
+  serverNow?: number;
+  coveredTunnels?: string[];
+  ore?: Record<string, unknown>;
+  gold?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 class StateStore {
@@ -80,46 +91,68 @@ class StateStore {
   }
 
   private hydrateFromBundledLiveSnapshot(): void {
-    const snap = liveStateSnapshot as {
-      syncedAt?: number;
-      serverNow?: number;
-      coveredTunnels?: string[];
-      ore?: Record<string, { depletedAt?: number; respawnAt?: number }>;
-      gold?: Record<string, unknown>;
-    };
-    if (!snap || typeof snap.syncedAt !== "number" || !snap.ore) return;
-    if (Object.keys(snap.ore).length === 0) return;
+    const snap = liveStateSnapshot as RemoteSnapshotPayload;
+    this.applyRemoteSnapshot(snap, "state-json", false);
+  }
 
-    const currentSyncAt = this.meta.lastSyncAt ?? 0;
-    if (snap.syncedAt <= currentSyncAt) return;
+  /**
+   * Apply a structured remote or bundled snapshot.
+   * Only overwrites existing local state if `snapshot.syncedAt > meta.lastSyncAt` (unless `force=true`).
+   * Always stamps `entry.updatedAt = effectiveSyncedAt` so stale detection reflects real fetch time.
+   */
+  applyRemoteSnapshot(
+    snap: RemoteSnapshotPayload,
+    source: EntrySource = "remote-api",
+    force = false
+  ): { updated: boolean; report: ParsedStateReport | null } {
+    if (!snap || typeof snap !== "object") return { updated: false, report: null };
 
-    const report = parseWorldStateInput(
-      { ore: snap.ore, gold: snap.gold ?? {}, now: snap.serverNow },
-      {
-        knownVeinIds: worldData.allVeinIds,
-        veinToTunnel: worldData.veinToTunnel,
-        coveredTunnels: snap.coveredTunnels ?? worldData.allTunnelIds,
-        respawnMinutes: this.settings.defaultRespawnMin,
-        source: "state-json"
-      }
-    );
+    const snapTimeMs =
+      typeof snap.syncedAt === "number" && Number.isFinite(snap.syncedAt)
+        ? snap.syncedAt
+        : typeof snap.serverNow === "number" && Number.isFinite(snap.serverNow)
+          ? Math.round(snap.serverNow * 1000)
+          : 0;
 
-    if (report.entries.length === 0) return;
+    if (!force && snapTimeMs > 0 && snapTimeMs <= (this.meta.lastSyncAt ?? 0)) {
+      return { updated: false, report: null };
+    }
+
+    const effectiveNow = snapTimeMs > 0 ? snapTimeMs : Date.now();
+    const covered =
+      Array.isArray(snap.coveredTunnels) && snap.coveredTunnels.length > 0
+        ? snap.coveredTunnels
+        : worldData.allTunnelIds;
+
+    const report = parseWorldStateInput(snap, {
+      knownVeinIds: worldData.allVeinIds,
+      veinToTunnel: worldData.veinToTunnel,
+      coveredTunnels: covered,
+      now: effectiveNow,
+      respawnMinutes: this.settings.defaultRespawnMin,
+      source
+    });
+
+    if (report.error || report.entries.length === 0) {
+      return { updated: false, report };
+    }
 
     this.entries.clear();
     this.alerted90.clear();
     this.alerted15.clear();
     for (const e of report.entries) {
-      this.entries.set(e.veinId, e);
+      this.entries.set(e.veinId, { ...e, updatedAt: effectiveNow, source });
     }
     this.meta = {
-      lastSyncAt: snap.syncedAt,
-      lastSource: "state-json",
-      lastSummary: `预置快照：冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
+      lastSyncAt: effectiveNow,
+      lastSource: source,
+      lastSummary: `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
       extraSections: report.extraSections
     };
     this.persistEntries();
     writeStorage(META_KEY, this.meta);
+    this.emit();
+    return { updated: true, report };
   }
 
   subscribe(fn: () => void): () => void {
@@ -161,20 +194,23 @@ class StateStore {
 
   computeStatus(veinId: string, now = Date.now()): ComputedVeinState {
     const entry = this.entries.get(veinId) ?? null;
-    if (!entry) {
-      return { status: "unknown", readyAt: null, remainingMs: Infinity, entry: null };
-    }
-    if (entry.status === "ready" || !entry.readyAt) {
-      return { status: "ready", readyAt: null, remainingMs: 0, entry };
-    }
-    const remainingMs = entry.readyAt - now;
-    if (remainingMs <= 0) {
-      return { status: "ready", readyAt: entry.readyAt, remainingMs: 0, entry };
-    }
-    if (remainingMs <= this.settings.imminentThresholdSec * 1000) {
-      return { status: "imminent", readyAt: entry.readyAt, remainingMs, entry };
-    }
-    return { status: "cooling", readyAt: entry.readyAt, remainingMs, entry };
+    const classified = classifyVeinStatus({
+      entry,
+      now,
+      imminentThresholdSec: this.settings.imminentThresholdSec
+    }) as {
+      status: VeinStatus;
+      readyAt: number | null;
+      remainingMs: number;
+      staleReason: string;
+    };
+    return {
+      status: classified.status,
+      readyAt: classified.readyAt,
+      remainingMs: classified.remainingMs,
+      staleReason: classified.staleReason,
+      entry
+    };
   }
 
   markMined(veinId: string, respawnMin?: number, note?: string): void {
@@ -248,20 +284,21 @@ class StateStore {
     mode: "merge" | "replace" = "merge",
     source: EntrySource = "state-json"
   ): void {
+    const now = Date.now();
     if (mode === "replace") {
       this.entries.clear();
       this.alerted90.clear();
       this.alerted15.clear();
     }
     for (const e of report.entries) {
-      this.entries.set(e.veinId, { ...e, source });
-      if (e.readyAt && e.readyAt - Date.now() > 90000) {
+      this.entries.set(e.veinId, { ...e, updatedAt: now, source });
+      if (e.readyAt && e.readyAt - now > 90000) {
         this.alerted90.delete(e.veinId);
         this.alerted15.delete(e.veinId);
       }
     }
     this.meta = {
-      lastSyncAt: Date.now(),
+      lastSyncAt: now,
       lastSource: source,
       lastSummary: `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
       extraSections: report.extraSections
@@ -272,11 +309,12 @@ class StateStore {
   }
 
   applySharedState(entries: VeinRuntimeEntry[], sharedAt: number): void {
+    const stamp = sharedAt || Date.now();
     for (const e of entries) {
-      this.entries.set(e.veinId, { ...e, source: "share" });
+      this.entries.set(e.veinId, { ...e, updatedAt: stamp, source: "share" });
     }
     this.meta = {
-      lastSyncAt: sharedAt || Date.now(),
+      lastSyncAt: stamp,
       lastSource: "share",
       lastSummary: `已从分享链接载入 ${entries.length} 条矿脉状态`,
       extraSections: this.meta.extraSections

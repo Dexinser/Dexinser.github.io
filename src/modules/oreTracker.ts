@@ -1,5 +1,6 @@
 import type { AtlasModule, VeinStatus } from "../types/world";
 import { renderTunnelChart, type ChartSelection } from "../components/tunnelChart";
+import { remotePoller } from "../services/remotePoller";
 import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
 import { el, fmtClock, fmtRelativeAgo, fmtRemaining } from "../utils/dom";
@@ -44,6 +45,34 @@ export const oreTrackerModule: AtlasModule = {
     telemetry.appendChild(el("div", { className: "metric-card" }, el("div", { className: "metric-label", textContent: "下一块刷新" }), kpiNext, kpiNextSub));
     root.appendChild(telemetry);
 
+    // Data Freshness Banner (shown when snapshot > 15m old or stale veins exist)
+    const freshnessBanner = el("div", { className: "banner warn", hidden: true });
+    const freshnessTitle = el("div", { className: "banner-title", textContent: "数据新鲜度提醒" });
+    const freshnessText = el("div", { className: "small muted" });
+    freshnessBanner.appendChild(
+      el("div", { className: "toolbar" },
+        el("div", null, freshnessTitle, freshnessText),
+        el("div", { className: "btn-group" },
+          el("button", {
+            type: "button",
+            className: "btn sm",
+            textContent: "刷新云端状态",
+            onclick: async () => {
+              const res = await remotePoller.fetchOnce(true);
+              ctx.showToast(res.message, res.ok ? (res.updated ? "ok" : "info") : "danger");
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: "btn sm primary",
+            textContent: "手动粘贴同步",
+            onclick: () => ctx.onOpenSyncDialog()
+          })
+        )
+      )
+    );
+    root.appendChild(freshnessBanner);
+
     // Phase-shift advice banner
     const adviceBanner = el("div", { className: "banner" });
     const adviceTitle = el("div", { className: "banner-title", textContent: "错相推荐" });
@@ -73,6 +102,7 @@ export const oreTrackerModule: AtlasModule = {
       el("option", { value: "ready", textContent: "仅可开采" }),
       el("option", { value: "imminent", textContent: "仅即将刷新" }),
       el("option", { value: "cooling", textContent: "仅冷却中" }),
+      el("option", { value: "stale", textContent: "仅待核实(偏旧)" }),
       el("option", { value: "unknown", textContent: "仅未记录" })
     );
     statusSelect.addEventListener("change", () => {
@@ -238,11 +268,13 @@ export const oreTrackerModule: AtlasModule = {
       let readyCount = 0;
       let imminentCount = 0;
       let coolingCount = 0;
+      let staleCount = 0;
       const coolingList: Array<{ id: string; label: string; tunnelId: string; islandSlug: string; readyAt: number; remainingMs: number; status: VeinStatus }> = [];
 
       for (const v of worldData.veins) {
         const st = stateStore.computeStatus(v.id, now);
         if (st.status === "ready") readyCount++;
+        else if (st.status === "stale") staleCount++;
         else if (st.status === "imminent") {
           imminentCount++;
           coolingCount++;
@@ -259,9 +291,20 @@ export const oreTrackerModule: AtlasModule = {
       kpiCooling.textContent = String(coolingCount);
 
       const meta = stateStore.getMeta();
+      const ageMs = meta.lastSyncAt ? now - meta.lastSyncAt : Infinity;
       kpiSyncSub.textContent = meta.lastSyncAt
-        ? `${meta.lastSource ? SOURCE_LABELS[meta.lastSource] : "已同步"} · ${fmtRelativeAgo(meta.lastSyncAt, now)}`
+        ? `${meta.lastSource ? SOURCE_LABELS[meta.lastSource] : "已同步"} · ${fmtRelativeAgo(meta.lastSyncAt, now)}${staleCount > 0 ? ` · 待核实 ${staleCount}` : ""}`
         : "尚未同步（点右上角同步）";
+
+      if (staleCount > 0 || (meta.lastSyncAt && ageMs > 15 * 60 * 1000)) {
+        freshnessBanner.hidden = false;
+        freshnessTitle.textContent = meta.lastSyncAt
+          ? `当前快照生成于 ${fmtRelativeAgo(meta.lastSyncAt, now)}（待核实 ${staleCount} 条）`
+          : `当前有 ${staleCount} 条矿脉状态偏旧`;
+        freshnessText.textContent = "超过预计刷新 10 分钟或快照偏旧的矿脉已标为「待核实」，避免误显示为全部可挖。配置 GitHub Secret V2EX_WORLD_COOKIE 后可每 5 分钟自动更新。";
+      } else {
+        freshnessBanner.hidden = true;
+      }
 
       if (coolingList.length > 0) {
         const nxt = coolingList[0];
@@ -344,7 +387,7 @@ export const oreTrackerModule: AtlasModule = {
       }
 
       if (sortMode === "soonest") {
-        const rank: Record<VeinStatus, number> = { ready: 0, imminent: 1, cooling: 2, unknown: 3 };
+        const rank: Record<VeinStatus, number> = { ready: 0, imminent: 1, cooling: 2, stale: 3, unknown: 4 };
         rows.sort((a, b) => {
           if (rank[a.st.status] !== rank[b.st.status]) return rank[a.st.status] - rank[b.st.status];
           if (a.st.remainingMs !== b.st.remainingMs) return a.st.remainingMs - b.st.remainingMs;
@@ -365,7 +408,7 @@ export const oreTrackerModule: AtlasModule = {
         for (const { v, st } of rows) {
           const isl = worldData.byIslandSlug.get(v.islandSlug);
           const rowCls = [
-            st.status === "ready" ? "row-ready" : st.status === "imminent" ? "row-imminent" : "",
+            st.status === "ready" ? "row-ready" : st.status === "imminent" ? "row-imminent" : st.status === "stale" ? "row-stale" : "",
             chartSel.selectedVeinId === v.id ? "selected" : ""
           ].filter(Boolean).join(" ");
 
@@ -376,14 +419,18 @@ export const oreTrackerModule: AtlasModule = {
                 ? el("span", { className: "badge badge-imminent", textContent: "即将刷新" })
                 : st.status === "cooling"
                   ? el("span", { className: "badge badge-cooling", textContent: "冷却中" })
-                  : el("span", { className: "badge badge-unknown", textContent: "未记录" });
+                  : st.status === "stale"
+                    ? el("span", { className: "badge badge-stale", textContent: "待核实" })
+                    : el("span", { className: "badge badge-unknown", textContent: "未记录" });
 
           const timeText =
             st.status === "ready"
               ? "可立即挖"
-              : st.status === "unknown" || !st.readyAt
-                ? "--:--"
-                : `${fmtRemaining(st.remainingMs)} (${fmtClock(st.readyAt)})`;
+              : st.status === "stale"
+                ? (st.staleReason || "快照偏旧，待重新同步")
+                : st.status === "unknown" || !st.readyAt
+                  ? "--:--"
+                  : `${fmtRemaining(st.remainingMs)} (${fmtClock(st.readyAt)})`;
 
           const srcText = st.entry ? SOURCE_LABELS[st.entry.source] : "—";
 

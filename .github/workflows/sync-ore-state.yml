@@ -1,0 +1,63 @@
+name: Sync Live Ore State
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-ore-state
+  cancel-in-progress: true
+
+jobs:
+  sync-state:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch sanitized ore cooldown snapshot
+        id: fetch
+        env:
+          V2EX_WORLD_COOKIE: ${{ secrets.V2EX_WORLD_COOKIE }}
+        run: node scripts/fetch-live-state.mjs --out state.json --optional
+
+      - name: Commit and push updated state.json if changed
+        if: env.HAS_SECRET == 'true'
+        env:
+          HAS_SECRET: ${{ secrets.V2EX_WORLD_COOKIE != '' }}
+          DATA_CHANGED: ${{ steps.fetch.outputs.data_changed }}
+        run: |
+          if [ -z "$(git status --porcelain state.json)" ]; then
+            echo "No changes to state.json"
+            exit 0
+          fi
+
+          # Avoid noisy timestamp-only commits more often than every 12 minutes
+          if [ "$DATA_CHANGED" != "true" ]; then
+            LAST_TS=$(git log -1 --format=%ct -- state.json 2>/dev/null || echo 0)
+            NOW_TS=$(date +%s)
+            AGE=$((NOW_TS - LAST_TS))
+            if [ "$AGE" -lt 720 ]; then
+              echo "Ore data unchanged and last state.json commit was ${AGE}s ago (<720s), skipping push."
+              git checkout -- state.json
+              exit 0
+            fi
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git commit -m "chore(data): sync live ore cooldowns ($(date -u +%H:%M:%S)Z)"
+          git push origin master

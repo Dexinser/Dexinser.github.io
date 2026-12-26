@@ -1,6 +1,6 @@
 export type Biome = "temperate" | "desert" | "volcanic";
 
-export type VeinStatus = "ready" | "imminent" | "cooling" | "unknown";
+export type VeinStatus = "ready" | "imminent" | "cooling" | "stale" | "unknown";
 
 export type EntrySource = "state-json" | "manual" | "share" | "remote-api";
 

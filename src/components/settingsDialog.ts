@@ -99,9 +99,9 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
               remoteApiUrl: apiUrlInput.value.trim(),
               pollIntervalSec: Math.max(10, Number(pollSecInput.value) || 30)
             });
-            const ok = await remotePoller.fetchOnce();
+            const res = await remotePoller.fetchOnce(true);
             pollStatusEl.textContent = remotePoller.getStatus().message;
-            showToast(remotePoller.getStatus().message, ok ? "ok" : "danger");
+            showToast(res.message, res.ok ? "ok" : "danger");
           }
         })
       )

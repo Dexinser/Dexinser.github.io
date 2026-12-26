@@ -24,6 +24,7 @@ const STATUS_COLORS: Record<VeinStatus, string> = {
   ready: "var(--ready)",
   imminent: "var(--imminent)",
   cooling: "var(--cooling)",
+  stale: "var(--stale)",
   unknown: "var(--muted)"
 };
 
@@ -106,6 +107,7 @@ export function renderTunnelChart(
     el("span", null, el("span", { className: "legend-dot", style: "background:var(--ready);" }), "可开采"),
     el("span", null, el("span", { className: "legend-dot", style: "background:var(--imminent);" }), "即将刷新 (≤5m)"),
     el("span", null, el("span", { className: "legend-dot", style: "background:var(--cooling);" }), "冷却中"),
+    el("span", null, el("span", { className: "legend-dot", style: "background:var(--stale);" }), "待核实(偏旧)"),
     el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
     el("span", { className: "muted", textContent: "点击岛屿 / 矿道 / 矿脉节点可钻取或快捷打卡" })
   );
@@ -125,7 +127,9 @@ export function renderTunnelChart(
             ? el("span", { className: "badge badge-imminent mono", textContent: `即将 ${fmtRemaining(st.remainingMs)}` })
             : st.status === "cooling"
               ? el("span", { className: "badge badge-cooling mono", textContent: `冷却 ${fmtRemaining(st.remainingMs)}` })
-              : el("span", { className: "badge badge-unknown", textContent: "未记录" });
+              : st.status === "stale"
+                ? el("span", { className: "badge badge-stale", textContent: "待核实(快照偏旧)" })
+                : el("span", { className: "badge badge-unknown", textContent: "未记录" });
 
       const bar = el("div", { className: "inspector-bar" },
         el("div", null,
@@ -570,9 +574,11 @@ function buildTunnelSvg(
     const statusTag =
       st.status === "ready"
         ? "可挖"
-        : st.status === "unknown"
-          ? `${v.depth}m`
-          : fmtRemaining(st.remainingMs);
+        : st.status === "stale"
+          ? "待核实"
+          : st.status === "unknown"
+            ? `${v.depth}m`
+            : fmtRemaining(st.remainingMs);
     const labelOffsetX = v.order % 2 === 0 ? 15 : -15;
     const anchor = v.order % 2 === 0 ? "start" : "end";
     node.appendChild(

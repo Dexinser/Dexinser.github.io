@@ -5,6 +5,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseWorldStateInput } from "../src/services/parserCore.mjs";
+import { classifyVeinStatus } from "../src/services/freshnessCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -173,4 +174,55 @@ test("parserCore handles real V2EX depletedAt/respawnAt/now payload and sanitize
   });
   assert.equal(full.entries.length, 120);
   assert.equal(full.coolingCount + full.readyExplicitCount + full.readyInferredCount, 120);
+
+  const pubPath = path.resolve(__dirname, "../public/state.json");
+  const pubRaw = fs.readFileSync(pubPath, "utf-8");
+  for (const forbidden of ["PB3_SESSION", "cf_clearance", "A2O", "A2="]) {
+    assert.ok(!pubRaw.includes(forbidden), `Sensitive key ${forbidden} must never appear in public/state.json`);
+  }
+});
+
+test("classifyVeinStatus transitions old snapshots to stale instead of falsely showing all ready", () => {
+  const now = 1798270000000;
+  assert.equal(classifyVeinStatus({ entry: null, now }).status, "unknown");
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "cooling", readyAt: now + 600_000, updatedAt: now, source: "state-json" },
+      now,
+      imminentThresholdSec: 300
+    }).status,
+    "cooling"
+  );
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "cooling", readyAt: now + 180_000, updatedAt: now, source: "state-json" },
+      now,
+      imminentThresholdSec: 300
+    }).status,
+    "imminent"
+  );
+  // Respawned 5 minutes ago => ready
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "cooling", readyAt: now - 5 * 60_000, updatedAt: now - 65 * 60_000, source: "state-json" },
+      now
+    }).status,
+    "ready"
+  );
+  // Respawned 25 minutes ago without sync => stale!
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "cooling", readyAt: now - 25 * 60_000, updatedAt: now - 85 * 60_000, source: "state-json" },
+      now
+    }).status,
+    "stale"
+  );
+  // Inferred ready snapshot >20 min old => stale!
+  assert.equal(
+    classifyVeinStatus({
+      entry: { veinId: "a", status: "ready", updatedAt: now - 30 * 60_000, source: "state-json" },
+      now
+    }).status,
+    "stale"
+  );
 });

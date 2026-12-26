@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798328470603,
-  "serverNow": 1798328470.60345,
+  "syncedAt": 1798328832359,
+  "serverNow": 1798328832.3587797,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -134,9 +134,13 @@
       "depletedAt": 1798328432,
       "respawnAt": 1798332032
     },
+    "aldanore-t4-v4": {
+      "depletedAt": 1798328473,
+      "respawnAt": 1798332073
+    },
     "aldanore-t4-v5": {
-      "depletedAt": 1798324886,
-      "respawnAt": 1798328486
+      "depletedAt": 1798328489,
+      "respawnAt": 1798332089
     },
     "anarnore-t1-v1": {
       "depletedAt": 1798325481,
@@ -217,6 +221,34 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798326746,
       "respawnAt": 1798330346
+    },
+    "narondo-t4-v1": {
+      "depletedAt": 1798325509,
+      "respawnAt": 1798329109
+    },
+    "narondo-t4-v2": {
+      "depletedAt": 1798325524,
+      "respawnAt": 1798329124
+    },
+    "narondo-t4-v3": {
+      "depletedAt": 1798325539,
+      "respawnAt": 1798329139
+    },
+    "narondo-t4-v4": {
+      "depletedAt": 1798325554,
+      "respawnAt": 1798329154
+    },
+    "narondo-t4-v5": {
+      "depletedAt": 1798325570,
+      "respawnAt": 1798329170
+    },
+    "narondo-t4-v6": {
+      "depletedAt": 1798325585,
+      "respawnAt": 1798329185
+    },
+    "narondo-t4-v7": {
+      "depletedAt": 1798325600,
+      "respawnAt": 1798329200
     },
     "helkanore-t1-v1": {
       "depletedAt": 1798326576,
@@ -322,6 +354,10 @@
       "depletedAt": 1798327400,
       "respawnAt": 1798331000
     },
+    "helkanore-t3-v9": {
+      "depletedAt": 1798328678,
+      "respawnAt": 1798332278
+    },
     "helkanore-t4-v1": {
       "depletedAt": 1798328281,
       "respawnAt": 1798331881
@@ -361,62 +397,6 @@
     "helkanore-t4-v9": {
       "depletedAt": 1798328347,
       "respawnAt": 1798331947
-    },
-    "narondo-t3-v3": {
-      "depletedAt": 1798324872,
-      "respawnAt": 1798328472
-    },
-    "narondo-t3-v4": {
-      "depletedAt": 1798324887,
-      "respawnAt": 1798328487
-    },
-    "narondo-t3-v5": {
-      "depletedAt": 1798324903,
-      "respawnAt": 1798328503
-    },
-    "narondo-t3-v6": {
-      "depletedAt": 1798324919,
-      "respawnAt": 1798328519
-    },
-    "narondo-t3-v7": {
-      "depletedAt": 1798324934,
-      "respawnAt": 1798328534
-    },
-    "narondo-t3-v8": {
-      "depletedAt": 1798324949,
-      "respawnAt": 1798328549
-    },
-    "narondo-t3-v9": {
-      "depletedAt": 1798324965,
-      "respawnAt": 1798328565
-    },
-    "narondo-t4-v1": {
-      "depletedAt": 1798325509,
-      "respawnAt": 1798329109
-    },
-    "narondo-t4-v2": {
-      "depletedAt": 1798325524,
-      "respawnAt": 1798329124
-    },
-    "narondo-t4-v3": {
-      "depletedAt": 1798325539,
-      "respawnAt": 1798329139
-    },
-    "narondo-t4-v4": {
-      "depletedAt": 1798325554,
-      "respawnAt": 1798329154
-    },
-    "narondo-t4-v5": {
-      "depletedAt": 1798325570,
-      "respawnAt": 1798329170
-    },
-    "narondo-t4-v6": {
-      "depletedAt": 1798325585,
-      "respawnAt": 1798329185
-    },
-    "narondo-t4-v7": {
-      "depletedAt": 1798325600,
-      "respawnAt": 1798329200
     }
   },
   "gold": {}

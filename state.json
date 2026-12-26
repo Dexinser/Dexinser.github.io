@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798302295592,
-  "serverNow": 1798302295.59235,
+  "syncedAt": 1798302647129,
+  "serverNow": 1798302647.1288092,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -23,40 +23,44 @@
       "respawnAt": 1798305826
     },
     "aldanore-t1-v10": {
-      "depletedAt": 1798298946,
-      "respawnAt": 1798302546
+      "depletedAt": 1798302549,
+      "respawnAt": 1798306149
     },
     "aldanore-t1-v11": {
-      "depletedAt": 1798298904,
-      "respawnAt": 1798302504
+      "depletedAt": 1798302507,
+      "respawnAt": 1798306107
     },
     "aldanore-t1-v2": {
-      "depletedAt": 1798298738,
-      "respawnAt": 1798302338
+      "depletedAt": 1798302343,
+      "respawnAt": 1798305943
+    },
+    "aldanore-t1-v3": {
+      "depletedAt": 1798302297,
+      "respawnAt": 1798305897
     },
     "aldanore-t1-v4": {
-      "depletedAt": 1798298715,
-      "respawnAt": 1798302315
+      "depletedAt": 1798302319,
+      "respawnAt": 1798305919
     },
     "aldanore-t1-v5": {
       "depletedAt": 1798302267,
       "respawnAt": 1798305867
     },
     "aldanore-t1-v6": {
-      "depletedAt": 1798298842,
-      "respawnAt": 1798302442
+      "depletedAt": 1798302445,
+      "respawnAt": 1798306045
     },
     "aldanore-t1-v7": {
-      "depletedAt": 1798298823,
-      "respawnAt": 1798302423
+      "depletedAt": 1798302425,
+      "respawnAt": 1798306025
     },
     "aldanore-t1-v8": {
-      "depletedAt": 1798298794,
-      "respawnAt": 1798302394
+      "depletedAt": 1798302396,
+      "respawnAt": 1798305996
     },
     "aldanore-t1-v9": {
-      "depletedAt": 1798298929,
-      "respawnAt": 1798302529
+      "depletedAt": 1798302531,
+      "respawnAt": 1798306131
     },
     "aldanore-t2-v1": {
       "depletedAt": 1798301593,
@@ -117,6 +121,10 @@
     "aldanore-t3-v7": {
       "depletedAt": 1798300679,
       "respawnAt": 1798304279
+    },
+    "aldanore-t4-v1": {
+      "depletedAt": 1798302501,
+      "respawnAt": 1798306101
     },
     "aldanore-t4-v2": {
       "depletedAt": 1798299583,

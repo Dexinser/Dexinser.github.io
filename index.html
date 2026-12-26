@@ -1,1 +1,57 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico"><title>vueDatav</title><link href="/css/chunk-1dfc779e.e18f8c08.css" rel="prefetch"><link href="/css/chunk-4848bf3a.80435a6e.css" rel="prefetch"><link href="/css/chunk-dc836a34.d884d331.css" rel="prefetch"><link href="/js/chunk-1dfc779e.ecaf0157.js" rel="prefetch"><link href="/js/chunk-4848bf3a.52eb9221.js" rel="prefetch"><link href="/js/chunk-dc836a34.e33681b5.js" rel="prefetch"><link href="/css/app.96d996df.css" rel="preload" as="style"><link href="/css/chunk-vendors.06c3b195.css" rel="preload" as="style"><link href="/js/app.9454c5ef.js" rel="preload" as="script"><link href="/js/chunk-vendors.a315cbd7.js" rel="preload" as="script"><link href="/css/chunk-vendors.06c3b195.css" rel="stylesheet"><link href="/css/app.96d996df.css" rel="stylesheet"></head><body><script src="./utils/jquery.min.js"></script><script src="./utils/echarts.min.js"></script><script src="./utils/echarts-gl.min.js"></script><script src="./utils/echarts-liquidfill.min.js"></script><script src="./utils/axios.min.js"></script><noscript><strong>We're sorry but vueDatav doesn't work properly without JavaScript enabled. Please enable it to continue.</strong></noscript><div id="app"></div><script src="/js/chunk-vendors.a315cbd7.js"></script><script src="/js/app.9454c5ef.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>V2EX WORLD 矿脉海图与冷却监控</title>
+  <meta name="description" content="V2EX WORLD 七岛 14 矿道 120 铁矿脉实时冷却监控、官方 /world/state 解析同步、分享链接快照与扩展中心。">
+  <script type="module" crossorigin src="./assets/index-CJJzjTgr.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BQ4Tm29V.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+            <circle cx="14" cy="14" r="12" stroke="currentColor" stroke-width="1.6" opacity="0.45" />
+            <path d="M14 3.5 L17.2 14 L14 24.5 L10.8 14 Z" fill="currentColor" opacity="0.9" />
+            <circle cx="14" cy="14" r="2.2" fill="var(--surface)" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">V2EX WORLD 矿脉海图</h1>
+          <p class="brand-sub" id="brand-sub">7 岛 · 14 矿道 · 120 矿脉 · 可扩展玩家工具</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="clock-chip" id="live-clock" aria-label="当前时间">--:--:--</span>
+        <button type="button" class="btn warn-btn" id="btn-jump-money">赚钱攻略 &amp; 艾达价目</button>
+        <button type="button" class="btn primary" id="btn-open-sync">同步实时状态</button>
+        <button type="button" class="btn" id="btn-share-link">复制分享链接</button>
+        <button type="button" class="btn" id="btn-open-settings" aria-label="打开设置">设置</button>
+      </div>
+    </header>
+
+    <div class="tablist" role="tablist" aria-label="功能模块" id="module-tablist"></div>
+
+    <main id="module-panels" class="panels-host"></main>
+  </div>
+
+  <!-- Sync Dialog -->
+  <dialog id="sync-dialog" class="modal" closedby="any" aria-labelledby="sync-dialog-title">
+    <div class="modal-inner" id="sync-dialog-body"></div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="settings-dialog" class="modal" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="modal-inner" id="settings-dialog-body"></div>
+  </dialog>
+
+  <!-- Toast Host -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+</body>
+</html>

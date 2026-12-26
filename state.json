@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798287009203,
-  "serverNow": 1798287009.2026968,
+  "syncedAt": 1798287374254,
+  "serverNow": 1798287374.2536042,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -243,8 +243,8 @@
       "respawnAt": 1798290608
     },
     "narondo-t1-v4": {
-      "depletedAt": 1798283421,
-      "respawnAt": 1798287021
+      "depletedAt": 1798287024,
+      "respawnAt": 1798290624
     },
     "narondo-t1-v5": {
       "depletedAt": 1798286827,

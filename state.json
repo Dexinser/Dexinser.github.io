@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798324488931,
-  "serverNow": 1798324488.9310753,
+  "syncedAt": 1798324833416,
+  "serverNow": 1798324833.4164357,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -123,16 +123,16 @@
       "respawnAt": 1798325898
     },
     "aldanore-t4-v1": {
-      "depletedAt": 1798321071,
-      "respawnAt": 1798324671
+      "depletedAt": 1798324673,
+      "respawnAt": 1798328273
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798321200,
-      "respawnAt": 1798324800
+      "depletedAt": 1798324802,
+      "respawnAt": 1798328402
     },
     "aldanore-t4-v3": {
-      "depletedAt": 1798321227,
-      "respawnAt": 1798324827
+      "depletedAt": 1798324829,
+      "respawnAt": 1798328429
     },
     "aldanore-t4-v4": {
       "depletedAt": 1798321265,
@@ -226,6 +226,14 @@
       "depletedAt": 1798324026,
       "respawnAt": 1798327626
     },
+    "narondo-t1-v10": {
+      "depletedAt": 1798324565,
+      "respawnAt": 1798328165
+    },
+    "narondo-t1-v11": {
+      "depletedAt": 1798324580,
+      "respawnAt": 1798328180
+    },
     "narondo-t1-v2": {
       "depletedAt": 1798324041,
       "respawnAt": 1798327641
@@ -241,6 +249,42 @@
     "narondo-t1-v5": {
       "depletedAt": 1798324481,
       "respawnAt": 1798328081
+    },
+    "narondo-t1-v6": {
+      "depletedAt": 1798324496,
+      "respawnAt": 1798328096
+    },
+    "narondo-t1-v7": {
+      "depletedAt": 1798324513,
+      "respawnAt": 1798328113
+    },
+    "narondo-t1-v8": {
+      "depletedAt": 1798324532,
+      "respawnAt": 1798328132
+    },
+    "narondo-t1-v9": {
+      "depletedAt": 1798324550,
+      "respawnAt": 1798328150
+    },
+    "narondo-t2-v1": {
+      "depletedAt": 1798324714,
+      "respawnAt": 1798328314
+    },
+    "narondo-t2-v2": {
+      "depletedAt": 1798324730,
+      "respawnAt": 1798328330
+    },
+    "narondo-t2-v3": {
+      "depletedAt": 1798324745,
+      "respawnAt": 1798328345
+    },
+    "narondo-t2-v4": {
+      "depletedAt": 1798324761,
+      "respawnAt": 1798328361
+    },
+    "narondo-t2-v5": {
+      "depletedAt": 1798324781,
+      "respawnAt": 1798328381
     }
   },
   "gold": {}

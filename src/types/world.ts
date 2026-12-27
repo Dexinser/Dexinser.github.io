@@ -143,6 +143,7 @@ export interface AppSettings {
   theme: ThemePreference;
   defaultRespawnMin: number;
   imminentThresholdSec: number;
+  clockOffsetSec: number;
   soundEnabled: boolean;
   desktopNotifyEnabled: boolean;
   alert90Enabled: boolean;

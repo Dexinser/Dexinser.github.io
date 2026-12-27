@@ -20,7 +20,8 @@ export function shouldOverwriteVeinEntry(existing, incomingUpdatedAt) {
 export function classifyVeinStatus({
   entry,
   now = Date.now(),
-  imminentThresholdSec = 300
+  imminentThresholdSec = 300,
+  clockOffsetMs = 0
 }) {
   if (!entry) {
     return {
@@ -57,12 +58,13 @@ export function classifyVeinStatus({
     };
   }
 
-  const remainingMs = entry.readyAt - now;
+  const effectiveReadyAt = entry.readyAt + (Number.isFinite(clockOffsetMs) ? clockOffsetMs : 0);
+  const remainingMs = effectiveReadyAt - now;
   if (remainingMs > 0) {
     if (remainingMs <= imminentThresholdSec * 1000) {
       return {
         status: "imminent",
-        readyAt: entry.readyAt,
+        readyAt: effectiveReadyAt,
         remainingMs,
         staleReason: "",
         statusDetail: "即将刷新"
@@ -70,7 +72,7 @@ export function classifyVeinStatus({
     }
     return {
       status: "cooling",
-      readyAt: entry.readyAt,
+      readyAt: effectiveReadyAt,
       remainingMs,
       staleReason: "",
       statusDetail: "冷却中"
@@ -82,7 +84,7 @@ export function classifyVeinStatus({
   if (pastMs <= EXPIRED_COOLING_GRACE_MS) {
     return {
       status: "ready",
-      readyAt: entry.readyAt,
+      readyAt: effectiveReadyAt,
       remainingMs: 0,
       staleReason: "",
       statusDetail: "刚刷新 ≤1m"
@@ -92,7 +94,7 @@ export function classifyVeinStatus({
   const pastMin = Math.max(1, Math.floor(pastMs / 60000));
   return {
     status: "stale",
-    readyAt: entry.readyAt,
+    readyAt: effectiveReadyAt,
     remainingMs: 0,
     staleReason: `已过刷新 ${pastMin}m · 可能已挖`,
     statusDetail: ""

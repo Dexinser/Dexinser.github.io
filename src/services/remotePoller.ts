@@ -16,13 +16,13 @@ export interface FetchResult {
   syncedAt: number | null;
 }
 
-const DEFAULT_BUILTIN_INTERVAL_SEC = 60;
+const DEFAULT_BUILTIN_INTERVAL_SEC = 30;
 
 class RemotePoller {
   private timerId: number | null = null;
   private status: PollStatus = {
     state: "idle",
-    message: "自动轮询同源 ./state.json（每 60 秒）",
+    message: "自动轮询同源 ./state.json（每 30 秒）",
     lastAt: null,
     mode: "builtin"
   };

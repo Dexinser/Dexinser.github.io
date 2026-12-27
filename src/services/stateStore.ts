@@ -21,6 +21,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   theme: "system",
   defaultRespawnMin: 60,
   imminentThresholdSec: 300,
+  clockOffsetSec: 0,
   soundEnabled: false,
   desktopNotifyEnabled: false,
   alert90Enabled: true,
@@ -304,7 +305,8 @@ class StateStore {
     const classified = classifyVeinStatus({
       entry,
       now,
-      imminentThresholdSec: this.settings.imminentThresholdSec
+      imminentThresholdSec: this.settings.imminentThresholdSec,
+      clockOffsetMs: (this.settings.clockOffsetSec || 0) * 1000
     }) as {
       status: VeinStatus;
       readyAt: number | null;
@@ -442,10 +444,11 @@ class StateStore {
     if (!wantSound && !wantNotify) return;
 
     const filterByWatch = this.watchedVeinIds.size > 0;
+    const offsetMs = (this.settings.clockOffsetSec || 0) * 1000;
     for (const [veinId, entry] of this.entries.entries()) {
       if (filterByWatch && !this.watchedVeinIds.has(veinId)) continue;
       if (entry.status !== "cooling" || !entry.readyAt) continue;
-      const remain = entry.readyAt - now;
+      const remain = entry.readyAt + offsetMs - now;
       const v = worldData.byVeinId.get(veinId);
       const label = v ? `${v.islandSlug} · ${v.label}` : veinId;
       if (this.settings.alert90Enabled && remain <= 90000 && remain > 15000 && !this.alerted90.has(veinId)) {
@@ -468,7 +471,7 @@ class StateStore {
         if (wantNotify) {
           try {
             new Notification(`预瞄抢矿 · ${label}`, {
-              body: `还有约 ${Math.max(1, Math.ceil(remain / 1000))} 秒刷新！`,
+              body: `还有约 ${Math.max(1, Math.ceil(remain / 1000))} 秒刷新！若游戏画面未刷出矿石，可在 00:02 时刷新游戏页绕开客户端同步延迟。`,
               tag: `v2ex-ore-15-${veinId}`
             });
           } catch {

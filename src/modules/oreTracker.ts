@@ -43,8 +43,9 @@ export const oreTrackerModule: AtlasModule = {
     // Top scope & snapshot freshness bar
     const scopePill = el("span", { className: "badge badge-accent", textContent: "当前视角：树之地" });
     const freshnessPill = el("span", { className: "freshness-pill warn", textContent: "快照时间检查中…" });
+    const offsetPill = el("span", { className: "badge badge-imminent mono", hidden: true });
     const quickSyncRow = el("div", { className: "toolbar" },
-      el("div", { className: "btn-group" }, scopePill, freshnessPill),
+      el("div", { className: "btn-group" }, scopePill, freshnessPill, offsetPill),
       el("div", { className: "btn-group" },
         el("button", {
           type: "button",
@@ -371,6 +372,13 @@ export const oreTrackerModule: AtlasModule = {
       kpiStaleSub.textContent = staleCount > 0 ? `待核实(偏旧) ${staleCount} 条` : "状态均在有效期内";
 
       const meta = stateStore.getMeta();
+      const offsetSec = stateStore.getSettings().clockOffsetSec || 0;
+      if (offsetSec !== 0) {
+        offsetPill.hidden = false;
+        offsetPill.textContent = `校准 ${offsetSec > 0 ? `+${offsetSec}` : offsetSec}s`;
+      } else {
+        offsetPill.hidden = true;
+      }
       const ageMs = meta.lastSyncAt ? now - meta.lastSyncAt : Infinity;
       const ageMin = meta.lastSyncAt ? Math.floor(ageMs / 60000) : Infinity;
 

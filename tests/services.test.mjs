@@ -286,3 +286,33 @@ test("parserCore blocks blind ready inference on empty ore:{} payload missing ?t
   assert.equal(forced.readyInferredCount, 11);
   assert.equal(forced.entries.length, 11);
 });
+
+test("classifyVeinStatus applies clockOffsetMs without altering updatedAt staleness", () => {
+  const now = 1798350000000;
+  const coolingEntry = {
+    veinId: "aldanore-t1-v1",
+    status: "cooling",
+    readyAt: now + 60_000,
+    updatedAt: now - 30_000,
+    source: "state-json"
+  };
+
+  const base = classifyVeinStatus({ entry: coolingEntry, now, clockOffsetMs: 0 });
+  const plus30 = classifyVeinStatus({ entry: coolingEntry, now, clockOffsetMs: 30_000 });
+  const minus10 = classifyVeinStatus({ entry: coolingEntry, now, clockOffsetMs: -10_000 });
+
+  assert.equal(base.remainingMs, 60_000);
+  assert.equal(plus30.remainingMs, 90_000);
+  assert.equal(plus30.readyAt, coolingEntry.readyAt + 30_000);
+  assert.equal(minus10.remainingMs, 50_000);
+  assert.equal(minus10.readyAt, coolingEntry.readyAt - 10_000);
+
+  // Ready entry staleness must still depend strictly on updatedAt, unaffected by clockOffsetMs
+  const staleReady = {
+    veinId: "aldanore-t1-v2",
+    status: "ready",
+    updatedAt: now - 9 * 60_000,
+    source: "state-json"
+  };
+  assert.equal(classifyVeinStatus({ entry: staleReady, now, clockOffsetMs: 60_000 }).status, "stale");
+});

@@ -7,6 +7,7 @@ import { remotePoller } from "./services/remotePoller";
 import { decodeShareHash, encodeShareHash } from "./services/shareLink";
 import { parseWorldStateInput } from "./services/stateParser";
 import { stateStore } from "./services/stateStore";
+import { startLiveTicker } from "./services/ticker";
 import { worldData } from "./services/worldData";
 import { copyToClipboard, el, fmtClock } from "./utils/dom";
 
@@ -220,4 +221,4 @@ function tick(): void {
 }
 
 tick();
-window.setInterval(tick, 1000);
+startLiveTicker(tick, 1000);

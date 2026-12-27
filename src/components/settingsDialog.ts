@@ -34,12 +34,18 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
 
   const respawnInput = el("input", { id: "set-respawn", className: "input mono", type: "number", min: 1, max: 720, value: s.defaultRespawnMin });
   const imminentInput = el("input", { id: "set-imminent", className: "input mono", type: "number", min: 30, max: 1800, value: s.imminentThresholdSec });
+  const offsetInput = el("input", { id: "set-clock-offset", className: "input mono", type: "number", min: -60, max: 60, step: 1, value: s.clockOffsetSec ?? 0 });
 
   bodyHost.appendChild(
     el("div", { className: "form-grid-2" },
       el("div", { className: "field" }, el("label", { for: "set-theme", textContent: "界面外观" }), themeSel),
       el("div", { className: "field" }, el("label", { for: "set-respawn", textContent: "默认矿脉刷新分钟" }), respawnInput),
-      el("div", { className: "field" }, el("label", { for: "set-imminent", textContent: "「即将刷新」高亮阈值（秒）" }), imminentInput)
+      el("div", { className: "field" }, el("label", { for: "set-imminent", textContent: "「即将刷新」高亮阈值（秒）" }), imminentInput),
+      el("div", { className: "field" },
+        el("label", { for: "set-clock-offset", textContent: "倒计时校准偏移（秒，-60~+60）" }),
+        offsetInput,
+        el("span", { className: "small muted", textContent: "0 = 严格对齐 V2EX 服务端 respawnAt（实测偏差 ±0.1s）；填正数延后显示以匹配客户端刷新延迟，填负数提前提醒。" })
+      )
     )
   );
 
@@ -200,10 +206,13 @@ export function renderSettingsDialogContent(opts: SettingsDialogOptions): void {
         textContent: "保存设置",
         onclick: () => {
           const nextTheme = themeSel.value as ThemePreference;
+          const rawOffset = Number(offsetInput.value);
+          const clampedOffset = Number.isFinite(rawOffset) ? Math.max(-60, Math.min(60, Math.round(rawOffset))) : 0;
           stateStore.updateSettings({
             theme: nextTheme,
             defaultRespawnMin: Math.max(1, Number(respawnInput.value) || 60),
             imminentThresholdSec: Math.max(30, Number(imminentInput.value) || 300),
+            clockOffsetSec: clampedOffset,
             soundEnabled: soundCb.checked,
             desktopNotifyEnabled: notifyCb.checked,
             alert90Enabled: a90Cb.checked,

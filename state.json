@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798396114366,
-  "serverNow": 1798396114.3663247,
+  "syncedAt": 1798396479945,
+  "serverNow": 1798396479.9453645,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -374,6 +374,14 @@
       "depletedAt": 1798395890,
       "respawnAt": 1798399490
     },
+    "narondo-t1-v10": {
+      "depletedAt": 1798396122,
+      "respawnAt": 1798399722
+    },
+    "narondo-t1-v11": {
+      "depletedAt": 1798396129,
+      "respawnAt": 1798399729
+    },
     "narondo-t1-v2": {
       "depletedAt": 1798395897,
       "respawnAt": 1798399497
@@ -405,6 +413,42 @@
     "narondo-t1-v9": {
       "depletedAt": 1798395938,
       "respawnAt": 1798399538
+    },
+    "narondo-t3-v1": {
+      "depletedAt": 1798396311,
+      "respawnAt": 1798399911
+    },
+    "narondo-t3-v2": {
+      "depletedAt": 1798396318,
+      "respawnAt": 1798399918
+    },
+    "narondo-t3-v3": {
+      "depletedAt": 1798396324,
+      "respawnAt": 1798399924
+    },
+    "narondo-t3-v4": {
+      "depletedAt": 1798396373,
+      "respawnAt": 1798399973
+    },
+    "narondo-t3-v5": {
+      "depletedAt": 1798396379,
+      "respawnAt": 1798399979
+    },
+    "narondo-t3-v6": {
+      "depletedAt": 1798396386,
+      "respawnAt": 1798399986
+    },
+    "narondo-t3-v7": {
+      "depletedAt": 1798396391,
+      "respawnAt": 1798399991
+    },
+    "narondo-t3-v8": {
+      "depletedAt": 1798396398,
+      "respawnAt": 1798399998
+    },
+    "narondo-t3-v9": {
+      "depletedAt": 1798396406,
+      "respawnAt": 1798400006
     }
   },
   "gold": {},
@@ -765,16 +809,16 @@
   },
   "boatSummary": {
     "total": 60,
-    "anchored": 59,
-    "sailing": 1,
+    "anchored": 60,
+    "sailing": 0,
     "byIsland": {
       "aldanore": {
-        "total": 27,
+        "total": 26,
         "anchored": 26,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
           "vesper": 8,
-          "tenma": 14,
+          "tenma": 13,
           "bette": 5
         }
       },
@@ -789,12 +833,12 @@
         }
       },
       "narondo": {
-        "total": 8,
-        "anchored": 8,
+        "total": 9,
+        "anchored": 9,
         "sailing": 0,
         "byType": {
           "vesper": 4,
-          "tenma": 4
+          "tenma": 5
         }
       },
       "open-sea": {

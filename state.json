@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798329562331,
-  "serverNow": 1798329562.330805,
+  "syncedAt": 1798329924012,
+  "serverNow": 1798329924.0124025,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -19,48 +19,48 @@
   ],
   "ore": {
     "aldanore-t1-v1": {
-      "depletedAt": 1798326024,
-      "respawnAt": 1798329624
+      "depletedAt": 1798329626,
+      "respawnAt": 1798333226
     },
     "aldanore-t1-v10": {
-      "depletedAt": 1798326188,
-      "respawnAt": 1798329788
+      "depletedAt": 1798329824,
+      "respawnAt": 1798333424
     },
     "aldanore-t1-v11": {
-      "depletedAt": 1798326214,
-      "respawnAt": 1798329814
+      "depletedAt": 1798329840,
+      "respawnAt": 1798333440
     },
     "aldanore-t1-v2": {
-      "depletedAt": 1798326040,
-      "respawnAt": 1798329640
+      "depletedAt": 1798329642,
+      "respawnAt": 1798333242
     },
     "aldanore-t1-v3": {
-      "depletedAt": 1798326085,
-      "respawnAt": 1798329685
+      "depletedAt": 1798329688,
+      "respawnAt": 1798333288
     },
     "aldanore-t1-v4": {
-      "depletedAt": 1798326070,
-      "respawnAt": 1798329670
+      "depletedAt": 1798329672,
+      "respawnAt": 1798333272
     },
     "aldanore-t1-v5": {
-      "depletedAt": 1798326111,
-      "respawnAt": 1798329711
+      "depletedAt": 1798329713,
+      "respawnAt": 1798333313
     },
     "aldanore-t1-v6": {
-      "depletedAt": 1798326127,
-      "respawnAt": 1798329727
+      "depletedAt": 1798329770,
+      "respawnAt": 1798333370
     },
     "aldanore-t1-v7": {
-      "depletedAt": 1798326143,
-      "respawnAt": 1798329743
+      "depletedAt": 1798329745,
+      "respawnAt": 1798333345
     },
     "aldanore-t1-v8": {
-      "depletedAt": 1798326158,
-      "respawnAt": 1798329758
+      "depletedAt": 1798329792,
+      "respawnAt": 1798333392
     },
     "aldanore-t1-v9": {
-      "depletedAt": 1798326176,
-      "respawnAt": 1798329776
+      "depletedAt": 1798329812,
+      "respawnAt": 1798333412
     },
     "aldanore-t2-v1": {
       "depletedAt": 1798326688,

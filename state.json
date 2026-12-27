@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798356475445,
-  "serverNow": 1798356475.4447467,
+  "syncedAt": 1798356835640,
+  "serverNow": 1798356835.639853,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -303,8 +303,8 @@
       "respawnAt": 1798356852
     },
     "helkanore-t3-v3": {
-      "depletedAt": 1798353221,
-      "respawnAt": 1798356821
+      "depletedAt": 1798356825,
+      "respawnAt": 1798360425
     },
     "helkanore-t3-v4": {
       "depletedAt": 1798353268,

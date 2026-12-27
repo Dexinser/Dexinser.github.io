@@ -12,7 +12,7 @@ export const BATCHES = [
 ];
 
 export const COVERED_TUNNELS = BATCHES.flat();
-const FORBIDDEN_TOKENS = ["PB3_SESSION", "cf_clearance", "A2O", "A2="];
+const FORBIDDEN_TOKENS = ["PB3_SESSION", "cf_clearance", "A2O", "A2=", '"money":', '"balance":', '"passage":'];
 
 // Exact 7-island bounds from worldSnapshot.json with a 600m coastal buffer for anchored boats
 export const ISLAND_BOUNDS = [
@@ -30,13 +30,160 @@ const MAX_GOLD_HISTORY = 30;
 
 const SENSITIVE_KEY_RE = /(cookie|token|session|email|user|member|owner|name|title|password|secret|balance|coin|auth|jwt|id_token)/i;
 
-const PROBE_ENDPOINTS = [
-  "/world/ferry.json",
-  "/world/airship.json",
-  "/world/ferry?island=1",
-  "/world/airship?island=1",
-  "/world/shop"
-];
+/**
+ * Strict allowlist sanitizer for /world/ferry.json + /world/ferry?island=1.
+ * NEVER persists money, balance, passage tickets, or prices object.
+ */
+export function sanitizeFerryData(ferryStatic, ferryIsland1) {
+  if (!ferryStatic || typeof ferryStatic !== "object") return null;
+  const routes = Array.isArray(ferryStatic.routes)
+    ? ferryStatic.routes
+        .filter((r) => r && typeof r === "object" && typeof r.id === "string")
+        .map((r) => ({
+          id: String(r.id),
+          model: typeof r.model === "string" ? r.model : "skarv",
+          colour: typeof r.colour === "string" ? r.colour : "#2f7fc1",
+          stops: Array.isArray(r.stops) ? r.stops.map((s) => String(s)) : [],
+          seq: Array.isArray(r.seq) ? r.seq.map((s) => String(s)) : [],
+          hulls: Number.isFinite(Number(r.hulls)) ? Number(r.hulls) : 1,
+          cycle: Number.isFinite(Number(r.cycle)) ? Number(r.cycle) : 3840,
+          offset: Number.isFinite(Number(r.offset)) ? Number(r.offset) : 0,
+          legs: Array.isArray(r.legs) ? r.legs : []
+        }))
+    : [];
+
+  const fares = {};
+  if (ferryIsland1 && typeof ferryIsland1.fares === "object" && ferryIsland1.fares !== null) {
+    for (const [routeId, destMap] of Object.entries(ferryIsland1.fares)) {
+      if (!destMap || typeof destMap !== "object") continue;
+      fares[routeId] = {};
+      for (const [dest, val] of Object.entries(destMap)) {
+        const num = Number(val);
+        if (Number.isFinite(num)) fares[routeId][dest] = num;
+      }
+    }
+  }
+
+  return {
+    epoch: Number.isFinite(Number(ferryStatic.epoch)) ? Number(ferryStatic.epoch) : 0,
+    headway: Number.isFinite(Number(ferryStatic.headway)) ? Number(ferryStatic.headway) : 960,
+    dwell: Number.isFinite(Number(ferryStatic.dwell)) ? Number(ferryStatic.dwell) : 120,
+    routes,
+    fares
+  };
+}
+
+function sanitizeAirshipField(raw) {
+  const f = raw && typeof raw.field === "object" ? raw.field : null;
+  if (!f || typeof f.field !== "string") return null;
+  const boarding =
+    f.boarding && typeof f.boarding === "object"
+      ? {
+          ship: typeof f.boarding.ship === "string" ? f.boarding.ship : null,
+          to: typeof f.boarding.to === "string" ? f.boarding.to : null,
+          depart: Number.isFinite(Number(f.boarding.depart)) ? Number(f.boarding.depart) : null,
+          grounded: Boolean(f.boarding.grounded)
+        }
+      : null;
+
+  const departures = Array.isArray(f.departures)
+    ? f.departures
+        .filter((d) => d && typeof d === "object")
+        .map((d) => ({
+          k: d.k !== undefined ? String(d.k) : "",
+          depart: Number.isFinite(Number(d.depart)) ? Number(d.depart) : 0,
+          arrive: Number.isFinite(Number(d.arrive)) ? Number(d.arrive) : 0,
+          to: typeof d.to === "string" ? d.to : "",
+          ship: typeof d.ship === "string" ? d.ship : "",
+          grounded: Boolean(d.grounded),
+          island: typeof d.island === "string" ? d.island : f.field
+        }))
+    : [];
+
+  return {
+    island: String(f.field),
+    fare: Number.isFinite(Number(f.fare)) ? Number(f.fare) : 30,
+    boarding,
+    departures
+  };
+}
+
+/**
+ * Strict allowlist sanitizer for /world/airship.json + ?island=1 + ?island=3.
+ * NEVER persists money, balance, passage tickets, or raw price objects.
+ */
+export function sanitizeAirshipData(airshipStatic, field1Raw, field3Raw) {
+  if (!airshipStatic || typeof airshipStatic !== "object") return null;
+  const fieldsStatus = {};
+  const f1 = sanitizeAirshipField(field1Raw);
+  const f3 = sanitizeAirshipField(field3Raw);
+  if (f1) fieldsStatus[f1.island] = f1;
+  if (f3) fieldsStatus[f3.island] = f3;
+
+  const allDepartures = [
+    ...(f1?.departures ?? []),
+    ...(f3?.departures ?? [])
+  ];
+  const anyGrounded =
+    Boolean(f1?.boarding?.grounded) ||
+    Boolean(f3?.boarding?.grounded) ||
+    allDepartures.some((d) => d.grounded);
+
+  return {
+    epoch: Number.isFinite(Number(airshipStatic.epoch)) ? Number(airshipStatic.epoch) : 0,
+    offset: Number.isFinite(Number(airshipStatic.offset)) ? Number(airshipStatic.offset) : 0,
+    cycle: Number.isFinite(Number(airshipStatic.cycle)) ? Number(airshipStatic.cycle) : 1560,
+    model: typeof airshipStatic.model === "string" ? airshipStatic.model : "halcyne",
+    fields: Array.isArray(airshipStatic.fields) ? airshipStatic.fields.map((s) => String(s)) : ["aldanore", "anarnore"],
+    weatherStatus: anyGrounded ? "grounded" : "clear",
+    statusByField: fieldsStatus
+  };
+}
+
+/**
+ * Strict allowlist sanitizer for /world/shop.
+ * NEVER persists user coins or payment structures.
+ */
+export function sanitizeShopData(shopRaw) {
+  if (!shopRaw || typeof shopRaw !== "object") return null;
+  const prices = {};
+  if (shopRaw.prices && typeof shopRaw.prices === "object") {
+    for (const [itemId, val] of Object.entries(shopRaw.prices)) {
+      const p = val && typeof val === "object" ? Number(val.price) : Number(val);
+      if (Number.isFinite(p)) prices[itemId] = p;
+    }
+  }
+
+  const shops = {};
+  if (shopRaw.shops && typeof shopRaw.shops === "object") {
+    for (const [shopId, slots] of Object.entries(shopRaw.shops)) {
+      if (!slots || typeof slots !== "object") continue;
+      let soldCount = 0;
+      let oldestSoldAt = null;
+      let newestSoldAt = null;
+      const shelfGroups = {};
+      for (const [slotKey, tsVal] of Object.entries(slots)) {
+        const ts = Number(tsVal);
+        if (!Number.isFinite(ts) || ts <= 0) continue;
+        soldCount++;
+        if (oldestSoldAt === null || ts < oldestSoldAt) oldestSoldAt = ts;
+        if (newestSoldAt === null || ts > newestSoldAt) newestSoldAt = ts;
+        const prefix = slotKey.includes("-") ? slotKey.split("-")[0] : slotKey;
+        shelfGroups[prefix] = (shelfGroups[prefix] || 0) + 1;
+      }
+      shops[shopId] = { soldCount, oldestSoldAt, newestSoldAt, shelfGroups };
+    }
+  }
+
+  return {
+    restockHour:
+      typeof shopRaw.restockHour === "number" && Number.isFinite(shopRaw.restockHour)
+        ? Number(shopRaw.restockHour.toFixed(4))
+        : null,
+    prices,
+    shops
+  };
+}
 
 export function classifyBoatIsland(x, z) {
   if (typeof x !== "number" || typeof z !== "number" || !Number.isFinite(x) || !Number.isFinite(z)) {
@@ -331,42 +478,75 @@ async function fetchBatch(tunnelList, cookie) {
   return data;
 }
 
-async function runSchemaProbes(cookie) {
-  for (const endpoint of PROBE_ENDPOINTS) {
-    try {
-      const res = await fetch(`https://edge.v2ex.com${endpoint}`, {
-        headers: {
-          Accept: "application/json",
-          Origin: "https://edge.v2ex.com",
-          Referer: "https://edge.v2ex.com/world/",
-          "User-Agent": UA,
-          Cookie: cookie
-        }
-      });
-      const text = await res.text();
-      if (!res.ok) {
-        console.log(`[PROBE] ${endpoint} ${res.status} non-ok`);
-        continue;
-      }
-      try {
-        const json = JSON.parse(text);
-        console.log(`[PROBE] ${endpoint} ${res.status} ${JSON.stringify(summarizeSchema(json))}`);
-      } catch {
-        console.log(`[PROBE] ${endpoint} ${res.status} non-json(len=${text.length})`);
-      }
-    } catch (err) {
-      console.log(`[PROBE] ${endpoint} ERR ${err instanceof Error ? err.message : String(err)}`);
+async function fetchJsonOptional(endpoint, cookie) {
+  const res = await fetch(`https://edge.v2ex.com${endpoint}`, {
+    headers: {
+      Accept: "application/json",
+      Origin: "https://edge.v2ex.com",
+      Referer: "https://edge.v2ex.com/world/",
+      "User-Agent": UA,
+      Cookie: cookie
     }
+  });
+  if (!res.ok) {
+    throw new Error(`${endpoint} HTTP ${res.status}`);
   }
+  return res.json();
+}
+
+async function fetchWorldServices(cookie, fallback) {
+  const prev = fallback && typeof fallback === "object" ? fallback : { ferry: null, airship: null, shop: null };
+  let ferry = prev.ferry ?? null;
+  let airship = prev.airship ?? null;
+  let shop = prev.shop ?? null;
+
+  try {
+    const [ferryStatic, ferryIsland1] = await Promise.all([
+      fetchJsonOptional("/world/ferry.json", cookie),
+      fetchJsonOptional("/world/ferry?island=1", cookie)
+    ]);
+    const cleaned = sanitizeFerryData(ferryStatic, ferryIsland1);
+    if (cleaned) ferry = cleaned;
+  } catch (err) {
+    console.warn(`[WARN] ferry sync skipped: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  try {
+    const [airshipStatic, field1, field3] = await Promise.all([
+      fetchJsonOptional("/world/airship.json", cookie),
+      fetchJsonOptional("/world/airship?island=1", cookie),
+      fetchJsonOptional("/world/airship?island=3", cookie)
+    ]);
+    const cleaned = sanitizeAirshipData(airshipStatic, field1, field3);
+    if (cleaned) airship = cleaned;
+  } catch (err) {
+    console.warn(`[WARN] airship sync skipped: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  try {
+    const shopRaw = await fetchJsonOptional("/world/shop", cookie);
+    const cleaned = sanitizeShopData(shopRaw);
+    if (cleaned) shop = cleaned;
+  } catch (err) {
+    console.warn(`[WARN] shop sync skipped: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  return { ferry, airship, shop };
 }
 
 function stableOreFingerprint(obj) {
   const ore = obj?.ore || {};
   const keys = Object.keys(ore).sort();
+  const shopSold = Object.values(obj?.worldServices?.shop?.shops || {}).reduce(
+    (sum, s) => sum + (Number(s?.soldCount) || 0),
+    0
+  );
   return JSON.stringify({
     ore: keys.map((k) => [k, ore[k]?.respawnAt ?? ore[k]?.depletedAt ?? ore[k]]),
     gold: obj?.gold || {},
-    boats: obj?.boatSummary?.total ?? 0
+    boats: obj?.boatSummary?.total ?? 0,
+    airshipWeather: obj?.worldServices?.airship?.weatherStatus ?? null,
+    shopSold
   });
 }
 
@@ -429,8 +609,9 @@ async function main() {
   const tunnelHeat = buildTunnelHeat(heatHistory);
   const goldHistory = updateGoldHistory(prevState?.goldHistory, allGold, nowMs);
   const boatSummary = summarizeBoats(allBoats);
+  const worldServices = await fetchWorldServices(cookie, prevState?.worldServices);
 
-  // Strict allowlist: NEVER persist personal fields, usernames, boat titles, exact player coords, or cookies
+  // Strict allowlist: NEVER persist personal fields, usernames, boat titles, exact player coords, money/balance, or cookies
   const sanitized = {
     syncedAt: nowMs,
     serverNow: nowSec,
@@ -440,7 +621,8 @@ async function main() {
     goldHistory,
     heatHistory,
     tunnelHeat,
-    boatSummary
+    boatSummary,
+    worldServices
   };
 
   const serialized = JSON.stringify(sanitized, null, 2) + "\n";
@@ -462,14 +644,11 @@ async function main() {
 
   const coolingCount = Object.keys(allOre).length;
   console.log(
-    `Updated ${outPath}: cooling=${coolingCount}, gold=${Object.keys(allGold).length}, boats=${boatSummary.total}, heatTunnels=${Object.keys(tunnelHeat).length}, serverNow=${nowSec}, dataChanged=${dataChanged}`
+    `Updated ${outPath}: cooling=${coolingCount}, gold=${Object.keys(allGold).length}, boats=${boatSummary.total}, ferryRoutes=${worldServices.ferry?.routes?.length ?? 0}, airshipWeather=${worldServices.airship?.weatherStatus ?? "none"}, heatTunnels=${Object.keys(tunnelHeat).length}, serverNow=${nowSec}, dataChanged=${dataChanged}`
   );
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `data_changed=${dataChanged}\ncooling=${coolingCount}\n`);
   }
-
-  // Non-fatal schema discovery probe for Batch 2 endpoints (stdout only, NEVER saved to state.json)
-  await runSchemaProbes(cookie);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

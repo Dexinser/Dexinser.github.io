@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798329924012,
-  "serverNow": 1798329924.0124025,
+  "syncedAt": 1798330287963,
+  "serverNow": 1798330287.963416,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -183,16 +183,12 @@
       "respawnAt": 1798332873
     },
     "anarnore-t2-v1": {
-      "depletedAt": 1798326675,
-      "respawnAt": 1798330275
+      "depletedAt": 1798330278,
+      "respawnAt": 1798333878
     },
     "anarnore-t2-v10": {
       "depletedAt": 1798326754,
       "respawnAt": 1798330354
-    },
-    "anarnore-t2-v2": {
-      "depletedAt": 1798326684,
-      "respawnAt": 1798330284
     },
     "anarnore-t2-v3": {
       "depletedAt": 1798326808,
@@ -221,38 +217,6 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798326746,
       "respawnAt": 1798330346
-    },
-    "helkanore-t1-v1": {
-      "depletedAt": 1798326576,
-      "respawnAt": 1798330176
-    },
-    "helkanore-t1-v2": {
-      "depletedAt": 1798326591,
-      "respawnAt": 1798330191
-    },
-    "helkanore-t1-v3": {
-      "depletedAt": 1798326607,
-      "respawnAt": 1798330207
-    },
-    "helkanore-t1-v4": {
-      "depletedAt": 1798326622,
-      "respawnAt": 1798330222
-    },
-    "helkanore-t1-v5": {
-      "depletedAt": 1798326638,
-      "respawnAt": 1798330238
-    },
-    "helkanore-t1-v6": {
-      "depletedAt": 1798326653,
-      "respawnAt": 1798330253
-    },
-    "helkanore-t1-v7": {
-      "depletedAt": 1798326669,
-      "respawnAt": 1798330269
-    },
-    "helkanore-t1-v8": {
-      "depletedAt": 1798326685,
-      "respawnAt": 1798330285
     },
     "helkanore-t1-v9": {
       "depletedAt": 1798326700,

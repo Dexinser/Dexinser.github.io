@@ -9,6 +9,9 @@ import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/fr
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 import {
   buildTunnelHeat,
+  sanitizeAirshipData,
+  sanitizeFerryData,
+  sanitizeShopData,
   summarizeBoats,
   summarizeSchema,
   updateGoldHistory,
@@ -381,4 +384,68 @@ test("fetch-live-state heat history, tunnelHeat, goldHistory, and schema probe r
   assert.equal(schema.windSpeed, "num(3.5)");
   assert.equal(schema.owner, "<redacted>");
   assert.equal(schema.balance, "<redacted>");
+});
+
+test("fetch-live-state worldServices sanitizers strip money, balance, passage, and coins", () => {
+  const ferry = sanitizeFerryData(
+    {
+      epoch: 0,
+      headway: 960,
+      dwell: 120,
+      routes: [{ id: "north", model: "skarv", colour: "#2f7fc1", stops: ["aldanore", "narondo"], seq: ["aldanore", "narondo"], hulls: 4, cycle: 3840, offset: 0, legs: [] }]
+    },
+    {
+      fares: { north: { narondo: 19 } },
+      money: { gold: 0, silver: 58, copper: 7, balance: 5807 },
+      passage: { ticket: "secret-ticket" }
+    }
+  );
+  assert.equal(ferry.routes.length, 1);
+  assert.equal(ferry.fares.north.narondo, 19);
+  const ferryRaw = JSON.stringify(ferry);
+  for (const forbidden of ["money", "balance", "passage", "5807", "secret-ticket"]) {
+    assert.ok(!ferryRaw.includes(forbidden), `ferry leaked ${forbidden}`);
+  }
+
+  const airship = sanitizeAirshipData(
+    { epoch: 0, offset: 0, cycle: 1560, model: "halcyne", fields: ["aldanore", "anarnore"] },
+    {
+      field: {
+        field: "aldanore",
+        fare: 30,
+        boarding: { ship: "air-1", to: "anarnore", depart: 1798372000, grounded: true },
+        departures: [{ k: "1", depart: 1798372000, arrive: 1798372600, to: "anarnore", ship: "air-1", grounded: true, island: "aldanore" }]
+      },
+      money: { balance: 9999 },
+      passage: "private"
+    },
+    {
+      field: {
+        field: "anarnore",
+        fare: 30,
+        boarding: null,
+        departures: [{ k: "2", depart: 1798372100, arrive: 1798372700, to: "aldanore", ship: "air-2", grounded: false, island: "anarnore" }]
+      },
+      money: { balance: 9999 }
+    }
+  );
+  assert.equal(airship.weatherStatus, "grounded");
+  assert.equal(airship.statusByField.aldanore.departures.length, 1);
+  assert.equal(airship.statusByField.anarnore.departures.length, 1);
+  const airRaw = JSON.stringify(airship);
+  for (const forbidden of ["money", "balance", "passage", "9999", "private"]) {
+    assert.ok(!airRaw.includes(forbidden), `airship leaked ${forbidden}`);
+  }
+
+  const shop = sanitizeShopData({
+    restockHour: 4.41473014,
+    prices: { hemp_seed: { price: 5, coins: 999 }, coffee_seed: { price: 8, coins: 888 } },
+    shops: { "oceanside-store": { "e1-1": 1798361050, "e1-2": 1798361080, "e2-1": 1798361090 } }
+  });
+  assert.equal(shop.prices.hemp_seed, 5);
+  assert.equal(shop.prices.coffee_seed, 8);
+  assert.equal(shop.shops["oceanside-store"].soldCount, 3);
+  assert.equal(shop.shops["oceanside-store"].shelfGroups.e1, 2);
+  assert.equal(shop.shops["oceanside-store"].newestSoldAt, 1798361090);
+  assert.ok(!JSON.stringify(shop).includes("coins"), "shop leaked coins");
 });

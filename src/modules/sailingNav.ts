@@ -2,7 +2,20 @@ import type { AtlasModule } from "../types/world";
 import { ISLAND_CN } from "../components/tunnelChart";
 import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
-import { copyToClipboard, el, fmtClock, pad2, svgEl } from "../utils/dom";
+import { copyToClipboard, el, fmtClock, fmtRemaining, pad2, svgEl } from "../utils/dom";
+
+function toMs(ts: number): number {
+  return ts >= 1e12 ? ts : ts * 1000;
+}
+
+const ROUTE_NAMES: Record<string, string> = {
+  north: "北线",
+  northeast: "东北线",
+  east: "东线",
+  west: "西线",
+  south: "南线",
+  inner: "内海线"
+};
 
 const DAY_ANCHOR_KEY = "v2ex_world_atlas_day_anchor_v1";
 const DAY_CYCLE_SEC = 4 * 3600; // 4 real hours = 1 in-game day-night cycle
@@ -132,6 +145,166 @@ export const sailingNavModule: AtlasModule = {
 
     let fromId = "harbour:aldanore";
     let toId = "anchor:helk-south";
+
+    // Card 0A: Live Airship Halcyne & Weather Grounding Status
+    const airshipWeatherBadge = el("span", { className: "badge badge-unknown", textContent: "气象同步中…" });
+    const airshipBody = el("div", { className: "cards-grid" });
+    const airshipCard = el("div", { className: "card", style: "display:grid;gap:10px;" },
+      el("div", { className: "card-header", style: "margin-bottom:0;" },
+        el("div", { className: "btn-group" },
+          el("h2", { className: "card-title", textContent: "飞艇 Halcyne & 实时气象停飞" }),
+          airshipWeatherBadge
+        ),
+        el("span", { className: "small muted", textContent: "树之地 Aldanórë ↔ 日之地 Anarnórë · 票价 30 铜" })
+      ),
+      airshipBody
+    );
+    root.appendChild(airshipCard);
+
+    function renderAirship(now = Date.now()): void {
+      airshipBody.replaceChildren();
+      const airship = stateStore.getWorldServices()?.airship;
+      if (!airship) {
+        airshipWeatherBadge.className = "badge badge-unknown";
+        airshipWeatherBadge.textContent = "等待云端同步";
+        airshipBody.appendChild(el("div", { className: "small muted", textContent: "暂无飞艇与气象状态，下一次同步完成后自动显示。" }));
+        return;
+      }
+
+      if (airship.weatherStatus === "grounded") {
+        airshipWeatherBadge.className = "badge badge-danger";
+        airshipWeatherBadge.textContent = "⛈️ 恶劣天气 · 飞艇停飞中";
+      } else {
+        airshipWeatherBadge.className = "badge badge-ready";
+        airshipWeatherBadge.textContent = "☀️ 气象正常 · 飞艇正常通航";
+      }
+
+      const orderedFields = ["aldanore", "anarnore"].filter((k) => airship.statusByField[k]);
+      for (const fk of Object.keys(airship.statusByField)) {
+        if (!orderedFields.includes(fk)) orderedFields.push(fk);
+      }
+
+      for (const fk of orderedFields) {
+        const f = airship.statusByField[fk];
+        const fromCn = ISLAND_CN[fk] ?? fk;
+        const list = el("div", { style: "display:grid;gap:6px;" });
+        if (!f.departures || f.departures.length === 0) {
+          list.appendChild(el("div", { className: "small muted", textContent: "暂无近期班次数据" }));
+        } else {
+          for (const d of f.departures.slice(0, 4)) {
+            const depMs = toMs(d.depart);
+            const arrMs = toMs(d.arrive);
+            const waitMs = depMs - now;
+            const toCn = ISLAND_CN[d.to] ?? d.to;
+            const statusCls = d.grounded ? "badge-danger" : waitMs <= 0 ? "badge-unknown" : waitMs <= 180_000 ? "badge-imminent" : "badge-ready";
+            const statusTxt = d.grounded ? "停飞" : waitMs <= 0 ? "已起飞" : fmtRemaining(waitMs);
+            list.appendChild(
+              el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);" },
+                el("div", { className: "small mono" },
+                  el("strong", { textContent: `${d.ship || "Halcyne"}` }),
+                  ` → ${toCn} · ${fmtClock(depMs)}-${fmtClock(arrMs)}`
+                ),
+                el("span", {
+                  className: `badge ${statusCls} mono`,
+                  dataset: { airshipDepart: String(depMs), airshipGrounded: d.grounded ? "1" : "0" },
+                  textContent: statusTxt
+                })
+              )
+            );
+          }
+        }
+        airshipBody.appendChild(
+          el("div", { className: "metric-card", style: "gap:6px;" },
+            el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" },
+              el("strong", { className: "small", textContent: `起降场：${fromCn} (${fk})` }),
+              el("span", { className: "badge badge-unknown mono", textContent: `票价 ${f.fare} 铜` })
+            ),
+            list
+          )
+        );
+      }
+    }
+
+    function patchAirshipTick(now: number): void {
+      const nodes = airshipBody.querySelectorAll<HTMLElement>("[data-airship-depart]");
+      for (const n of nodes) {
+        if (n.dataset.airshipGrounded === "1") {
+          n.textContent = "停飞";
+          continue;
+        }
+        const depMs = Number(n.dataset.airshipDepart);
+        if (!Number.isFinite(depMs)) continue;
+        const waitMs = depMs - now;
+        n.textContent = waitMs <= 0 ? "已起飞" : fmtRemaining(waitMs);
+      }
+    }
+
+    // Card 0B: Live Ferry Timetable & Fares
+    const ferryMetaEl = el("span", { className: "small muted", textContent: "无风期首选稳定跨岛交通" });
+    const ferryBody = el("div", { className: "cards-grid" });
+    root.appendChild(
+      el("div", { className: "card", style: "display:grid;gap:10px;" },
+        el("div", { className: "card-header", style: "margin-bottom:0;" },
+          el("h2", { className: "card-title", textContent: "定时渡船时刻表 & 主岛票价" }),
+          ferryMetaEl
+        ),
+        ferryBody
+      )
+    );
+
+    function renderFerry(now = Date.now()): void {
+      ferryBody.replaceChildren();
+      const ferry = stateStore.getWorldServices()?.ferry;
+      if (!ferry || !Array.isArray(ferry.routes) || ferry.routes.length === 0) {
+        ferryBody.appendChild(el("div", { className: "small muted", textContent: "暂无渡船时刻数据，等待下一次云端同步后自动显示。" }));
+        return;
+      }
+
+      ferryMetaEl.textContent = `每 ${Math.round(ferry.headway / 60)} 分钟发船 · 码头停靠 ${Math.round(ferry.dwell / 60)} 分钟（无风也可航行）`;
+      const nowSec = now / 1000;
+      for (const r of ferry.routes) {
+        const headway = Math.max(60, ferry.headway || 960);
+        const mod = (((nowSec - ferry.epoch - (r.offset || 0)) % headway) + headway) % headway;
+        const waitSec = headway - mod;
+        const nextDepMs = now + waitSec * 1000;
+        const stopsLabel = (r.stops.length > 0 ? r.stops : r.seq).map((s) => ISLAND_CN[s] ?? s).join(" ↔ ");
+        const routeFares = ferry.fares?.[r.id] ?? {};
+        const fareText = Object.entries(routeFares)
+          .map(([dest, price]) => `${ISLAND_CN[dest] ?? dest} ${price}铜`)
+          .join(" · ");
+
+        ferryBody.appendChild(
+          el("div", { className: "metric-card", style: "gap:5px;" },
+            el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" },
+              el("strong", { className: "small", style: "display:inline-flex;align-items:center;gap:6px;" },
+                el("span", { style: `inline-size:9px;block-size:9px;border-radius:50%;background:${r.colour || "#2f7fc1"};display:inline-block;` }),
+                `${ROUTE_NAMES[r.id] ?? r.id} (${r.hulls} 船)`
+              ),
+              el("span", {
+                className: `badge ${waitSec <= 120 ? "badge-imminent" : "badge-accent"} mono`,
+                dataset: { ferryEpoch: String(ferry.epoch), ferryOffset: String(r.offset || 0), ferryHeadway: String(headway) },
+                textContent: `${fmtRemaining(waitSec * 1000)} (${fmtClock(nextDepMs)})`
+              })
+            ),
+            el("div", { className: "small", textContent: stopsLabel }),
+            fareText ? el("div", { className: "small muted mono", textContent: `主岛出发票价：${fareText}` }) : null
+          )
+        );
+      }
+    }
+
+    function patchFerryTick(now: number): void {
+      const nowSec = now / 1000;
+      const nodes = ferryBody.querySelectorAll<HTMLElement>("[data-ferry-headway]");
+      for (const n of nodes) {
+        const epoch = Number(n.dataset.ferryEpoch) || 0;
+        const offset = Number(n.dataset.ferryOffset) || 0;
+        const headway = Math.max(60, Number(n.dataset.ferryHeadway) || 960);
+        const mod = (((nowSec - epoch - offset) % headway) + headway) % headway;
+        const waitSec = headway - mod;
+        n.textContent = `${fmtRemaining(waitSec * 1000)} (${fmtClock(now + waitSec * 1000)})`;
+      }
+    }
 
     // Card 1: 4-hour Day/Night Cycle Clock
     const dayPhaseBadge = el("span", { className: "badge badge-unknown", textContent: "未校准" });
@@ -373,17 +546,27 @@ export const sailingNavModule: AtlasModule = {
       )
     );
 
+    renderAirship();
+    renderFerry();
     updateDayClock();
     renderRoute();
     renderBoatSummary();
 
     return {
-      updateTick: (now) => updateDayClock(now),
+      updateTick: (now) => {
+        updateDayClock(now);
+        patchAirshipTick(now);
+        patchFerryTick(now);
+      },
       onStateChange: () => {
+        renderAirship();
+        renderFerry();
         renderRoute();
         renderBoatSummary();
       },
       onShow: () => {
+        renderAirship();
+        renderFerry();
         updateDayClock();
         renderRoute();
         renderBoatSummary();

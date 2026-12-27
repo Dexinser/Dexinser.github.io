@@ -1,6 +1,16 @@
 import { ADA_ITEMS, ECONOMY_RULES, MONEY_ROUTES, type AdaCategory } from "../data/economyData";
+import { stateStore } from "../services/stateStore";
 import type { AtlasModule } from "../types/world";
-import { el } from "../utils/dom";
+import { el, fmtClock, fmtRelativeAgo } from "../utils/dom";
+
+const SHOP_NAMES: Record<string, string> = {
+  "oceanside-store": "主岛海滨商行"
+};
+
+const SHOP_ITEM_NAMES: Record<string, string> = {
+  hemp_seed: "亚麻种子（造船刚需）",
+  coffee_seed: "咖啡生种子"
+};
 
 const CUSTOM_PRICES_KEY = "v2ex_world_atlas_custom_prices_v1";
 
@@ -102,6 +112,76 @@ export const moneyGuideModule: AtlasModule = {
       );
     }
     root.appendChild(routeGrid);
+
+    // Live Seaside Store stock & prices card (synced from /world/shop)
+    const liveShopMeta = el("span", { className: "small muted", textContent: "随云端每 6 分钟自动刷新" });
+    const liveShopBody = el("div", { style: "display:grid;gap:8px;" });
+    root.appendChild(
+      el("div", { className: "card", style: "display:grid;gap:8px;" },
+        el("div", { className: "card-header", style: "margin-bottom:0;" },
+          el("h2", { className: "card-title", textContent: "海滨商行实时行情与货架（/world/shop）" }),
+          liveShopMeta
+        ),
+        liveShopBody
+      )
+    );
+
+    function renderLiveShop(): void {
+      liveShopBody.replaceChildren();
+      const shop = stateStore.getWorldServices()?.shop;
+      if (!shop) {
+        liveShopBody.appendChild(el("div", { className: "small muted", textContent: "暂无实时商行数据，等待下一次云端同步后自动显示。" }));
+        return;
+      }
+
+      if (shop.restockHour !== null) {
+        liveShopMeta.textContent = `游戏内补货时刻：${shop.restockHour.toFixed(2)}h · 随云端每 6 分钟自动更新`;
+      }
+
+      const priceEntries = Object.entries(shop.prices || {});
+      if (priceEntries.length > 0) {
+        const priceRow = el("div", { className: "btn-group" });
+        for (const [k, price] of priceEntries) {
+          priceRow.appendChild(
+            el("span", {
+              className: "badge badge-accent mono",
+              textContent: `${SHOP_ITEM_NAMES[k] ?? k}：${price} 铜`
+            })
+          );
+        }
+        liveShopBody.appendChild(priceRow);
+      }
+
+      const storeEntries = Object.entries(shop.shops || {});
+      if (storeEntries.length > 0) {
+        const storeGrid = el("div", { className: "cards-grid" });
+        for (const [storeId, stat] of storeEntries) {
+          const storeTitle = SHOP_NAMES[storeId] ?? storeId;
+          const groupText = Object.entries(stat.shelfGroups || {})
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([g, c]) => `${g}×${c}`)
+            .join(" · ");
+          const soldBadge =
+            stat.soldCount === 0
+              ? el("span", { className: "badge badge-ready", textContent: "现货充足（未售空）" })
+              : el("span", { className: "badge badge-imminent mono", textContent: `已售空 ${stat.soldCount} 格` });
+          const lastSoldText = stat.newestSoldAt
+            ? `最近售空：${fmtClock(stat.newestSoldAt * 1000)}（${fmtRelativeAgo(stat.newestSoldAt * 1000)}）`
+            : "暂无售空记录";
+          storeGrid.appendChild(
+            el("div", { className: "metric-card", style: "gap:4px;" },
+              el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" },
+                el("strong", { className: "small", textContent: storeTitle }),
+                soldBadge
+              ),
+              el("div", { className: "small muted mono", textContent: lastSoldText }),
+              groupText ? el("div", { className: "small muted mono", textContent: `货架分布：${groupText}` }) : null
+            )
+          );
+        }
+        liveShopBody.appendChild(storeGrid);
+      }
+    }
 
     // Economy rules strip
     const rulesStrip = el("div", { className: "telemetry-strip" });
@@ -378,7 +458,13 @@ export const moneyGuideModule: AtlasModule = {
       }
     }
 
+    renderLiveShop();
     updateCalc();
     renderTable();
+
+    return {
+      onStateChange: renderLiveShop,
+      onShow: renderLiveShop
+    };
   }
 };

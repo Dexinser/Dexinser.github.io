@@ -9,7 +9,8 @@ import type {
   SyncMeta,
   TunnelHeatStat,
   VeinRuntimeEntry,
-  VeinStatus
+  VeinStatus,
+  WorldServices
 } from "../types/world";
 import { classifyVeinStatus, shouldOverwriteVeinEntry } from "./freshnessCore.mjs";
 import { playDepartAlert, playPreAimAlert } from "./sound";
@@ -27,13 +28,15 @@ export interface WorldTelemetry {
   goldHistory: GoldHistoryItem[];
   tunnelHeat: Record<string, TunnelHeatStat>;
   boatSummary: BoatSummary | null;
+  worldServices: WorldServices | null;
 }
 
 const DEFAULT_TELEMETRY: WorldTelemetry = {
   gold: [],
   goldHistory: [],
   tunnelHeat: {},
-  boatSummary: null
+  boatSummary: null,
+  worldServices: null
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -93,6 +96,7 @@ export interface RemoteSnapshotPayload {
   goldHistory?: GoldHistoryItem[];
   tunnelHeat?: Record<string, TunnelHeatStat>;
   boatSummary?: BoatSummary | null;
+  worldServices?: WorldServices | null;
   [key: string]: unknown;
 }
 
@@ -270,6 +274,10 @@ class StateStore {
         this.telemetry.boatSummary = snap.boatSummary;
         telemetryChanged = true;
       }
+      if (snap.worldServices && typeof snap.worldServices === "object") {
+        this.telemetry.worldServices = snap.worldServices;
+        telemetryChanged = true;
+      }
       if (telemetryChanged) {
         writeStorage(TELEMETRY_KEY, this.telemetry);
       }
@@ -395,6 +403,10 @@ class StateStore {
 
   getBoatSummary(): BoatSummary | null {
     return this.telemetry.boatSummary;
+  }
+
+  getWorldServices(): WorldServices | null {
+    return this.telemetry.worldServices;
   }
 
   private notifyNewGold(goldList: GoldVeinEntry[]): void {

@@ -227,6 +227,77 @@ export interface GoldHistoryItem {
   clearedAt: number | null;
 }
 
+export interface FerryRouteSpec {
+  id: string;
+  model: string;
+  colour: string;
+  stops: string[];
+  seq: string[];
+  hulls: number;
+  cycle: number;
+  offset: number;
+  legs: unknown[];
+}
+
+export interface FerryServiceData {
+  epoch: number;
+  headway: number;
+  dwell: number;
+  routes: FerryRouteSpec[];
+  fares: Record<string, Record<string, number>>;
+}
+
+export interface AirshipDeparture {
+  k: string;
+  depart: number;
+  arrive: number;
+  to: string;
+  ship: string;
+  grounded: boolean;
+  island: string;
+}
+
+export interface AirshipFieldStatus {
+  island: string;
+  fare: number;
+  boarding: {
+    ship: string | null;
+    to: string | null;
+    depart: number | null;
+    grounded: boolean;
+  } | null;
+  departures: AirshipDeparture[];
+}
+
+export interface AirshipServiceData {
+  epoch: number;
+  offset: number;
+  cycle: number;
+  model: string;
+  fields: string[];
+  weatherStatus: "clear" | "grounded";
+  statusByField: Record<string, AirshipFieldStatus>;
+}
+
+export interface ShopSummary {
+  soldCount: number;
+  oldestSoldAt: number | null;
+  newestSoldAt: number | null;
+  shelfGroups: Record<string, number>;
+}
+
+export interface ShopServiceData {
+  restockHour: number | null;
+  prices: Record<string, number>;
+  shops: Record<string, ShopSummary>;
+}
+
+export interface WorldServices {
+  ferry: FerryServiceData | null;
+  airship: AirshipServiceData | null;
+  shop: ShopServiceData | null;
+}
+
 export interface ModuleContext {
   container: HTMLElement;
   onNavigateModule: (moduleId: string) => void;

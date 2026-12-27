@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798372838273,
-  "serverNow": 1798372838.2726412,
+  "syncedAt": 1798373214703,
+  "serverNow": 1798373214.703259,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -115,12 +115,12 @@
       "respawnAt": 1798376345
     },
     "aldanore-t3-v6": {
-      "depletedAt": 1798369293,
-      "respawnAt": 1798372893
+      "depletedAt": 1798372896,
+      "respawnAt": 1798376496
     },
     "aldanore-t3-v7": {
-      "depletedAt": 1798369273,
-      "respawnAt": 1798372873
+      "depletedAt": 1798372875,
+      "respawnAt": 1798376475
     },
     "aldanore-t4-v1": {
       "depletedAt": 1798371595,
@@ -281,6 +281,10 @@
     "narondo-t2-v4": {
       "depletedAt": 1798372834,
       "respawnAt": 1798376434
+    },
+    "narondo-t2-v5": {
+      "depletedAt": 1798372840,
+      "respawnAt": 1798376440
     },
     "narondo-t3-v1": {
       "depletedAt": 1798372584,
@@ -462,6 +466,8 @@
       2,
       2,
       2,
+      2,
+      3,
       2
     ],
     "narondo-t3": [
@@ -548,7 +554,7 @@
       "level": "bot"
     },
     "aldanore-t3": {
-      "samples": 12,
+      "samples": 14,
       "minLagSec": 2,
       "medianLagSec": 3,
       "fastRatio": 1,
@@ -582,29 +588,29 @@
     "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 30,
+        "total": 29,
         "anchored": 28,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "vesper": 10,
+          "vesper": 9,
           "bette": 5,
           "tenma": 15
         }
       },
       "anarnore": {
-        "total": 15,
-        "anchored": 15,
+        "total": 16,
+        "anchored": 16,
         "sailing": 0,
         "byType": {
-          "tenma": 10,
+          "tenma": 11,
           "vesper": 4,
           "bette": 1
         }
       },
       "narondo": {
         "total": 4,
-        "anchored": 4,
-        "sailing": 0,
+        "anchored": 3,
+        "sailing": 1,
         "byType": {
           "vesper": 2,
           "tenma": 2
@@ -615,22 +621,22 @@
         "anchored": 7,
         "sailing": 0,
         "byType": {
-          "vesper": 5,
-          "tenma": 2
-        }
-      },
-      "open-sea": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "vesper": 1
+          "vesper": 6,
+          "tenma": 1
         }
       },
       "ehtele": {
         "total": 1,
         "anchored": 1,
         "sailing": 0,
+        "byType": {
+          "vesper": 1
+        }
+      },
+      "open-sea": {
+        "total": 1,
+        "anchored": 0,
+        "sailing": 1,
         "byType": {
           "vesper": 1
         }

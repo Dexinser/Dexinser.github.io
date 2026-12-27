@@ -7,6 +7,13 @@ import { fileURLToPath } from "node:url";
 import { parseWorldStateInput } from "../src/services/parserCore.mjs";
 import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/freshnessCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
+import {
+  buildTunnelHeat,
+  summarizeBoats,
+  summarizeSchema,
+  updateGoldHistory,
+  updateHeatHistory
+} from "../scripts/fetch-live-state.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const snapshot = JSON.parse(
@@ -315,4 +322,63 @@ test("classifyVeinStatus applies clockOffsetMs without altering updatedAt stalen
     source: "state-json"
   };
   assert.equal(classifyVeinStatus({ entry: staleReady, now, clockOffsetMs: 60_000 }).status, "stale");
+});
+
+test("fetch-live-state summarizeBoats strictly anonymizes PII and deduplicates by owner", () => {
+  const summary = summarizeBoats([
+    { owner: 101, name: "SecretUser", title: "MyPrivateShip", type: "vesper", x: -4580, z: -1340, at: "anchor" },
+    { owner: 101, name: "SecretUser", title: "MyPrivateShip", type: "vesper", x: -4580, z: -1340, at: "anchor" }, // duplicate across batches
+    { owner: 202, name: "AnotherUser", title: "IceBreaker", type: "tenma", x: -4723, z: -1348, at: "sail" },
+    { owner: 303, name: "SeaSailor", title: "Drift", type: "bette", x: 9000, z: 9000, at: "sail" }
+  ]);
+
+  assert.equal(summary.total, 3);
+  assert.equal(summary.anchored, 1);
+  assert.equal(summary.sailing, 2);
+  assert.equal(summary.byIsland.helkanore.total, 2);
+  assert.equal(summary.byIsland.helkanore.byType.vesper, 1);
+  assert.equal(summary.byIsland.helkanore.byType.tenma, 1);
+  assert.equal(summary.byIsland["open-sea"].total, 1);
+
+  const raw = JSON.stringify(summary);
+  for (const pii of ["SecretUser", "MyPrivateShip", "AnotherUser", "IceBreaker", "SeaSailor", "-4580", "-4723", "101", "202"]) {
+    assert.ok(!raw.includes(pii), `Anonymized boatSummary leaked PII token: ${pii}`);
+  }
+});
+
+test("fetch-live-state heat history, tunnelHeat, goldHistory, and schema probe redact properly", () => {
+  const prevOre = {
+    "aldanore-t3-v1": { depletedAt: 1000, respawnAt: 4600 },
+    "aldanore-t3-v2": { depletedAt: 1010, respawnAt: 4610 },
+    "anarnore-t2-v1": { depletedAt: 1000, respawnAt: 4600 },
+    "anarnore-t2-v2": { depletedAt: 1000, respawnAt: 4600 }
+  };
+  const nextOre = {
+    "aldanore-t3-v1": { depletedAt: 4602, respawnAt: 8202 }, // +2s
+    "aldanore-t3-v2": { depletedAt: 4613, respawnAt: 8213 }, // +3s
+    "anarnore-t2-v1": { depletedAt: 4680, respawnAt: 8280 }, // +80s
+    "anarnore-t2-v2": { depletedAt: 4690, respawnAt: 8290 }  // +90s
+  };
+  const hist = updateHeatHistory(prevOre, nextOre, {});
+  assert.deepEqual(hist["aldanore-t3"], [2, 3]);
+  assert.deepEqual(hist["anarnore-t2"], [80, 90]);
+
+  const heat = buildTunnelHeat(hist);
+  assert.equal(heat["aldanore-t3"].level, "bot");
+  assert.equal(heat["aldanore-t3"].fastRatio, 1);
+  assert.equal(heat["anarnore-t2"].level, "calm");
+
+  const g1 = updateGoldHistory([], { "helkanore-t1-g1": { tunnel: "helkanore-t1", x: -4950, z: -2350 } }, 10000);
+  assert.equal(g1.length, 1);
+  assert.equal(g1[0].clearedAt, null);
+  assert.equal(g1[0].tunnelId, "helkanore-t1");
+  const g2 = updateGoldHistory(g1, {}, 20000);
+  assert.equal(g2.length, 1);
+  assert.equal(g2[0].clearedAt, 20000);
+
+  const schema = summarizeSchema({ weather: "clear", windSpeed: 3.5, owner: "alice", balance: 999 });
+  assert.equal(schema.weather, 'str("clear")');
+  assert.equal(schema.windSpeed, "num(3.5)");
+  assert.equal(schema.owner, "<redacted>");
+  assert.equal(schema.balance, "<redacted>");
 });

@@ -1,9 +1,13 @@
 import liveStateSnapshot from "../data/liveStateSnapshot.json";
 import type {
   AppSettings,
+  BoatSummary,
   EntrySource,
+  GoldHistoryItem,
+  GoldVeinEntry,
   ParsedStateReport,
   SyncMeta,
+  TunnelHeatStat,
   VeinRuntimeEntry,
   VeinStatus
 } from "../types/world";
@@ -16,6 +20,21 @@ const STATE_KEY = "v2ex_world_atlas_state_v1";
 const SETTINGS_KEY = "v2ex_world_atlas_settings_v1";
 const META_KEY = "v2ex_world_atlas_meta_v1";
 const WATCH_KEY = "v2ex_world_atlas_watch_v1";
+const TELEMETRY_KEY = "v2ex_world_atlas_telemetry_v1";
+
+export interface WorldTelemetry {
+  gold: GoldVeinEntry[];
+  goldHistory: GoldHistoryItem[];
+  tunnelHeat: Record<string, TunnelHeatStat>;
+  boatSummary: BoatSummary | null;
+}
+
+const DEFAULT_TELEMETRY: WorldTelemetry = {
+  gold: [],
+  goldHistory: [],
+  tunnelHeat: {},
+  boatSummary: null
+};
 
 const DEFAULT_SETTINGS: AppSettings = {
   theme: "system",
@@ -71,7 +90,45 @@ export interface RemoteSnapshotPayload {
   coveredTunnels?: string[];
   ore?: Record<string, unknown>;
   gold?: Record<string, unknown>;
+  goldHistory?: GoldHistoryItem[];
+  tunnelHeat?: Record<string, TunnelHeatStat>;
+  boatSummary?: BoatSummary | null;
   [key: string]: unknown;
+}
+
+function normalizeGoldMap(rawGold: unknown): GoldVeinEntry[] {
+  if (!rawGold || typeof rawGold !== "object") return [];
+  const out: GoldVeinEntry[] = [];
+  if (Array.isArray(rawGold)) {
+    for (let i = 0; i < rawGold.length; i++) {
+      const item = rawGold[i];
+      if (!item || typeof item !== "object") continue;
+      const rec = item as Record<string, unknown>;
+      const id = typeof rec.id === "string" && rec.id.trim() ? rec.id.trim() : `gold-${i}`;
+      out.push({ ...rec, id });
+    }
+    return out;
+  }
+  for (const [id, val] of Object.entries(rawGold as Record<string, unknown>)) {
+    if (val && typeof val === "object") {
+      const rec = val as Record<string, unknown>;
+      const tid =
+        typeof rec.tunnel === "string"
+          ? rec.tunnel
+          : typeof rec.tunnelId === "string"
+            ? rec.tunnelId
+            : undefined;
+      const entry: GoldVeinEntry = { ...rec, id };
+      if (tid) entry.tunnelId = tid;
+      if (typeof rec.x === "number" && Number.isFinite(rec.x)) entry.x = rec.x;
+      if (typeof rec.z === "number" && Number.isFinite(rec.z)) entry.z = rec.z;
+      out.push(entry);
+    } else {
+      const m = id.match(/^([a-z-]+-t\d+)/i);
+      out.push({ id, ...(m ? { tunnelId: m[1] } : {}) });
+    }
+  }
+  return out;
 }
 
 export interface ApplySnapshotResult {
@@ -85,11 +142,13 @@ export interface ApplySnapshotResult {
 class StateStore {
   private entries = new Map<string, VeinRuntimeEntry>();
   private watchedVeinIds = new Set<string>();
+  private telemetry: WorldTelemetry;
   private settings: AppSettings;
   private meta: SyncMeta;
   private listeners = new Set<() => void>();
   private alerted90 = new Set<string>();
   private alerted15 = new Set<string>();
+  private alertedGold = new Set<string>();
 
   constructor() {
     const rawEntries = readStorage<Record<string, VeinRuntimeEntry>>(STATE_KEY, {});
@@ -106,6 +165,7 @@ class StateStore {
         }
       }
     }
+    this.telemetry = { ...DEFAULT_TELEMETRY, ...readStorage<Partial<WorldTelemetry>>(TELEMETRY_KEY, {}) };
     this.settings = { ...DEFAULT_SETTINGS, ...readStorage<Partial<AppSettings>>(SETTINGS_KEY, {}) };
     this.meta = { ...DEFAULT_META, ...readStorage<Partial<SyncMeta>>(META_KEY, {}) };
     this.hydrateFromBundledLiveSnapshot();
@@ -189,9 +249,35 @@ class StateStore {
       }
     }
 
+    let telemetryChanged = false;
+    const isFreshForTelemetry = resetLocal || force || effectiveNow >= (this.meta.lastSyncAt ?? 0);
+    if (isFreshForTelemetry) {
+      if ("gold" in snap && snap.gold !== undefined) {
+        const nextGold = normalizeGoldMap(snap.gold);
+        this.notifyNewGold(nextGold);
+        this.telemetry.gold = nextGold;
+        telemetryChanged = true;
+      }
+      if (Array.isArray(snap.goldHistory)) {
+        this.telemetry.goldHistory = snap.goldHistory;
+        telemetryChanged = true;
+      }
+      if (snap.tunnelHeat && typeof snap.tunnelHeat === "object") {
+        this.telemetry.tunnelHeat = snap.tunnelHeat;
+        telemetryChanged = true;
+      }
+      if (snap.boatSummary && typeof snap.boatSummary === "object") {
+        this.telemetry.boatSummary = snap.boatSummary;
+        telemetryChanged = true;
+      }
+      if (telemetryChanged) {
+        writeStorage(TELEMETRY_KEY, this.telemetry);
+      }
+    }
+
     const nextSyncAt = resetLocal ? effectiveNow : Math.max(this.meta.lastSyncAt ?? 0, effectiveNow);
     const syncAdvanced = resetLocal || nextSyncAt > (this.meta.lastSyncAt ?? 0);
-    if (appliedCount > 0 || syncAdvanced) {
+    if (appliedCount > 0 || syncAdvanced || telemetryChanged) {
       this.meta = {
         lastSyncAt: nextSyncAt,
         lastSource: appliedCount > 0 ? source : this.meta.lastSource,
@@ -204,7 +290,7 @@ class StateStore {
     }
 
     return {
-      updated: appliedCount > 0 || syncAdvanced,
+      updated: appliedCount > 0 || syncAdvanced || telemetryChanged,
       appliedCount,
       skippedOlderCount,
       syncedAt: nextSyncAt,
@@ -290,6 +376,53 @@ class StateStore {
 
   getMeta(): SyncMeta {
     return { ...this.meta };
+  }
+
+  getGoldEntries(): GoldVeinEntry[] {
+    return this.telemetry.gold;
+  }
+
+  getGoldHistory(): GoldHistoryItem[] {
+    return this.telemetry.goldHistory;
+  }
+
+  getTunnelHeat(tunnelId: string): TunnelHeatStat | null;
+  getTunnelHeat(): Record<string, TunnelHeatStat>;
+  getTunnelHeat(tunnelId?: string): TunnelHeatStat | Record<string, TunnelHeatStat> | null {
+    if (tunnelId) return this.telemetry.tunnelHeat[tunnelId] ?? null;
+    return this.telemetry.tunnelHeat;
+  }
+
+  getBoatSummary(): BoatSummary | null {
+    return this.telemetry.boatSummary;
+  }
+
+  private notifyNewGold(goldList: GoldVeinEntry[]): void {
+    const wantSound = this.settings.soundEnabled;
+    const wantNotify =
+      this.settings.desktopNotifyEnabled &&
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted";
+    const activeSet = new Set(goldList.map((g) => g.id));
+    for (const prevId of Array.from(this.alertedGold)) {
+      if (!activeSet.has(prevId)) this.alertedGold.delete(prevId);
+    }
+    for (const g of goldList) {
+      if (this.alertedGold.has(g.id)) continue;
+      this.alertedGold.add(g.id);
+      if (wantSound) playPreAimAlert();
+      if (wantNotify) {
+        try {
+          const where = g.tunnelId ?? (typeof g.x === "number" && typeof g.z === "number" ? `(${Math.round(g.x)}, ${Math.round(g.z)})` : "未知位置");
+          new Notification("✨ 发现野生金矿！", {
+            body: `${g.id} · ${where}`,
+            tag: `v2ex-gold-${g.id}`
+          });
+        } catch {
+          // Ignore notification errors
+        }
+      }
+    }
   }
 
   getAllEntries(): VeinRuntimeEntry[] {

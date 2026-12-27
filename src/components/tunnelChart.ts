@@ -213,6 +213,17 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
   } else {
     tip.appendChild(el("div", { className: "chart-tooltip-time stale", textContent: "暂无有效冷却倒计时" }));
   }
+  const heat = stateStore.getTunnelHeat(t.id);
+  if (heat && "level" in heat) {
+    const heatLabel =
+      heat.level === "bot" ? "🔥 极卷" : heat.level === "hot" ? "⚡ 较热" : heat.level === "warm" ? "🌊 适中" : "🌿 冷清";
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-meta mono",
+        textContent: `竞争热度：${heatLabel} · 中位被挖 +${heat.medianLagSec}s（近 ${heat.samples} 次）`
+      })
+    );
+  }
   tip.appendChild(el("div", { className: "chart-tooltip-hint", textContent: "点击放大查看单矿道剖面" }));
 }
 
@@ -832,9 +843,11 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
 
     // Top-most island pill label
     const cnName = ISLAND_CN[isl.slug] ?? isl.name;
+    const islBoatCount = stateStore.getBoatSummary()?.byIsland[isl.slug]?.total ?? 0;
+    const boatSuffix = islBoatCount > 0 ? ` · ⛵${islBoatCount}` : "";
     const sub = hasMines
-      ? `${isl.counts.tunnels}洞${isl.counts.veins}脉 · 可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}`
-      : "无矿道";
+      ? `${isl.counts.tunnels}洞${isl.counts.veins}脉 · 可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}${boatSuffix}`
+      : (islBoatCount > 0 ? `无矿道 · ⛵${islBoatCount}` : "无矿道");
     const pillW = Math.max(hasMines ? 128 : 68, sub.length * 6.8 + 18) + (imminent > 0 ? 14 : 0);
     const pillH = hasMines ? 34 : 22;
     const lx = clamp(cx, pillW / 2 + 8, W - pillW / 2 - 8);
@@ -1153,6 +1166,26 @@ function buildIslandSvg(
     badgeLayer.appendChild(g);
   }
 
+  // Render pulsing gold diamond marker for any active wild gold entry with numeric coordinates on this island
+  for (const gEntry of stateStore.getGoldEntries()) {
+    if (typeof gEntry.x !== "number" || typeof gEntry.z !== "number") continue;
+    const belongsHere =
+      (typeof gEntry.tunnelId === "string" && gEntry.tunnelId.startsWith(`${islandSlug}-`)) ||
+      (gEntry.x >= isl.bounds[0] - 200 && gEntry.x <= isl.bounds[2] + 200 && gEntry.z >= isl.bounds[1] - 200 && gEntry.z <= isl.bounds[3] + 200);
+    if (!belongsHere) continue;
+    const gx = sx(gEntry.x);
+    const gy = sy(gEntry.z);
+    veinLayer.appendChild(
+      svgEl("g", { class: "gold-marker", "aria-label": `野生金矿 ${gEntry.id}` },
+        svgEl("circle", { cx: gx, cy: gy, r: 9, fill: "#eab308", class: "vein-pulse" }),
+        svgEl("polygon", {
+          points: `${gx},${gy - 6} ${gx + 6},${gy} ${gx},${gy + 6} ${gx - 6},${gy}`,
+          fill: "#facc15", stroke: "#713f12", "stroke-width": 1.2
+        })
+      )
+    );
+  }
+
   svg.appendChild(corridorLayer);
   svg.appendChild(veinLayer);
   svg.appendChild(zoomDetailLayer);
@@ -1383,6 +1416,26 @@ function buildTunnelSvg(
       }, s.text)
     );
     labelLayer.appendChild(g);
+  }
+
+  // Render pulsing gold diamond marker for any active wild gold entry inside this tunnel
+  for (const gEntry of stateStore.getGoldEntries()) {
+    if (typeof gEntry.x !== "number" || typeof gEntry.z !== "number") continue;
+    if (gEntry.tunnelId && gEntry.tunnelId !== tunnelId) continue;
+    if (!gEntry.tunnelId) {
+      if (gEntry.x < minX || gEntry.x > maxX || gEntry.z < minZ || gEntry.z > maxZ) continue;
+    }
+    const gx = sx(gEntry.x);
+    const gy = sy(gEntry.z);
+    dotLayer.appendChild(
+      svgEl("g", { class: "gold-marker", "aria-label": `野生金矿 ${gEntry.id}` },
+        svgEl("circle", { cx: gx, cy: gy, r: 16, fill: "#eab308", class: "vein-pulse" }),
+        svgEl("polygon", {
+          points: `${gx},${gy - 10} ${gx + 10},${gy} ${gx},${gy + 10} ${gx - 10},${gy}`,
+          fill: "#facc15", stroke: "#713f12", "stroke-width": 1.8
+        })
+      )
+    );
   }
 
   svg.appendChild(dotLayer);

@@ -42,10 +42,11 @@ export const oreTrackerModule: AtlasModule = {
 
     // Top scope & snapshot freshness bar
     const scopePill = el("span", { className: "badge badge-accent", textContent: "当前视角：树之地" });
+    const boatPill = el("span", { className: "badge badge-unknown mono", hidden: true });
     const freshnessPill = el("span", { className: "freshness-pill warn", textContent: "快照时间检查中…" });
     const offsetPill = el("span", { className: "badge badge-imminent mono", hidden: true });
     const quickSyncRow = el("div", { className: "toolbar" },
-      el("div", { className: "btn-group" }, scopePill, freshnessPill, offsetPill),
+      el("div", { className: "btn-group" }, scopePill, boatPill, freshnessPill, offsetPill),
       el("div", { className: "btn-group" },
         el("button", {
           type: "button",
@@ -65,6 +66,10 @@ export const oreTrackerModule: AtlasModule = {
       )
     );
     root.appendChild(quickSyncRow);
+
+    // Wild Gold Radar Banner
+    const goldBanner = el("div", { className: "banner gold-alert", hidden: true });
+    root.appendChild(goldBanner);
 
     // Telemetry Strip (scoped to selected island / tunnel!)
     const telemetry = el("div", { className: "telemetry-strip" });
@@ -372,6 +377,84 @@ export const oreTrackerModule: AtlasModule = {
       kpiStaleSub.textContent = staleCount > 0 ? `待核实(偏旧) ${staleCount} 条` : "状态均在有效期内";
 
       const meta = stateStore.getMeta();
+      const boats = stateStore.getBoatSummary();
+      if (boats) {
+        if (chartSel.islandSlug !== "all") {
+          const islBoats = boats.byIsland[chartSel.islandSlug];
+          if (islBoats && islBoats.total > 0) {
+            boatPill.hidden = false;
+            boatPill.className = `badge ${islBoats.anchored >= 4 ? "badge-danger" : islBoats.anchored >= 2 ? "badge-imminent" : "badge-unknown"} mono`;
+            boatPill.textContent = `⛵ ${islBoats.total} 船在附近（停 ${islBoats.anchored}）`;
+          } else {
+            boatPill.hidden = false;
+            boatPill.className = "badge badge-ready mono";
+            boatPill.textContent = "⛵ 附近暂无船";
+          }
+        } else {
+          boatPill.hidden = false;
+          boatPill.className = "badge badge-unknown mono";
+          boatPill.textContent = `⛵ 全图 ${boats.total} 船（停 ${boats.anchored}）`;
+        }
+      } else {
+        boatPill.hidden = true;
+      }
+
+      const activeGold = stateStore.getGoldEntries();
+      const goldHist = stateStore.getGoldHistory();
+      goldBanner.replaceChildren();
+      if (activeGold.length > 0) {
+        goldBanner.hidden = false;
+        goldBanner.className = "banner gold-alert";
+        goldBanner.appendChild(el("div", { className: "banner-title", textContent: `✨ 发现 ${activeGold.length} 块野生金矿！` }));
+        const row = el("div", { className: "btn-group" });
+        for (const g of activeGold) {
+          const coordText = typeof g.x === "number" && typeof g.z === "number" ? `${Math.round(g.x)}, ${Math.round(g.z)}` : "";
+          const tid = typeof g.tunnelId === "string" ? g.tunnelId : "";
+          row.appendChild(
+            el("span", {
+              className: "badge badge-imminent mono",
+              textContent: `${tid || g.id}${coordText ? ` (${coordText})` : ""}`
+            })
+          );
+          if (coordText) {
+            row.appendChild(
+              el("button", {
+                type: "button",
+                className: "btn sm",
+                textContent: "复制坐标",
+                onclick: async () => {
+                  const ok = await copyToClipboard(coordText);
+                  ctx.showToast(ok ? `已复制金矿坐标：${coordText}` : coordText, ok ? "ok" : "warn");
+                }
+              })
+            );
+          }
+          if (tid && worldData.byTunnelId.has(tid)) {
+            row.appendChild(
+              el("button", {
+                type: "button",
+                className: "btn sm primary",
+                textContent: `定位 ${tid}`,
+                onclick: () => chartCallbacks.onSelectTunnel(tid)
+              })
+            );
+          }
+        }
+        goldBanner.appendChild(row);
+      } else if (goldHist.length > 0) {
+        const last = goldHist[goldHist.length - 1];
+        goldBanner.hidden = false;
+        goldBanner.className = "banner";
+        goldBanner.appendChild(
+          el("div", {
+            className: "small muted mono",
+            textContent: `金矿雷达：当前无活跃金矿 · 最近一次目击：${last.tunnelId || last.id}（${fmtClock(last.seenAt)}）`
+          })
+        );
+      } else {
+        goldBanner.hidden = true;
+      }
+
       const offsetSec = stateStore.getSettings().clockOffsetSec || 0;
       if (offsetSec !== 0) {
         offsetPill.hidden = false;
@@ -525,6 +608,32 @@ export const oreTrackerModule: AtlasModule = {
               : "暂无冷却倒计时"
         });
 
+        const heatStat = stateStore.getTunnelHeat(t.id);
+        let heatBadge: HTMLElement | null = null;
+        if (heatStat && "level" in heatStat) {
+          const label =
+            heatStat.level === "bot"
+              ? `🔥 极卷 · 中位 ${heatStat.medianLagSec}s`
+              : heatStat.level === "hot"
+                ? `⚡ 较热 · 中位 ${heatStat.medianLagSec}s`
+                : heatStat.level === "warm"
+                  ? `🌊 适中 · 中位 ${heatStat.medianLagSec}s`
+                  : `🌿 冷清 · 中位 ${heatStat.medianLagSec}s`;
+          const cls =
+            heatStat.level === "bot"
+              ? "badge-danger"
+              : heatStat.level === "hot"
+                ? "badge-imminent"
+                : heatStat.level === "warm"
+                  ? "badge-accent"
+                  : "badge-ready";
+          heatBadge = el("span", {
+            className: `badge ${cls} heat-inline mono`,
+            title: `近 ${heatStat.samples} 次刷新被挖统计：最快 +${heatStat.minLagSec}s，≤5s 占比 ${Math.round(heatStat.fastRatio * 100)}%`,
+            textContent: label
+          });
+        }
+
         const card = el("div", {
           className: `tunnel-card${isActive ? " active" : ""}`,
           role: "button",
@@ -566,6 +675,7 @@ export const oreTrackerModule: AtlasModule = {
             )
           ),
           el("div", { className: "small muted mono", textContent: `洞口 (${coordText}) · 长 ${t.length}m` }),
+          heatBadge ? el("div", null, heatBadge) : null,
           heatBar,
           el("div", { className: "small muted mono", textContent: `可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}` }),
           nextEl

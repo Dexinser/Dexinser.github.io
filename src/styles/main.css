@@ -473,6 +473,66 @@ textarea.input {
 .banner.ok { background: var(--ready-soft); border-color: var(--ready); }
 .banner.warn { background: var(--imminent-soft); border-color: var(--imminent); }
 .banner.danger { background: var(--danger-soft); border-color: var(--danger); }
+.banner.gold-alert {
+  background: rgba(234, 179, 8, 0.16);
+  border: 1.5px solid #eab308;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.14);
+}
+
+.heat-inline {
+  font-size: 11px;
+  padding: 1px 7px;
+}
+
+.compass-grid {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .compass-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.compass-svg {
+  inline-size: 160px;
+  block-size: 160px;
+  display: block;
+}
+
+.day-bar {
+  position: relative;
+  block-size: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    90deg,
+    #f59e0b 0%,
+    #fde047 12%,
+    #38bdf8 30%,
+    #fb923c 50%,
+    #1e293b 62%,
+    #0f172a 86%,
+    #f59e0b 100%
+  );
+  overflow: visible;
+}
+
+.day-marker {
+  position: absolute;
+  inset-block-start: -4px;
+  inline-size: 6px;
+  block-size: 20px;
+  margin-inline-start: -3px;
+  border-radius: 3px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
 
 .banner-title {
   font-weight: 700;

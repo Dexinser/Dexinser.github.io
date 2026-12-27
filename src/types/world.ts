@@ -186,6 +186,47 @@ export interface SyncMeta {
   extraSections: ExtraSectionInfo[];
 }
 
+export type TunnelHeatLevel = "bot" | "hot" | "warm" | "calm";
+
+export interface TunnelHeatStat {
+  samples: number;
+  minLagSec: number;
+  medianLagSec: number;
+  fastRatio: number;
+  level: TunnelHeatLevel;
+}
+
+export interface IslandBoatCount {
+  total: number;
+  anchored: number;
+  sailing: number;
+  byType: Record<string, number>;
+}
+
+export interface BoatSummary {
+  total: number;
+  anchored: number;
+  sailing: number;
+  byIsland: Record<string, IslandBoatCount>;
+}
+
+export interface GoldVeinEntry {
+  id: string;
+  tunnelId?: string;
+  x?: number;
+  z?: number;
+  [key: string]: unknown;
+}
+
+export interface GoldHistoryItem {
+  id: string;
+  tunnelId?: string;
+  x?: number;
+  z?: number;
+  seenAt: number;
+  clearedAt: number | null;
+}
+
 export interface ModuleContext {
   container: HTMLElement;
   onNavigateModule: (moduleId: string) => void;

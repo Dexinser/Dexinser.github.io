@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: master
-          fetch-depth: 5
+          fetch-depth: 18
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

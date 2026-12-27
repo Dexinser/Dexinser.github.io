@@ -3,6 +3,7 @@ import { archipelagoModule } from "./archipelago";
 import { extensionsModule } from "./extensions";
 import { moneyGuideModule } from "./moneyGuide";
 import { oreTrackerModule } from "./oreTracker";
+import { sailingNavModule } from "./sailingNav";
 
 /**
  * Central module registry.
@@ -10,6 +11,7 @@ import { oreTrackerModule } from "./oreTracker";
  */
 export const modules: AtlasModule[] = [
   oreTrackerModule,
+  sailingNavModule,
   moneyGuideModule,
   archipelagoModule,
   extensionsModule

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798392479207,
-  "serverNow": 1798392479.2071965,
+  "syncedAt": 1798392842981,
+  "serverNow": 1798392842.981166,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -848,15 +848,15 @@
   },
   "boatSummary": {
     "total": 59,
-    "anchored": 56,
-    "sailing": 3,
+    "anchored": 57,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 26,
-        "anchored": 24,
+        "total": 27,
+        "anchored": 25,
         "sailing": 2,
         "byType": {
-          "vesper": 8,
+          "vesper": 9,
           "tenma": 13,
           "bette": 5
         }
@@ -872,11 +872,11 @@
         }
       },
       "narondo": {
-        "total": 9,
+        "total": 8,
         "anchored": 8,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "vesper": 5,
+          "vesper": 4,
           "tenma": 4
         }
       },

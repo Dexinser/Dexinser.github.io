@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798374292706,
-  "serverNow": 1798374292.7058723,
+  "syncedAt": 1798374654462,
+  "serverNow": 1798374654.4619899,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -81,6 +81,18 @@
     "aldanore-t2-v5": {
       "depletedAt": 1798374283,
       "respawnAt": 1798377883
+    },
+    "aldanore-t2-v6": {
+      "depletedAt": 1798374347,
+      "respawnAt": 1798377947
+    },
+    "aldanore-t2-v7": {
+      "depletedAt": 1798374354,
+      "respawnAt": 1798377954
+    },
+    "aldanore-t2-v8": {
+      "depletedAt": 1798374418,
+      "respawnAt": 1798378018
     },
     "aldanore-t3-v1": {
       "depletedAt": 1798372807,
@@ -720,8 +732,8 @@
   },
   "boatSummary": {
     "total": 58,
-    "anchored": 56,
-    "sailing": 2,
+    "anchored": 55,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
         "total": 30,
@@ -752,12 +764,20 @@
           "tenma": 1
         }
       },
-      "helkanore": {
-        "total": 8,
-        "anchored": 7,
+      "open-sea": {
+        "total": 1,
+        "anchored": 0,
         "sailing": 1,
         "byType": {
-          "vesper": 7,
+          "vesper": 1
+        }
+      },
+      "helkanore": {
+        "total": 7,
+        "anchored": 6,
+        "sailing": 1,
+        "byType": {
+          "vesper": 6,
           "tenma": 1
         }
       },

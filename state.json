@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798379020293,
-  "serverNow": 1798379020.2926388,
+  "syncedAt": 1798379385284,
+  "serverNow": 1798379385.2835038,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -334,13 +334,45 @@
       "depletedAt": 1798378991,
       "respawnAt": 1798382591
     },
+    "narondo-t1-v10": {
+      "depletedAt": 1798379049,
+      "respawnAt": 1798382649
+    },
+    "narondo-t1-v11": {
+      "depletedAt": 1798379041,
+      "respawnAt": 1798382641
+    },
     "narondo-t1-v2": {
       "depletedAt": 1798378999,
       "respawnAt": 1798382599
     },
+    "narondo-t1-v3": {
+      "depletedAt": 1798379089,
+      "respawnAt": 1798382689
+    },
+    "narondo-t1-v4": {
+      "depletedAt": 1798379082,
+      "respawnAt": 1798382682
+    },
+    "narondo-t1-v5": {
+      "depletedAt": 1798379075,
+      "respawnAt": 1798382675
+    },
     "narondo-t1-v6": {
       "depletedAt": 1798379013,
       "respawnAt": 1798382613
+    },
+    "narondo-t1-v7": {
+      "depletedAt": 1798379064,
+      "respawnAt": 1798382664
+    },
+    "narondo-t1-v8": {
+      "depletedAt": 1798379025,
+      "respawnAt": 1798382625
+    },
+    "narondo-t1-v9": {
+      "depletedAt": 1798379031,
+      "respawnAt": 1798382631
     },
     "narondo-t2-v1": {
       "depletedAt": 1798376414,
@@ -701,25 +733,25 @@
   },
   "boatSummary": {
     "total": 58,
-    "anchored": 53,
-    "sailing": 5,
+    "anchored": 55,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 32,
-        "anchored": 29,
-        "sailing": 3,
+        "total": 33,
+        "anchored": 31,
+        "sailing": 2,
         "byType": {
           "vesper": 12,
-          "bette": 5,
-          "tenma": 15
+          "tenma": 16,
+          "bette": 5
         }
       },
       "anarnore": {
-        "total": 14,
+        "total": 13,
         "anchored": 13,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "tenma": 10,
+          "tenma": 9,
           "vesper": 3,
           "bette": 1
         }

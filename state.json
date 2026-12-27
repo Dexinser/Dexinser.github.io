@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798386297349,
-  "serverNow": 1798386297.3494492,
+  "syncedAt": 1798386662854,
+  "serverNow": 1798386662.8535306,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -57,6 +57,22 @@
     "anarnore-t1-v9": {
       "depletedAt": 1798383579,
       "respawnAt": 1798387179
+    },
+    "anarnore-t2-v2": {
+      "depletedAt": 1798386613,
+      "respawnAt": 1798390213
+    },
+    "anarnore-t2-v4": {
+      "depletedAt": 1798386635,
+      "respawnAt": 1798390235
+    },
+    "anarnore-t2-v5": {
+      "depletedAt": 1798386647,
+      "respawnAt": 1798390247
+    },
+    "anarnore-t2-v6": {
+      "depletedAt": 1798386657,
+      "respawnAt": 1798390257
     },
     "aldanore-t1-v1": {
       "depletedAt": 1798384346,
@@ -808,25 +824,25 @@
   },
   "boatSummary": {
     "total": 59,
-    "anchored": 56,
-    "sailing": 3,
+    "anchored": 55,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
-        "total": 31,
-        "anchored": 29,
-        "sailing": 2,
+        "total": 30,
+        "anchored": 27,
+        "sailing": 3,
         "byType": {
           "vesper": 11,
-          "tenma": 15,
+          "tenma": 14,
           "bette": 5
         }
       },
       "anarnore": {
-        "total": 15,
-        "anchored": 15,
+        "total": 16,
+        "anchored": 16,
         "sailing": 0,
         "byType": {
-          "tenma": 10,
+          "tenma": 11,
           "vesper": 4,
           "bette": 1
         }
@@ -838,14 +854,6 @@
         "byType": {
           "vesper": 3,
           "tenma": 3
-        }
-      },
-      "open-sea": {
-        "total": 2,
-        "anchored": 1,
-        "sailing": 1,
-        "byType": {
-          "vesper": 2
         }
       },
       "ehtele": {
@@ -863,6 +871,14 @@
         "byType": {
           "vesper": 3,
           "tenma": 1
+        }
+      },
+      "open-sea": {
+        "total": 2,
+        "anchored": 1,
+        "sailing": 1,
+        "byType": {
+          "vesper": 2
         }
       }
     }

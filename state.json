@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798377562632,
-  "serverNow": 1798377562.632152,
+  "syncedAt": 1798377944404,
+  "serverNow": 1798377944.4043372,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -63,24 +63,24 @@
       "respawnAt": 1798381012
     },
     "aldanore-t2-v1": {
-      "depletedAt": 1798374085,
-      "respawnAt": 1798377685
+      "depletedAt": 1798377689,
+      "respawnAt": 1798381289
     },
     "aldanore-t2-v2": {
-      "depletedAt": 1798374150,
-      "respawnAt": 1798377750
+      "depletedAt": 1798377754,
+      "respawnAt": 1798381354
     },
     "aldanore-t2-v3": {
-      "depletedAt": 1798374157,
-      "respawnAt": 1798377757
+      "depletedAt": 1798377762,
+      "respawnAt": 1798381362
     },
     "aldanore-t2-v4": {
-      "depletedAt": 1798374220,
-      "respawnAt": 1798377820
+      "depletedAt": 1798377824,
+      "respawnAt": 1798381424
     },
     "aldanore-t2-v5": {
-      "depletedAt": 1798374283,
-      "respawnAt": 1798377883
+      "depletedAt": 1798377887,
+      "respawnAt": 1798381487
     },
     "aldanore-t2-v6": {
       "depletedAt": 1798374347,
@@ -557,7 +557,12 @@
       17,
       3,
       4,
-      3
+      3,
+      4,
+      4,
+      5,
+      4,
+      4
     ],
     "helkanore-t1": [
       221,
@@ -636,10 +641,10 @@
       "level": "bot"
     },
     "aldanore-t2": {
-      "samples": 8,
+      "samples": 13,
       "minLagSec": 3,
-      "medianLagSec": 5,
-      "fastRatio": 0.5,
+      "medianLagSec": 4,
+      "fastRatio": 0.69,
       "level": "bot"
     },
     "helkanore-t1": {
@@ -652,26 +657,26 @@
   },
   "boatSummary": {
     "total": 58,
-    "anchored": 57,
-    "sailing": 1,
+    "anchored": 56,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 29,
+        "total": 30,
         "anchored": 29,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "vesper": 9,
+          "vesper": 10,
           "bette": 5,
           "tenma": 15
         }
       },
       "anarnore": {
-        "total": 15,
-        "anchored": 15,
+        "total": 14,
+        "anchored": 14,
         "sailing": 0,
         "byType": {
           "tenma": 10,
-          "vesper": 4,
+          "vesper": 3,
           "bette": 1
         }
       },
@@ -685,11 +690,11 @@
         }
       },
       "helkanore": {
-        "total": 8,
+        "total": 9,
         "anchored": 8,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "vesper": 7,
+          "vesper": 8,
           "tenma": 1
         }
       },
@@ -707,14 +712,6 @@
         "sailing": 0,
         "byType": {
           "tenma": 1
-        }
-      },
-      "open-sea": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "vesper": 1
         }
       }
     }

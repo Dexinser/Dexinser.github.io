@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798389569587,
-  "serverNow": 1798389569.5870004,
+  "syncedAt": 1798389931574,
+  "serverNow": 1798389931.574143,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -203,68 +203,24 @@
       "respawnAt": 1798390951
     },
     "aldanore-t4-v1": {
-      "depletedAt": 1798386006,
-      "respawnAt": 1798389606
+      "depletedAt": 1798389608,
+      "respawnAt": 1798393208
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798386064,
-      "respawnAt": 1798389664
+      "depletedAt": 1798389666,
+      "respawnAt": 1798393266
     },
     "aldanore-t4-v3": {
-      "depletedAt": 1798386083,
-      "respawnAt": 1798389683
+      "depletedAt": 1798389686,
+      "respawnAt": 1798393286
     },
     "aldanore-t4-v4": {
-      "depletedAt": 1798386118,
-      "respawnAt": 1798389718
+      "depletedAt": 1798389721,
+      "respawnAt": 1798393321
     },
     "aldanore-t4-v5": {
-      "depletedAt": 1798386146,
-      "respawnAt": 1798389746
-    },
-    "narondo-t1-v1": {
-      "depletedAt": 1798386201,
-      "respawnAt": 1798389801
-    },
-    "narondo-t1-v10": {
-      "depletedAt": 1798386260,
-      "respawnAt": 1798389860
-    },
-    "narondo-t1-v11": {
-      "depletedAt": 1798386250,
-      "respawnAt": 1798389850
-    },
-    "narondo-t1-v2": {
-      "depletedAt": 1798386206,
-      "respawnAt": 1798389806
-    },
-    "narondo-t1-v3": {
-      "depletedAt": 1798386296,
-      "respawnAt": 1798389896
-    },
-    "narondo-t1-v4": {
-      "depletedAt": 1798386291,
-      "respawnAt": 1798389891
-    },
-    "narondo-t1-v5": {
-      "depletedAt": 1798386282,
-      "respawnAt": 1798389882
-    },
-    "narondo-t1-v6": {
-      "depletedAt": 1798386222,
-      "respawnAt": 1798389822
-    },
-    "narondo-t1-v7": {
-      "depletedAt": 1798386272,
-      "respawnAt": 1798389872
-    },
-    "narondo-t1-v8": {
-      "depletedAt": 1798386234,
-      "respawnAt": 1798389834
-    },
-    "narondo-t1-v9": {
-      "depletedAt": 1798386241,
-      "respawnAt": 1798389841
+      "depletedAt": 1798389749,
+      "respawnAt": 1798393349
     },
     "narondo-t2-v1": {
       "depletedAt": 1798387447,
@@ -391,11 +347,6 @@
       3
     ],
     "aldanore-t4": [
-      2,
-      2,
-      2,
-      2,
-      2,
       3,
       3,
       3,
@@ -406,7 +357,12 @@
       21,
       2,
       2,
-      2
+      2,
+      2,
+      2,
+      3,
+      3,
+      3
     ],
     "narondo-t1": [
       6,
@@ -616,7 +572,7 @@
     "aldanore-t4": {
       "samples": 16,
       "minLagSec": 2,
-      "medianLagSec": 2,
+      "medianLagSec": 3,
       "fastRatio": 0.94,
       "level": "bot"
     },
@@ -700,26 +656,26 @@
   },
   "boatSummary": {
     "total": 59,
-    "anchored": 56,
-    "sailing": 3,
+    "anchored": 55,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
-        "total": 27,
+        "total": 26,
         "anchored": 25,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "vesper": 10,
+          "vesper": 9,
           "tenma": 12,
           "bette": 5
         }
       },
       "anarnore": {
         "total": 17,
-        "anchored": 17,
-        "sailing": 0,
+        "anchored": 16,
+        "sailing": 1,
         "byType": {
-          "tenma": 12,
-          "vesper": 4,
+          "tenma": 11,
+          "vesper": 5,
           "bette": 1
         }
       },
@@ -740,21 +696,22 @@
           "vesper": 1
         }
       },
+      "helkanore": {
+        "total": 5,
+        "anchored": 4,
+        "sailing": 1,
+        "byType": {
+          "vesper": 4,
+          "tenma": 1
+        }
+      },
       "open-sea": {
         "total": 2,
         "anchored": 1,
         "sailing": 1,
         "byType": {
-          "vesper": 2
-        }
-      },
-      "helkanore": {
-        "total": 4,
-        "anchored": 4,
-        "sailing": 0,
-        "byType": {
-          "vesper": 3,
-          "tenma": 1
+          "tenma": 1,
+          "vesper": 1
         }
       }
     }
@@ -36580,15 +36537,6 @@
           "departures": [
             {
               "k": "1152814",
-              "depart": 1798389840,
-              "arrive": 1798390440,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": true,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152814",
               "depart": 1798390620,
               "arrive": 1798391220,
               "to": "anarnore",
@@ -36612,6 +36560,15 @@
               "to": "anarnore",
               "ship": "air-2",
               "grounded": true,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152816",
+              "depart": 1798392960,
+              "arrive": 1798393560,
+              "to": "anarnore",
+              "ship": "air-1",
+              "grounded": false,
               "island": "aldanore"
             }
           ]
@@ -36628,15 +36585,6 @@
           "departures": [
             {
               "k": "1152814",
-              "depart": 1798389840,
-              "arrive": 1798390440,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": true,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152814",
               "depart": 1798390620,
               "arrive": 1798391220,
               "to": "aldanore",
@@ -36661,6 +36609,15 @@
               "ship": "air-1",
               "grounded": true,
               "island": "anarnore"
+            },
+            {
+              "k": "1152816",
+              "depart": 1798392960,
+              "arrive": 1798393560,
+              "to": "aldanore",
+              "ship": "air-2",
+              "grounded": false,
+              "island": "anarnore"
             }
           ]
         }
@@ -36674,9 +36631,9 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 56,
-          "oldestSoldAt": 1798375524,
-          "newestSoldAt": 1798378562,
+          "soldCount": 24,
+          "oldestSoldAt": 1798389849,
+          "newestSoldAt": 1798389866,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,
@@ -36685,15 +36642,7 @@
             "eb1": 3,
             "eb2": 3,
             "eb3": 3,
-            "eb4": 3,
-            "w1": 4,
-            "w2": 4,
-            "w3": 4,
-            "w4": 4,
-            "wb1": 4,
-            "wb2": 4,
-            "wb3": 4,
-            "wb4": 4
+            "eb4": 3
           }
         }
       }

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798414307789,
-  "serverNow": 1798414307.7894125,
+  "syncedAt": 1798414671936,
+  "serverNow": 1798414671.9358237,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -322,6 +322,34 @@
       "depletedAt": 1798413685,
       "respawnAt": 1798417285
     },
+    "narondo-t4-v1": {
+      "depletedAt": 1798414531,
+      "respawnAt": 1798418131
+    },
+    "narondo-t4-v2": {
+      "depletedAt": 1798414635,
+      "respawnAt": 1798418235
+    },
+    "narondo-t4-v3": {
+      "depletedAt": 1798414544,
+      "respawnAt": 1798418144
+    },
+    "narondo-t4-v4": {
+      "depletedAt": 1798414594,
+      "respawnAt": 1798418194
+    },
+    "narondo-t4-v5": {
+      "depletedAt": 1798414583,
+      "respawnAt": 1798418183
+    },
+    "narondo-t4-v6": {
+      "depletedAt": 1798414558,
+      "respawnAt": 1798418158
+    },
+    "narondo-t4-v7": {
+      "depletedAt": 1798414571,
+      "respawnAt": 1798418171
+    },
     "helkanore-t2-v1": {
       "depletedAt": 1798413799,
       "respawnAt": 1798417399
@@ -357,6 +385,42 @@
     "helkanore-t2-v9": {
       "depletedAt": 1798413863,
       "respawnAt": 1798417463
+    },
+    "helkanore-t3-v1": {
+      "depletedAt": 1798414368,
+      "respawnAt": 1798417968
+    },
+    "helkanore-t3-v2": {
+      "depletedAt": 1798414376,
+      "respawnAt": 1798417976
+    },
+    "helkanore-t3-v3": {
+      "depletedAt": 1798414383,
+      "respawnAt": 1798417983
+    },
+    "helkanore-t3-v4": {
+      "depletedAt": 1798414392,
+      "respawnAt": 1798417992
+    },
+    "helkanore-t3-v5": {
+      "depletedAt": 1798414399,
+      "respawnAt": 1798417999
+    },
+    "helkanore-t3-v6": {
+      "depletedAt": 1798414406,
+      "respawnAt": 1798418006
+    },
+    "helkanore-t3-v7": {
+      "depletedAt": 1798414414,
+      "respawnAt": 1798418014
+    },
+    "helkanore-t3-v8": {
+      "depletedAt": 1798414422,
+      "respawnAt": 1798418022
+    },
+    "helkanore-t3-v9": {
+      "depletedAt": 1798414429,
+      "respawnAt": 1798418029
     },
     "helkanore-t4-v1": {
       "depletedAt": 1798413951,
@@ -756,18 +820,18 @@
     }
   },
   "boatSummary": {
-    "total": 60,
-    "anchored": 59,
-    "sailing": 1,
+    "total": 61,
+    "anchored": 57,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
-        "total": 27,
-        "anchored": 27,
-        "sailing": 0,
+        "total": 28,
+        "anchored": 26,
+        "sailing": 2,
         "byType": {
           "vesper": 9,
           "tenma": 13,
-          "bette": 5
+          "bette": 6
         }
       },
       "anarnore": {
@@ -807,8 +871,8 @@
       },
       "helkanore": {
         "total": 5,
-        "anchored": 5,
-        "sailing": 0,
+        "anchored": 4,
+        "sailing": 1,
         "byType": {
           "vesper": 3,
           "tenma": 2

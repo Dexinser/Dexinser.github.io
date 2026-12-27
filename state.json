@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798330649446,
-  "serverNow": 1798330649.446112,
+  "syncedAt": 1798331015413,
+  "serverNow": 1798331015.4132411,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -61,6 +61,38 @@
     "aldanore-t1-v9": {
       "depletedAt": 1798329812,
       "respawnAt": 1798333412
+    },
+    "aldanore-t2-v1": {
+      "depletedAt": 1798330932,
+      "respawnAt": 1798334532
+    },
+    "aldanore-t2-v2": {
+      "depletedAt": 1798330943,
+      "respawnAt": 1798334543
+    },
+    "aldanore-t2-v3": {
+      "depletedAt": 1798330953,
+      "respawnAt": 1798334553
+    },
+    "aldanore-t2-v4": {
+      "depletedAt": 1798330962,
+      "respawnAt": 1798334562
+    },
+    "aldanore-t2-v5": {
+      "depletedAt": 1798330971,
+      "respawnAt": 1798334571
+    },
+    "aldanore-t2-v6": {
+      "depletedAt": 1798330980,
+      "respawnAt": 1798334580
+    },
+    "aldanore-t2-v7": {
+      "depletedAt": 1798330990,
+      "respawnAt": 1798334590
+    },
+    "aldanore-t2-v8": {
+      "depletedAt": 1798331001,
+      "respawnAt": 1798334601
     },
     "aldanore-t3-v1": {
       "depletedAt": 1798329400,
@@ -189,50 +221,6 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798330352,
       "respawnAt": 1798333952
-    },
-    "helkanore-t2-v7": {
-      "depletedAt": 1798327173,
-      "respawnAt": 1798330773
-    },
-    "helkanore-t2-v8": {
-      "depletedAt": 1798327191,
-      "respawnAt": 1798330791
-    },
-    "helkanore-t2-v9": {
-      "depletedAt": 1798327208,
-      "respawnAt": 1798330808
-    },
-    "helkanore-t3-v1": {
-      "depletedAt": 1798327290,
-      "respawnAt": 1798330890
-    },
-    "helkanore-t3-v2": {
-      "depletedAt": 1798327305,
-      "respawnAt": 1798330905
-    },
-    "helkanore-t3-v3": {
-      "depletedAt": 1798327321,
-      "respawnAt": 1798330921
-    },
-    "helkanore-t3-v4": {
-      "depletedAt": 1798327336,
-      "respawnAt": 1798330936
-    },
-    "helkanore-t3-v5": {
-      "depletedAt": 1798327351,
-      "respawnAt": 1798330951
-    },
-    "helkanore-t3-v6": {
-      "depletedAt": 1798327366,
-      "respawnAt": 1798330966
-    },
-    "helkanore-t3-v7": {
-      "depletedAt": 1798327382,
-      "respawnAt": 1798330982
-    },
-    "helkanore-t3-v8": {
-      "depletedAt": 1798327400,
-      "respawnAt": 1798331000
     },
     "helkanore-t3-v9": {
       "depletedAt": 1798328678,

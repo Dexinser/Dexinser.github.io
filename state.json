@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798408118289,
-  "serverNow": 1798408118.289298,
+  "syncedAt": 1798408480650,
+  "serverNow": 1798408480.650473,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -581,16 +581,16 @@
   },
   "boatSummary": {
     "total": 60,
-    "anchored": 58,
-    "sailing": 2,
+    "anchored": 60,
+    "sailing": 0,
     "byIsland": {
       "aldanore": {
-        "total": 27,
+        "total": 26,
         "anchored": 26,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
           "vesper": 9,
-          "tenma": 13,
+          "tenma": 12,
           "bette": 5
         }
       },
@@ -605,21 +605,20 @@
         }
       },
       "narondo": {
-        "total": 8,
-        "anchored": 8,
+        "total": 9,
+        "anchored": 9,
         "sailing": 0,
         "byType": {
           "vesper": 3,
-          "tenma": 5
+          "tenma": 6
         }
       },
       "open-sea": {
-        "total": 3,
+        "total": 2,
         "anchored": 2,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "vesper": 2,
-          "tenma": 1
+          "vesper": 2
         }
       },
       "ehtele": {
@@ -631,12 +630,12 @@
         }
       },
       "helkanore": {
-        "total": 4,
-        "anchored": 4,
+        "total": 5,
+        "anchored": 5,
         "sailing": 0,
         "byType": {
           "vesper": 3,
-          "tenma": 1
+          "tenma": 2
         }
       }
     }
@@ -36453,7 +36452,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798414800,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152826",
@@ -36496,7 +36500,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798414800,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152826",

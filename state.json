@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798383181065,
-  "serverNow": 1798383181.0649238,
+  "syncedAt": 1798383382495,
+  "serverNow": 1798383382.4949615,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -282,13 +282,17 @@
       "depletedAt": 1798383178,
       "respawnAt": 1798386778
     },
+    "helkanore-t2-v7": {
+      "depletedAt": 1798383187,
+      "respawnAt": 1798386787
+    },
     "helkanore-t2-v8": {
-      "depletedAt": 1798379587,
-      "respawnAt": 1798383187
+      "depletedAt": 1798383191,
+      "respawnAt": 1798386791
     },
     "helkanore-t2-v9": {
-      "depletedAt": 1798379599,
-      "respawnAt": 1798383199
+      "depletedAt": 1798383208,
+      "respawnAt": 1798386808
     },
     "helkanore-t3-v1": {
       "depletedAt": 1798381555,
@@ -471,16 +475,16 @@
       "respawnAt": 1798386714
     },
     "narondo-t4-v2": {
-      "depletedAt": 1798379604,
-      "respawnAt": 1798383204
+      "depletedAt": 1798383207,
+      "respawnAt": 1798386807
     },
     "narondo-t4-v3": {
       "depletedAt": 1798383134,
       "respawnAt": 1798386734
     },
     "narondo-t4-v4": {
-      "depletedAt": 1798379582,
-      "respawnAt": 1798383182
+      "depletedAt": 1798383185,
+      "respawnAt": 1798386785
     },
     "narondo-t4-v5": {
       "depletedAt": 1798383176,
@@ -589,8 +593,6 @@
       8
     ],
     "narondo-t4": [
-      4,
-      3,
       10,
       4,
       3,
@@ -602,6 +604,8 @@
       9,
       3,
       7,
+      3,
+      3,
       3,
       3,
       3
@@ -712,7 +716,9 @@
       3,
       3,
       3,
-      4
+      4,
+      4,
+      9
     ],
     "helkanore-t4": [
       168,
@@ -813,10 +819,10 @@
       "level": "bot"
     },
     "helkanore-t2": {
-      "samples": 6,
+      "samples": 8,
       "minLagSec": 3,
       "medianLagSec": 4,
-      "fastRatio": 0.67,
+      "fastRatio": 0.63,
       "level": "bot"
     },
     "helkanore-t4": {
@@ -854,8 +860,8 @@
       },
       "narondo": {
         "total": 6,
-        "anchored": 5,
-        "sailing": 1,
+        "anchored": 6,
+        "sailing": 0,
         "byType": {
           "vesper": 2,
           "tenma": 4
@@ -863,8 +869,8 @@
       },
       "helkanore": {
         "total": 5,
-        "anchored": 5,
-        "sailing": 0,
+        "anchored": 4,
+        "sailing": 1,
         "byType": {
           "vesper": 4,
           "tenma": 1

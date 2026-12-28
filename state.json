@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798490020851,
-  "serverNow": 1798490020.85132,
+  "syncedAt": 1798490372752,
+  "serverNow": 1798490372.7521687,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -222,46 +222,6 @@
       "depletedAt": 1798488889,
       "respawnAt": 1798492489
     },
-    "narondo-t2-v1": {
-      "depletedAt": 1798487700,
-      "respawnAt": 1798491300
-    },
-    "narondo-t2-v2": {
-      "depletedAt": 1798487708,
-      "respawnAt": 1798491308
-    },
-    "narondo-t2-v3": {
-      "depletedAt": 1798487718,
-      "respawnAt": 1798491318
-    },
-    "narondo-t2-v4": {
-      "depletedAt": 1798487726,
-      "respawnAt": 1798491326
-    },
-    "narondo-t2-v5": {
-      "depletedAt": 1798487734,
-      "respawnAt": 1798491334
-    },
-    "narondo-t4-v1": {
-      "depletedAt": 1798486700,
-      "respawnAt": 1798490300
-    },
-    "narondo-t4-v2": {
-      "depletedAt": 1798486707,
-      "respawnAt": 1798490307
-    },
-    "narondo-t4-v3": {
-      "depletedAt": 1798486714,
-      "respawnAt": 1798490314
-    },
-    "narondo-t4-v4": {
-      "depletedAt": 1798486724,
-      "respawnAt": 1798490324
-    },
-    "narondo-t4-v5": {
-      "depletedAt": 1798486731,
-      "respawnAt": 1798490331
-    },
     "helkanore-t2-v1": {
       "depletedAt": 1798487321,
       "respawnAt": 1798490921
@@ -333,6 +293,26 @@
     "helkanore-t3-v9": {
       "depletedAt": 1798487683,
       "respawnAt": 1798491283
+    },
+    "narondo-t2-v1": {
+      "depletedAt": 1798487700,
+      "respawnAt": 1798491300
+    },
+    "narondo-t2-v2": {
+      "depletedAt": 1798487708,
+      "respawnAt": 1798491308
+    },
+    "narondo-t2-v3": {
+      "depletedAt": 1798487718,
+      "respawnAt": 1798491318
+    },
+    "narondo-t2-v4": {
+      "depletedAt": 1798487726,
+      "respawnAt": 1798491326
+    },
+    "narondo-t2-v5": {
+      "depletedAt": 1798487734,
+      "respawnAt": 1798491334
     }
   },
   "gold": {},
@@ -693,13 +673,13 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 67,
-    "sailing": 0,
+    "anchored": 66,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 38,
-        "anchored": 38,
-        "sailing": 0,
+        "anchored": 37,
+        "sailing": 1,
         "byType": {
           "vesper": 11,
           "bette": 6,

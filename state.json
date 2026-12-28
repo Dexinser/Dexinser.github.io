@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798465624883,
-  "serverNow": 1798465624.8829274,
+  "syncedAt": 1798465989296,
+  "serverNow": 1798465989.2961912,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -837,16 +837,16 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 56,
-    "sailing": 11,
+    "anchored": 57,
+    "sailing": 10,
     "byIsland": {
       "aldanore": {
-        "total": 44,
-        "anchored": 37,
-        "sailing": 7,
+        "total": 46,
+        "anchored": 38,
+        "sailing": 8,
         "byType": {
-          "vesper": 17,
-          "tenma": 21,
+          "vesper": 18,
+          "tenma": 22,
           "bette": 5,
           "serein": 1
         }
@@ -862,12 +862,12 @@
         }
       },
       "narondo": {
-        "total": 8,
+        "total": 7,
         "anchored": 6,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
           "vesper": 2,
-          "tenma": 5,
+          "tenma": 4,
           "bette": 1
         }
       },
@@ -880,14 +880,6 @@
         }
       },
       "open-sea": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "vesper": 1
-        }
-      },
-      "laiquahresta": {
         "total": 1,
         "anchored": 0,
         "sailing": 1,

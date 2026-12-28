@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798416498062,
-  "serverNow": 1798416498.0623837,
+  "syncedAt": 1798416856605,
+  "serverNow": 1798416856.6049154,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -19,8 +19,8 @@
   ],
   "ore": {
     "aldanore-t1-v1": {
-      "depletedAt": 1798413179,
-      "respawnAt": 1798416779
+      "depletedAt": 1798416782,
+      "respawnAt": 1798420382
     },
     "aldanore-t1-v10": {
       "depletedAt": 1798413527,
@@ -35,16 +35,16 @@
       "respawnAt": 1798416896
     },
     "aldanore-t1-v3": {
-      "depletedAt": 1798413214,
-      "respawnAt": 1798416814
+      "depletedAt": 1798416817,
+      "respawnAt": 1798420417
     },
     "aldanore-t1-v4": {
       "depletedAt": 1798413269,
       "respawnAt": 1798416869
     },
     "aldanore-t1-v5": {
-      "depletedAt": 1798413245,
-      "respawnAt": 1798416845
+      "depletedAt": 1798416848,
+      "respawnAt": 1798420448
     },
     "aldanore-t1-v6": {
       "depletedAt": 1798413373,
@@ -435,9 +435,6 @@
   "goldHistory": [],
   "heatHistory": {
     "aldanore-t1": [
-      3,
-      3,
-      3,
       2,
       2,
       3,
@@ -450,6 +447,9 @@
       3,
       3,
       2,
+      3,
+      3,
+      3,
       3
     ],
     "anarnore-t2": [
@@ -789,8 +789,8 @@
   },
   "boatSummary": {
     "total": 61,
-    "anchored": 60,
-    "sailing": 1,
+    "anchored": 57,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 28,
@@ -804,8 +804,8 @@
       },
       "anarnore": {
         "total": 17,
-        "anchored": 17,
-        "sailing": 0,
+        "anchored": 16,
+        "sailing": 1,
         "byType": {
           "tenma": 10,
           "vesper": 6,
@@ -822,11 +822,12 @@
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 3,
         "anchored": 2,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "vesper": 2
+          "vesper": 2,
+          "bette": 1
         }
       },
       "ehtele": {
@@ -839,19 +840,11 @@
       },
       "helkanore": {
         "total": 5,
-        "anchored": 5,
-        "sailing": 0,
+        "anchored": 4,
+        "sailing": 1,
         "byType": {
           "vesper": 3,
           "tenma": 2
-        }
-      },
-      "laiquahresta": {
-        "total": 1,
-        "anchored": 1,
-        "sailing": 0,
-        "byType": {
-          "bette": 1
         }
       }
     }

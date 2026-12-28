@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798472539282,
-  "serverNow": 1798472539.281535,
+  "syncedAt": 1798472902051,
+  "serverNow": 1798472902.0505164,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -127,20 +127,20 @@
       "respawnAt": 1798476101
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798468948,
-      "respawnAt": 1798472548
+      "depletedAt": 1798472550,
+      "respawnAt": 1798476150
     },
     "aldanore-t4-v3": {
-      "depletedAt": 1798468969,
-      "respawnAt": 1798472569
+      "depletedAt": 1798472572,
+      "respawnAt": 1798476172
     },
     "aldanore-t4-v4": {
-      "depletedAt": 1798469017,
-      "respawnAt": 1798472617
+      "depletedAt": 1798472619,
+      "respawnAt": 1798476219
     },
     "aldanore-t4-v5": {
-      "depletedAt": 1798469032,
-      "respawnAt": 1798472632
+      "depletedAt": 1798472634,
+      "respawnAt": 1798476234
     },
     "anarnore-t1-v1": {
       "depletedAt": 1798470447,
@@ -539,10 +539,6 @@
       3
     ],
     "aldanore-t4": [
-      2,
-      5,
-      3,
-      3,
       3,
       2,
       2,
@@ -554,7 +550,11 @@
       2,
       3,
       3,
-      3
+      3,
+      2,
+      3,
+      2,
+      2
     ],
     "narondo-t1": [
       4,
@@ -857,13 +857,13 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 66,
-    "sailing": 1,
+    "anchored": 67,
+    "sailing": 0,
     "byIsland": {
       "aldanore": {
         "total": 35,
-        "anchored": 34,
-        "sailing": 1,
+        "anchored": 35,
+        "sailing": 0,
         "byType": {
           "vesper": 11,
           "bette": 5,

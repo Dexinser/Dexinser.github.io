@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798500193088,
-  "serverNow": 1798500193.0882432,
+  "syncedAt": 1798500572193,
+  "serverNow": 1798500572.1926146,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -18,37 +18,77 @@
     "helkanore-t4"
   ],
   "ore": {
-    "aldanore-t2-v1": {
-      "depletedAt": 1798496783,
-      "respawnAt": 1798500383
+    "anarnore-t1-v1": {
+      "depletedAt": 1798500222,
+      "respawnAt": 1798503822
     },
-    "aldanore-t2-v2": {
-      "depletedAt": 1798496794,
-      "respawnAt": 1798500394
+    "anarnore-t1-v10": {
+      "depletedAt": 1798500287,
+      "respawnAt": 1798503887
     },
-    "aldanore-t2-v3": {
-      "depletedAt": 1798496805,
-      "respawnAt": 1798500405
+    "anarnore-t1-v2": {
+      "depletedAt": 1798500228,
+      "respawnAt": 1798503828
     },
-    "aldanore-t2-v4": {
-      "depletedAt": 1798496902,
-      "respawnAt": 1798500502
+    "anarnore-t1-v3": {
+      "depletedAt": 1798500235,
+      "respawnAt": 1798503835
     },
-    "aldanore-t2-v5": {
-      "depletedAt": 1798496892,
-      "respawnAt": 1798500492
+    "anarnore-t1-v4": {
+      "depletedAt": 1798500241,
+      "respawnAt": 1798503841
     },
-    "aldanore-t2-v6": {
-      "depletedAt": 1798496882,
-      "respawnAt": 1798500482
+    "anarnore-t1-v5": {
+      "depletedAt": 1798500247,
+      "respawnAt": 1798503847
     },
-    "aldanore-t2-v7": {
-      "depletedAt": 1798496846,
-      "respawnAt": 1798500446
+    "anarnore-t1-v6": {
+      "depletedAt": 1798500253,
+      "respawnAt": 1798503853
     },
-    "aldanore-t2-v8": {
-      "depletedAt": 1798496857,
-      "respawnAt": 1798500457
+    "anarnore-t1-v7": {
+      "depletedAt": 1798500267,
+      "respawnAt": 1798503867
+    },
+    "anarnore-t1-v8": {
+      "depletedAt": 1798500274,
+      "respawnAt": 1798503874
+    },
+    "anarnore-t1-v9": {
+      "depletedAt": 1798500280,
+      "respawnAt": 1798503880
+    },
+    "anarnore-t2-v1": {
+      "depletedAt": 1798500525,
+      "respawnAt": 1798504125
+    },
+    "anarnore-t2-v2": {
+      "depletedAt": 1798500531,
+      "respawnAt": 1798504131
+    },
+    "anarnore-t2-v3": {
+      "depletedAt": 1798500537,
+      "respawnAt": 1798504137
+    },
+    "anarnore-t2-v4": {
+      "depletedAt": 1798500543,
+      "respawnAt": 1798504143
+    },
+    "anarnore-t2-v5": {
+      "depletedAt": 1798500549,
+      "respawnAt": 1798504149
+    },
+    "anarnore-t2-v6": {
+      "depletedAt": 1798500556,
+      "respawnAt": 1798504156
+    },
+    "anarnore-t2-v7": {
+      "depletedAt": 1798500564,
+      "respawnAt": 1798504164
+    },
+    "anarnore-t2-v8": {
+      "depletedAt": 1798500571,
+      "respawnAt": 1798504171
     },
     "aldanore-t4-v1": {
       "depletedAt": 1798497720,
@@ -36310,7 +36350,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798500600,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152885",
@@ -36353,7 +36398,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798500600,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152885",

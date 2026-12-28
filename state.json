@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798478359828,
-  "serverNow": 1798478359.8283932,
+  "syncedAt": 1798478724949,
+  "serverNow": 1798478724.9489365,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -18,126 +18,6 @@
     "helkanore-t4"
   ],
   "ore": {
-    "aldanore-t1-v1": {
-      "depletedAt": 1798478154,
-      "respawnAt": 1798481754
-    },
-    "aldanore-t1-v10": {
-      "depletedAt": 1798474811,
-      "respawnAt": 1798478411
-    },
-    "aldanore-t1-v11": {
-      "depletedAt": 1798474846,
-      "respawnAt": 1798478446
-    },
-    "aldanore-t1-v2": {
-      "depletedAt": 1798478170,
-      "respawnAt": 1798481770
-    },
-    "aldanore-t1-v3": {
-      "depletedAt": 1798478185,
-      "respawnAt": 1798481785
-    },
-    "aldanore-t1-v4": {
-      "depletedAt": 1798474766,
-      "respawnAt": 1798478366
-    },
-    "aldanore-t1-v5": {
-      "depletedAt": 1798478291,
-      "respawnAt": 1798481891
-    },
-    "aldanore-t1-v6": {
-      "depletedAt": 1798478226,
-      "respawnAt": 1798481826
-    },
-    "aldanore-t1-v7": {
-      "depletedAt": 1798478246,
-      "respawnAt": 1798481846
-    },
-    "aldanore-t1-v8": {
-      "depletedAt": 1798478263,
-      "respawnAt": 1798481863
-    },
-    "aldanore-t1-v9": {
-      "depletedAt": 1798478329,
-      "respawnAt": 1798481929
-    },
-    "aldanore-t2-v1": {
-      "depletedAt": 1798478047,
-      "respawnAt": 1798481647
-    },
-    "aldanore-t2-v2": {
-      "depletedAt": 1798478059,
-      "respawnAt": 1798481659
-    },
-    "aldanore-t2-v3": {
-      "depletedAt": 1798478067,
-      "respawnAt": 1798481667
-    },
-    "aldanore-t2-v4": {
-      "depletedAt": 1798478075,
-      "respawnAt": 1798481675
-    },
-    "aldanore-t2-v5": {
-      "depletedAt": 1798478082,
-      "respawnAt": 1798481682
-    },
-    "aldanore-t2-v6": {
-      "depletedAt": 1798478090,
-      "respawnAt": 1798481690
-    },
-    "aldanore-t2-v7": {
-      "depletedAt": 1798478098,
-      "respawnAt": 1798481698
-    },
-    "aldanore-t3-v1": {
-      "depletedAt": 1798477493,
-      "respawnAt": 1798481093
-    },
-    "aldanore-t3-v2": {
-      "depletedAt": 1798477475,
-      "respawnAt": 1798481075
-    },
-    "aldanore-t3-v3": {
-      "depletedAt": 1798477338,
-      "respawnAt": 1798480938
-    },
-    "aldanore-t3-v4": {
-      "depletedAt": 1798477375,
-      "respawnAt": 1798480975
-    },
-    "aldanore-t3-v5": {
-      "depletedAt": 1798477365,
-      "respawnAt": 1798480965
-    },
-    "aldanore-t3-v6": {
-      "depletedAt": 1798477556,
-      "respawnAt": 1798481156
-    },
-    "aldanore-t3-v7": {
-      "depletedAt": 1798477574,
-      "respawnAt": 1798481174
-    },
-    "aldanore-t4-v1": {
-      "depletedAt": 1798476104,
-      "respawnAt": 1798479704
-    },
-    "aldanore-t4-v2": {
-      "depletedAt": 1798476153,
-      "respawnAt": 1798479753
-    },
-    "aldanore-t4-v3": {
-      "depletedAt": 1798476175,
-      "respawnAt": 1798479775
-    },
-    "aldanore-t4-v4": {
-      "depletedAt": 1798476222,
-      "respawnAt": 1798479822
-    },
-    "aldanore-t4-v5": {
-      "depletedAt": 1798476237,
-      "respawnAt": 1798479837
-    },
     "anarnore-t1-v1": {
       "depletedAt": 1798477653,
       "respawnAt": 1798481253
@@ -205,6 +85,130 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798478049,
       "respawnAt": 1798481649
+    },
+    "aldanore-t1-v1": {
+      "depletedAt": 1798478154,
+      "respawnAt": 1798481754
+    },
+    "aldanore-t1-v10": {
+      "depletedAt": 1798478414,
+      "respawnAt": 1798482014
+    },
+    "aldanore-t1-v11": {
+      "depletedAt": 1798478456,
+      "respawnAt": 1798482056
+    },
+    "aldanore-t1-v2": {
+      "depletedAt": 1798478170,
+      "respawnAt": 1798481770
+    },
+    "aldanore-t1-v3": {
+      "depletedAt": 1798478185,
+      "respawnAt": 1798481785
+    },
+    "aldanore-t1-v4": {
+      "depletedAt": 1798478370,
+      "respawnAt": 1798481970
+    },
+    "aldanore-t1-v5": {
+      "depletedAt": 1798478291,
+      "respawnAt": 1798481891
+    },
+    "aldanore-t1-v6": {
+      "depletedAt": 1798478226,
+      "respawnAt": 1798481826
+    },
+    "aldanore-t1-v7": {
+      "depletedAt": 1798478246,
+      "respawnAt": 1798481846
+    },
+    "aldanore-t1-v8": {
+      "depletedAt": 1798478263,
+      "respawnAt": 1798481863
+    },
+    "aldanore-t1-v9": {
+      "depletedAt": 1798478329,
+      "respawnAt": 1798481929
+    },
+    "aldanore-t2-v1": {
+      "depletedAt": 1798478047,
+      "respawnAt": 1798481647
+    },
+    "aldanore-t2-v2": {
+      "depletedAt": 1798478059,
+      "respawnAt": 1798481659
+    },
+    "aldanore-t2-v3": {
+      "depletedAt": 1798478067,
+      "respawnAt": 1798481667
+    },
+    "aldanore-t2-v4": {
+      "depletedAt": 1798478075,
+      "respawnAt": 1798481675
+    },
+    "aldanore-t2-v5": {
+      "depletedAt": 1798478082,
+      "respawnAt": 1798481682
+    },
+    "aldanore-t2-v6": {
+      "depletedAt": 1798478090,
+      "respawnAt": 1798481690
+    },
+    "aldanore-t2-v7": {
+      "depletedAt": 1798478098,
+      "respawnAt": 1798481698
+    },
+    "aldanore-t2-v8": {
+      "depletedAt": 1798478597,
+      "respawnAt": 1798482197
+    },
+    "aldanore-t3-v1": {
+      "depletedAt": 1798477493,
+      "respawnAt": 1798481093
+    },
+    "aldanore-t3-v2": {
+      "depletedAt": 1798477475,
+      "respawnAt": 1798481075
+    },
+    "aldanore-t3-v3": {
+      "depletedAt": 1798477338,
+      "respawnAt": 1798480938
+    },
+    "aldanore-t3-v4": {
+      "depletedAt": 1798477375,
+      "respawnAt": 1798480975
+    },
+    "aldanore-t3-v5": {
+      "depletedAt": 1798477365,
+      "respawnAt": 1798480965
+    },
+    "aldanore-t3-v6": {
+      "depletedAt": 1798477556,
+      "respawnAt": 1798481156
+    },
+    "aldanore-t3-v7": {
+      "depletedAt": 1798477574,
+      "respawnAt": 1798481174
+    },
+    "aldanore-t4-v1": {
+      "depletedAt": 1798476104,
+      "respawnAt": 1798479704
+    },
+    "aldanore-t4-v2": {
+      "depletedAt": 1798476153,
+      "respawnAt": 1798479753
+    },
+    "aldanore-t4-v3": {
+      "depletedAt": 1798476175,
+      "respawnAt": 1798479775
+    },
+    "aldanore-t4-v4": {
+      "depletedAt": 1798476222,
+      "respawnAt": 1798479822
+    },
+    "aldanore-t4-v5": {
+      "depletedAt": 1798476237,
+      "respawnAt": 1798479837
     },
     "helkanore-t1-v1": {
       "depletedAt": 1798475367,
@@ -487,9 +491,6 @@
   "goldHistory": [],
   "heatHistory": {
     "aldanore-t1": [
-      92,
-      3,
-      4,
       3,
       35,
       19,
@@ -502,6 +503,9 @@
       3,
       4,
       4,
+      4,
+      3,
+      10,
       4
     ],
     "anarnore-t2": [
@@ -841,8 +845,8 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 64,
-    "sailing": 3,
+    "anchored": 63,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 38,
@@ -876,8 +880,8 @@
       },
       "narondo": {
         "total": 7,
-        "anchored": 6,
-        "sailing": 1,
+        "anchored": 5,
+        "sailing": 2,
         "byType": {
           "vesper": 2,
           "tenma": 4,
@@ -885,20 +889,12 @@
         }
       },
       "helkanore": {
-        "total": 4,
+        "total": 5,
         "anchored": 4,
-        "sailing": 0,
-        "byType": {
-          "vesper": 3,
-          "tenma": 1
-        }
-      },
-      "open-sea": {
-        "total": 1,
-        "anchored": 0,
         "sailing": 1,
         "byType": {
-          "vesper": 1
+          "vesper": 4,
+          "tenma": 1
         }
       },
       "tol-lome": {
@@ -36723,7 +36719,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798478760,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152871",
@@ -36766,7 +36767,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798478760,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152871",

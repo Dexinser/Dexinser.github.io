@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798432877582,
-  "serverNow": 1798432877.5824163,
+  "syncedAt": 1798433228810,
+  "serverNow": 1798433228.8095915,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -95,20 +95,20 @@
       "respawnAt": 1798436437
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798429292,
-      "respawnAt": 1798432892
+      "depletedAt": 1798432895,
+      "respawnAt": 1798436495
     },
     "aldanore-t4-v3": {
-      "depletedAt": 1798429315,
-      "respawnAt": 1798432915
+      "depletedAt": 1798432918,
+      "respawnAt": 1798436518
     },
     "aldanore-t4-v4": {
-      "depletedAt": 1798429358,
-      "respawnAt": 1798432958
+      "depletedAt": 1798432961,
+      "respawnAt": 1798436561
     },
     "aldanore-t4-v5": {
-      "depletedAt": 1798429376,
-      "respawnAt": 1798432976
+      "depletedAt": 1798432979,
+      "respawnAt": 1798436579
     },
     "anarnore-t1-v1": {
       "depletedAt": 1798430806,
@@ -431,10 +431,6 @@
       3
     ],
     "aldanore-t4": [
-      2,
-      3,
-      3,
-      3,
       3,
       2,
       3,
@@ -446,6 +442,10 @@
       2,
       3,
       2,
+      3,
+      3,
+      3,
+      3,
       3
     ],
     "narondo-t1": [
@@ -749,25 +749,25 @@
   },
   "boatSummary": {
     "total": 62,
-    "anchored": 59,
-    "sailing": 3,
+    "anchored": 58,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
-        "total": 33,
-        "anchored": 32,
-        "sailing": 1,
+        "total": 35,
+        "anchored": 31,
+        "sailing": 4,
         "byType": {
-          "vesper": 13,
-          "tenma": 15,
+          "vesper": 14,
+          "tenma": 16,
           "bette": 5
         }
       },
       "anarnore": {
-        "total": 16,
+        "total": 15,
         "anchored": 15,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "tenma": 9,
+          "tenma": 8,
           "vesper": 6,
           "bette": 1
         }
@@ -780,15 +780,6 @@
           "vesper": 2,
           "tenma": 5,
           "bette": 1
-        }
-      },
-      "open-sea": {
-        "total": 2,
-        "anchored": 1,
-        "sailing": 1,
-        "byType": {
-          "vesper": 1,
-          "tenma": 1
         }
       },
       "ehtele": {
@@ -806,6 +797,14 @@
         "byType": {
           "tenma": 1,
           "vesper": 1
+        }
+      },
+      "open-sea": {
+        "total": 1,
+        "anchored": 1,
+        "sailing": 0,
+        "byType": {
+          "tenma": 1
         }
       }
     }
@@ -36725,25 +36724,13 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 46,
-          "oldestSoldAt": 1798418650,
-          "newestSoldAt": 1798422454,
+          "soldCount": 10,
+          "oldestSoldAt": 1798433204,
+          "newestSoldAt": 1798433211,
           "shelfGroups": {
-            "e1": 3,
-            "e2": 3,
-            "e3": 3,
-            "e4": 3,
-            "eb1": 3,
-            "eb2": 3,
-            "eb3": 2,
             "wb3": 4,
-            "wb2": 4,
-            "w3": 4,
-            "w2": 4,
-            "w4": 4,
-            "wb4": 2,
-            "w1": 2,
-            "wb1": 2
+            "wb2": 3,
+            "wb1": 3
           }
         }
       }

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798461626737,
-  "serverNow": 1798461626.7370026,
+  "syncedAt": 1798461995993,
+  "serverNow": 1798461995.9925852,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -203,24 +203,24 @@
       "respawnAt": 1798463157
     },
     "aldanore-t4-v1": {
-      "depletedAt": 1798458091,
-      "respawnAt": 1798461691
+      "depletedAt": 1798461693,
+      "respawnAt": 1798465293
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798458132,
-      "respawnAt": 1798461732
+      "depletedAt": 1798461737,
+      "respawnAt": 1798465337
     },
     "aldanore-t4-v3": {
-      "depletedAt": 1798458162,
-      "respawnAt": 1798461762
+      "depletedAt": 1798461765,
+      "respawnAt": 1798465365
     },
     "aldanore-t4-v4": {
-      "depletedAt": 1798458208,
-      "respawnAt": 1798461808
+      "depletedAt": 1798461811,
+      "respawnAt": 1798465411
     },
     "aldanore-t4-v5": {
-      "depletedAt": 1798458223,
-      "respawnAt": 1798461823
+      "depletedAt": 1798461826,
+      "respawnAt": 1798465426
     },
     "helkanore-t1-v1": {
       "depletedAt": 1798459695,
@@ -503,11 +503,6 @@
       3
     ],
     "aldanore-t4": [
-      3,
-      3,
-      3,
-      3,
-      17,
       15,
       3,
       3,
@@ -518,6 +513,11 @@
       7,
       4,
       4,
+      3,
+      2,
+      5,
+      3,
+      3,
       3
     ],
     "narondo-t1": [
@@ -736,9 +736,9 @@
     },
     "aldanore-t4": {
       "samples": 16,
-      "minLagSec": 3,
+      "minLagSec": 2,
       "medianLagSec": 3,
-      "fastRatio": 0.69,
+      "fastRatio": 0.75,
       "level": "bot"
     },
     "narondo-t1": {
@@ -826,8 +826,8 @@
     "byIsland": {
       "aldanore": {
         "total": 41,
-        "anchored": 36,
-        "sailing": 5,
+        "anchored": 37,
+        "sailing": 4,
         "byType": {
           "vesper": 15,
           "tenma": 20,
@@ -847,8 +847,8 @@
       },
       "narondo": {
         "total": 8,
-        "anchored": 7,
-        "sailing": 1,
+        "anchored": 6,
+        "sailing": 2,
         "byType": {
           "vesper": 2,
           "tenma": 5,
@@ -36779,8 +36779,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798447451,
-          "newestSoldAt": 1798447547,
+          "oldestSoldAt": 1798461850,
+          "newestSoldAt": 1798461906,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

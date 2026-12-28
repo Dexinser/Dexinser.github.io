@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798493279258,
-  "serverNow": 1798493279.2583408,
+  "syncedAt": 1798493645641,
+  "serverNow": 1798493645.6410327,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -36521,15 +36521,6 @@
           "boarding": null,
           "departures": [
             {
-              "k": "1152880",
-              "depart": 1798493580,
-              "arrive": 1798494180,
-              "to": "anarnore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
               "k": "1152881",
               "depart": 1798494360,
               "arrive": 1798494960,
@@ -36555,6 +36546,15 @@
               "ship": "air-1",
               "grounded": true,
               "island": "aldanore"
+            },
+            {
+              "k": "1152882",
+              "depart": 1798496700,
+              "arrive": 1798497300,
+              "to": "anarnore",
+              "ship": "air-2",
+              "grounded": true,
+              "island": "aldanore"
             }
           ]
         },
@@ -36563,15 +36563,6 @@
           "fare": 30,
           "boarding": null,
           "departures": [
-            {
-              "k": "1152880",
-              "depart": 1798493580,
-              "arrive": 1798494180,
-              "to": "aldanore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "anarnore"
-            },
             {
               "k": "1152881",
               "depart": 1798494360,
@@ -36596,6 +36587,15 @@
               "arrive": 1798496520,
               "to": "aldanore",
               "ship": "air-2",
+              "grounded": true,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152882",
+              "depart": 1798496700,
+              "arrive": 1798497300,
+              "to": "aldanore",
+              "ship": "air-1",
               "grounded": true,
               "island": "anarnore"
             }

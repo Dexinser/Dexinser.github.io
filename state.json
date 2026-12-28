@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798482001487,
-  "serverNow": 1798482001.487429,
+  "syncedAt": 1798482375277,
+  "serverNow": 1798482375.2767615,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -23,12 +23,12 @@
       "respawnAt": 1798485357
     },
     "aldanore-t1-v10": {
-      "depletedAt": 1798478414,
-      "respawnAt": 1798482014
+      "depletedAt": 1798482016,
+      "respawnAt": 1798485616
     },
     "aldanore-t1-v11": {
-      "depletedAt": 1798478456,
-      "respawnAt": 1798482056
+      "depletedAt": 1798482058,
+      "respawnAt": 1798485658
     },
     "aldanore-t1-v2": {
       "depletedAt": 1798481773,
@@ -91,8 +91,8 @@
       "respawnAt": 1798485300
     },
     "aldanore-t2-v8": {
-      "depletedAt": 1798478597,
-      "respawnAt": 1798482197
+      "depletedAt": 1798482200,
+      "respawnAt": 1798485800
     },
     "aldanore-t3-v1": {
       "depletedAt": 1798481096,
@@ -503,8 +503,6 @@
   "goldHistory": [],
   "heatHistory": {
     "aldanore-t1": [
-      3,
-      4,
       4,
       4,
       3,
@@ -518,6 +516,8 @@
       3,
       3,
       3,
+      2,
+      2,
       2
     ],
     "anarnore-t2": [
@@ -665,7 +665,6 @@
       3
     ],
     "aldanore-t2": [
-      3,
       23,
       3,
       3,
@@ -680,7 +679,8 @@
       2,
       2,
       2,
-      2
+      2,
+      3
     ],
     "helkanore-t1": [
       5,
@@ -857,8 +857,8 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 65,
-    "sailing": 2,
+    "anchored": 66,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 36,
@@ -901,8 +901,8 @@
       },
       "narondo": {
         "total": 7,
-        "anchored": 6,
-        "sailing": 1,
+        "anchored": 7,
+        "sailing": 0,
         "byType": {
           "tenma": 4,
           "vesper": 2,

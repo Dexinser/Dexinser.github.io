@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798486730178,
-  "serverNow": 1798486730.1780992,
+  "syncedAt": 1798487095159,
+  "serverNow": 1798487095.159241,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -123,24 +123,24 @@
       "respawnAt": 1798488378
     },
     "aldanore-t4-v1": {
-      "depletedAt": 1798483309,
-      "respawnAt": 1798486909
+      "depletedAt": 1798486911,
+      "respawnAt": 1798490511
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798483360,
-      "respawnAt": 1798486960
+      "depletedAt": 1798486962,
+      "respawnAt": 1798490562
     },
     "aldanore-t4-v3": {
-      "depletedAt": 1798483380,
-      "respawnAt": 1798486980
+      "depletedAt": 1798486982,
+      "respawnAt": 1798490582
     },
     "aldanore-t4-v4": {
-      "depletedAt": 1798483427,
-      "respawnAt": 1798487027
+      "depletedAt": 1798487029,
+      "respawnAt": 1798490629
     },
     "aldanore-t4-v5": {
-      "depletedAt": 1798483442,
-      "respawnAt": 1798487042
+      "depletedAt": 1798487044,
+      "respawnAt": 1798490644
     },
     "anarnore-t1-v1": {
       "depletedAt": 1798484860,
@@ -258,69 +258,9 @@
       "depletedAt": 1798483606,
       "respawnAt": 1798487206
     },
-    "helkanore-t3-v1": {
-      "depletedAt": 1798483430,
-      "respawnAt": 1798487030
-    },
-    "helkanore-t3-v2": {
-      "depletedAt": 1798483442,
-      "respawnAt": 1798487042
-    },
-    "helkanore-t3-v3": {
-      "depletedAt": 1798483450,
-      "respawnAt": 1798487050
-    },
-    "helkanore-t3-v4": {
-      "depletedAt": 1798483457,
-      "respawnAt": 1798487057
-    },
-    "helkanore-t3-v5": {
-      "depletedAt": 1798483462,
-      "respawnAt": 1798487062
-    },
-    "helkanore-t3-v6": {
-      "depletedAt": 1798483468,
-      "respawnAt": 1798487068
-    },
-    "helkanore-t3-v7": {
-      "depletedAt": 1798483475,
-      "respawnAt": 1798487075
-    },
-    "helkanore-t3-v8": {
-      "depletedAt": 1798483481,
-      "respawnAt": 1798487081
-    },
-    "helkanore-t3-v9": {
-      "depletedAt": 1798483488,
-      "respawnAt": 1798487088
-    },
-    "helkanore-t4-v1": {
-      "depletedAt": 1798483280,
-      "respawnAt": 1798486880
-    },
     "helkanore-t4-v10": {
       "depletedAt": 1798483720,
       "respawnAt": 1798487320
-    },
-    "helkanore-t4-v2": {
-      "depletedAt": 1798483290,
-      "respawnAt": 1798486890
-    },
-    "helkanore-t4-v3": {
-      "depletedAt": 1798483302,
-      "respawnAt": 1798486902
-    },
-    "helkanore-t4-v4": {
-      "depletedAt": 1798483312,
-      "respawnAt": 1798486912
-    },
-    "helkanore-t4-v5": {
-      "depletedAt": 1798483322,
-      "respawnAt": 1798486922
-    },
-    "helkanore-t4-v6": {
-      "depletedAt": 1798483330,
-      "respawnAt": 1798486930
     },
     "helkanore-t4-v7": {
       "depletedAt": 1798483700,
@@ -429,6 +369,10 @@
     "narondo-t4-v4": {
       "depletedAt": 1798486724,
       "respawnAt": 1798490324
+    },
+    "narondo-t4-v5": {
+      "depletedAt": 1798486731,
+      "respawnAt": 1798490331
     }
   },
   "gold": {},
@@ -471,11 +415,6 @@
       27
     ],
     "aldanore-t4": [
-      2,
-      3,
-      3,
-      3,
-      3,
       3,
       2,
       3,
@@ -486,7 +425,12 @@
       4,
       3,
       3,
-      3
+      3,
+      2,
+      2,
+      2,
+      2,
+      2
     ],
     "narondo-t1": [
       4,
@@ -705,7 +649,7 @@
     "aldanore-t4": {
       "samples": 16,
       "minLagSec": 2,
-      "medianLagSec": 3,
+      "medianLagSec": 2,
       "fastRatio": 1,
       "level": "bot"
     },
@@ -789,17 +733,17 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 66,
-    "sailing": 1,
+    "anchored": 67,
+    "sailing": 0,
     "byIsland": {
       "aldanore": {
-        "total": 38,
+        "total": 37,
         "anchored": 37,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
           "vesper": 11,
           "bette": 6,
-          "tenma": 20,
+          "tenma": 19,
           "serein": 1
         }
       },
@@ -813,12 +757,12 @@
         }
       },
       "anarnore": {
-        "total": 15,
-        "anchored": 15,
+        "total": 16,
+        "anchored": 16,
         "sailing": 0,
         "byType": {
           "vesper": 6,
-          "tenma": 8,
+          "tenma": 9,
           "bette": 1
         }
       },

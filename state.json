@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798422312566,
-  "serverNow": 1798422312.5663328,
+  "syncedAt": 1798422673985,
+  "serverNow": 1798422673.9852762,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -225,42 +225,6 @@
     "helkanore-t1-v9": {
       "depletedAt": 1798419426,
       "respawnAt": 1798423026
-    },
-    "helkanore-t2-v1": {
-      "depletedAt": 1798418921,
-      "respawnAt": 1798422521
-    },
-    "helkanore-t2-v2": {
-      "depletedAt": 1798418822,
-      "respawnAt": 1798422422
-    },
-    "helkanore-t2-v3": {
-      "depletedAt": 1798418830,
-      "respawnAt": 1798422430
-    },
-    "helkanore-t2-v4": {
-      "depletedAt": 1798418837,
-      "respawnAt": 1798422437
-    },
-    "helkanore-t2-v5": {
-      "depletedAt": 1798418843,
-      "respawnAt": 1798422443
-    },
-    "helkanore-t2-v6": {
-      "depletedAt": 1798418850,
-      "respawnAt": 1798422450
-    },
-    "helkanore-t2-v7": {
-      "depletedAt": 1798418857,
-      "respawnAt": 1798422457
-    },
-    "helkanore-t2-v8": {
-      "depletedAt": 1798418863,
-      "respawnAt": 1798422463
-    },
-    "helkanore-t2-v9": {
-      "depletedAt": 1798418870,
-      "respawnAt": 1798422470
     },
     "helkanore-t4-v1": {
       "depletedAt": 1798421180,
@@ -721,11 +685,11 @@
     "sailing": 5,
     "byIsland": {
       "aldanore": {
-        "total": 28,
+        "total": 29,
         "anchored": 25,
-        "sailing": 3,
+        "sailing": 4,
         "byType": {
-          "vesper": 9,
+          "vesper": 10,
           "tenma": 14,
           "bette": 5
         }
@@ -768,11 +732,11 @@
         }
       },
       "open-sea": {
-        "total": 4,
+        "total": 3,
         "anchored": 2,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "vesper": 2,
+          "vesper": 1,
           "tenma": 2
         }
       }
@@ -36594,15 +36558,6 @@
           "departures": [
             {
               "k": "1152835",
-              "depart": 1798422600,
-              "arrive": 1798423200,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152835",
               "depart": 1798423380,
               "arrive": 1798423980,
               "to": "anarnore",
@@ -36625,6 +36580,15 @@
               "arrive": 1798425540,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152837",
+              "depart": 1798425720,
+              "arrive": 1798426320,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": false,
               "island": "aldanore"
             }
@@ -36637,15 +36601,6 @@
           "departures": [
             {
               "k": "1152835",
-              "depart": 1798422600,
-              "arrive": 1798423200,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152835",
               "depart": 1798423380,
               "arrive": 1798423980,
               "to": "aldanore",
@@ -36668,6 +36623,15 @@
               "arrive": 1798425540,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152837",
+              "depart": 1798425720,
+              "arrive": 1798426320,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": false,
               "island": "anarnore"
             }
@@ -36683,9 +36647,9 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 36,
+          "soldCount": 46,
           "oldestSoldAt": 1798418650,
-          "newestSoldAt": 1798418793,
+          "newestSoldAt": 1798422454,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,
@@ -36695,10 +36659,13 @@
             "eb2": 3,
             "eb3": 2,
             "wb3": 4,
-            "wb2": 2,
+            "wb2": 4,
             "w3": 4,
             "w2": 4,
-            "w4": 2
+            "w4": 4,
+            "wb4": 2,
+            "w1": 2,
+            "wb1": 2
           }
         }
       }

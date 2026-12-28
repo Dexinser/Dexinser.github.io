@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798461995993,
-  "serverNow": 1798461995.9925852,
+  "syncedAt": 1798462350082,
+  "serverNow": 1798462350.082202,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -821,13 +821,13 @@
   },
   "boatSummary": {
     "total": 65,
-    "anchored": 59,
-    "sailing": 6,
+    "anchored": 61,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 41,
-        "anchored": 37,
-        "sailing": 4,
+        "anchored": 38,
+        "sailing": 3,
         "byType": {
           "vesper": 15,
           "tenma": 20,
@@ -847,8 +847,8 @@
       },
       "narondo": {
         "total": 8,
-        "anchored": 6,
-        "sailing": 2,
+        "anchored": 7,
+        "sailing": 1,
         "byType": {
           "vesper": 2,
           "tenma": 5,
@@ -36685,7 +36685,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798462380,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152860",
@@ -36728,7 +36733,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798462380,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152860",

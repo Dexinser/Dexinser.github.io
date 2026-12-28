@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798444146808,
-  "serverNow": 1798444146.8077455,
+  "syncedAt": 1798444511229,
+  "serverNow": 1798444511.228772,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -221,6 +221,50 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798441984,
       "respawnAt": 1798445584
+    },
+    "narondo-t1-v1": {
+      "depletedAt": 1798444389,
+      "respawnAt": 1798447989
+    },
+    "narondo-t1-v10": {
+      "depletedAt": 1798444443,
+      "respawnAt": 1798448043
+    },
+    "narondo-t1-v11": {
+      "depletedAt": 1798444451,
+      "respawnAt": 1798448051
+    },
+    "narondo-t1-v2": {
+      "depletedAt": 1798444395,
+      "respawnAt": 1798447995
+    },
+    "narondo-t1-v3": {
+      "depletedAt": 1798444401,
+      "respawnAt": 1798448001
+    },
+    "narondo-t1-v4": {
+      "depletedAt": 1798444407,
+      "respawnAt": 1798448007
+    },
+    "narondo-t1-v5": {
+      "depletedAt": 1798444413,
+      "respawnAt": 1798448013
+    },
+    "narondo-t1-v6": {
+      "depletedAt": 1798444418,
+      "respawnAt": 1798448018
+    },
+    "narondo-t1-v7": {
+      "depletedAt": 1798444424,
+      "respawnAt": 1798448024
+    },
+    "narondo-t1-v8": {
+      "depletedAt": 1798444431,
+      "respawnAt": 1798448031
+    },
+    "narondo-t1-v9": {
+      "depletedAt": 1798444437,
+      "respawnAt": 1798448037
     },
     "narondo-t2-v1": {
       "depletedAt": 1798443306,
@@ -813,13 +857,13 @@
   },
   "boatSummary": {
     "total": 64,
-    "anchored": 58,
-    "sailing": 6,
+    "anchored": 59,
+    "sailing": 5,
     "byIsland": {
       "aldanore": {
         "total": 35,
-        "anchored": 33,
-        "sailing": 2,
+        "anchored": 34,
+        "sailing": 1,
         "byType": {
           "vesper": 14,
           "bette": 5,
@@ -846,22 +890,22 @@
         }
       },
       "narondo": {
-        "total": 7,
-        "anchored": 6,
+        "total": 8,
+        "anchored": 7,
         "sailing": 1,
         "byType": {
           "vesper": 3,
-          "tenma": 3,
+          "tenma": 4,
           "bette": 1
         }
       },
       "helkanore": {
-        "total": 5,
-        "anchored": 4,
+        "total": 4,
+        "anchored": 3,
         "sailing": 1,
         "byType": {
           "vesper": 2,
-          "tenma": 3
+          "tenma": 2
         }
       },
       "ehtele": {
@@ -36695,15 +36739,6 @@
           "departures": [
             {
               "k": "1152849",
-              "depart": 1798444440,
-              "arrive": 1798445040,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": true,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152849",
               "depart": 1798445220,
               "arrive": 1798445820,
               "to": "anarnore",
@@ -36726,6 +36761,15 @@
               "arrive": 1798447380,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": true,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152851",
+              "depart": 1798447560,
+              "arrive": 1798448160,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": true,
               "island": "aldanore"
             }
@@ -36743,15 +36787,6 @@
           "departures": [
             {
               "k": "1152849",
-              "depart": 1798444440,
-              "arrive": 1798445040,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": true,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152849",
               "depart": 1798445220,
               "arrive": 1798445820,
               "to": "aldanore",
@@ -36774,6 +36809,15 @@
               "arrive": 1798447380,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": true,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152851",
+              "depart": 1798447560,
+              "arrive": 1798448160,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": true,
               "island": "anarnore"
             }

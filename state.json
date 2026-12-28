@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798443053362,
-  "serverNow": 1798443053.3616858,
+  "syncedAt": 1798443418845,
+  "serverNow": 1798443418.8445728,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -327,8 +327,8 @@
       "respawnAt": 1798446537
     },
     "helkanore-t3-v9": {
-      "depletedAt": 1798439618,
-      "respawnAt": 1798443218
+      "depletedAt": 1798443221,
+      "respawnAt": 1798446821
     },
     "helkanore-t4-v1": {
       "depletedAt": 1798442636,
@@ -415,24 +415,24 @@
       "respawnAt": 1798443470
     },
     "narondo-t2-v1": {
-      "depletedAt": 1798439702,
-      "respawnAt": 1798443302
+      "depletedAt": 1798443306,
+      "respawnAt": 1798446906
     },
     "narondo-t2-v2": {
-      "depletedAt": 1798439714,
-      "respawnAt": 1798443314
+      "depletedAt": 1798443317,
+      "respawnAt": 1798446917
     },
     "narondo-t2-v3": {
-      "depletedAt": 1798439728,
-      "respawnAt": 1798443328
+      "depletedAt": 1798443331,
+      "respawnAt": 1798446931
     },
     "narondo-t2-v4": {
-      "depletedAt": 1798439742,
-      "respawnAt": 1798443342
+      "depletedAt": 1798443345,
+      "respawnAt": 1798446945
     },
     "narondo-t2-v5": {
-      "depletedAt": 1798439754,
-      "respawnAt": 1798443354
+      "depletedAt": 1798443358,
+      "respawnAt": 1798446958
     },
     "narondo-t3-v1": {
       "depletedAt": 1798439953,
@@ -647,11 +647,6 @@
       4
     ],
     "narondo-t2": [
-      44,
-      39,
-      37,
-      37,
-      34,
       31,
       65,
       52,
@@ -662,7 +657,12 @@
       15,
       23,
       30,
-      36
+      36,
+      4,
+      3,
+      3,
+      3,
+      4
     ],
     "aldanore-t2": [
       5,
@@ -701,7 +701,6 @@
       11
     ],
     "helkanore-t3": [
-      3,
       4,
       3,
       4,
@@ -716,7 +715,8 @@
       5,
       5,
       4,
-      5
+      5,
+      3
     ],
     "helkanore-t2": [
       44,
@@ -815,9 +815,9 @@
     "narondo-t2": {
       "samples": 16,
       "minLagSec": 3,
-      "medianLagSec": 33,
-      "fastRatio": 0.06,
-      "level": "warm"
+      "medianLagSec": 9,
+      "fastRatio": 0.38,
+      "level": "hot"
     },
     "aldanore-t2": {
       "samples": 16,
@@ -857,13 +857,13 @@
   },
   "boatSummary": {
     "total": 63,
-    "anchored": 60,
-    "sailing": 3,
+    "anchored": 58,
+    "sailing": 5,
     "byIsland": {
       "aldanore": {
         "total": 35,
-        "anchored": 34,
-        "sailing": 1,
+        "anchored": 32,
+        "sailing": 3,
         "byType": {
           "vesper": 14,
           "bette": 5,

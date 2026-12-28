@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798436139694,
-  "serverNow": 1798436139.6936972,
+  "syncedAt": 1798436503407,
+  "serverNow": 1798436503.4069188,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -123,12 +123,12 @@
       "respawnAt": 1798437806
     },
     "aldanore-t4-v1": {
-      "depletedAt": 1798432837,
-      "respawnAt": 1798436437
+      "depletedAt": 1798436440,
+      "respawnAt": 1798440040
     },
     "aldanore-t4-v2": {
-      "depletedAt": 1798432895,
-      "respawnAt": 1798436495
+      "depletedAt": 1798436498,
+      "respawnAt": 1798440098
     },
     "aldanore-t4-v3": {
       "depletedAt": 1798432918,
@@ -433,6 +433,42 @@
     "narondo-t2-v5": {
       "depletedAt": 1798436118,
       "respawnAt": 1798439718
+    },
+    "narondo-t3-v1": {
+      "depletedAt": 1798436211,
+      "respawnAt": 1798439811
+    },
+    "narondo-t3-v2": {
+      "depletedAt": 1798436217,
+      "respawnAt": 1798439817
+    },
+    "narondo-t3-v3": {
+      "depletedAt": 1798436225,
+      "respawnAt": 1798439825
+    },
+    "narondo-t3-v4": {
+      "depletedAt": 1798436232,
+      "respawnAt": 1798439832
+    },
+    "narondo-t3-v5": {
+      "depletedAt": 1798436237,
+      "respawnAt": 1798439837
+    },
+    "narondo-t3-v6": {
+      "depletedAt": 1798436244,
+      "respawnAt": 1798439844
+    },
+    "narondo-t3-v7": {
+      "depletedAt": 1798436250,
+      "respawnAt": 1798439850
+    },
+    "narondo-t3-v8": {
+      "depletedAt": 1798436259,
+      "respawnAt": 1798439859
+    },
+    "narondo-t3-v9": {
+      "depletedAt": 1798436289,
+      "respawnAt": 1798439889
     }
   },
   "gold": {},
@@ -476,8 +512,6 @@
     ],
     "aldanore-t4": [
       3,
-      2,
-      3,
       3,
       3,
       3,
@@ -486,6 +520,8 @@
       2,
       3,
       2,
+      3,
+      3,
       3,
       3,
       3,
@@ -793,23 +829,23 @@
   },
   "boatSummary": {
     "total": 63,
-    "anchored": 55,
-    "sailing": 8,
+    "anchored": 52,
+    "sailing": 11,
     "byIsland": {
       "aldanore": {
-        "total": 38,
-        "anchored": 31,
-        "sailing": 7,
+        "total": 39,
+        "anchored": 30,
+        "sailing": 9,
         "byType": {
           "vesper": 15,
-          "tenma": 18,
+          "tenma": 19,
           "bette": 5
         }
       },
       "anarnore": {
         "total": 12,
-        "anchored": 12,
-        "sailing": 0,
+        "anchored": 11,
+        "sailing": 1,
         "byType": {
           "tenma": 6,
           "vesper": 5,
@@ -835,11 +871,11 @@
         }
       },
       "helkanore": {
-        "total": 3,
-        "anchored": 3,
+        "total": 2,
+        "anchored": 2,
         "sailing": 0,
         "byType": {
-          "tenma": 2,
+          "tenma": 1,
           "vesper": 1
         }
       },
@@ -36768,14 +36804,18 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 11,
+          "soldCount": 23,
           "oldestSoldAt": 1798433204,
-          "newestSoldAt": 1798435699,
+          "newestSoldAt": 1798436175,
           "shelfGroups": {
             "wb3": 4,
             "wb2": 3,
             "wb1": 3,
-            "e3": 1
+            "e3": 3,
+            "e4": 3,
+            "e2": 3,
+            "e1": 3,
+            "eb1": 1
           }
         }
       }

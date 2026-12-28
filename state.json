@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798494736549,
-  "serverNow": 1798494736.5486581,
+  "syncedAt": 1798495097331,
+  "serverNow": 1798495097.3308153,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -221,30 +221,6 @@
     "anarnore-t2-v9": {
       "depletedAt": 1798492556,
       "respawnAt": 1798496156
-    },
-    "helkanore-t1-v1": {
-      "depletedAt": 1798491452,
-      "respawnAt": 1798495052
-    },
-    "helkanore-t1-v2": {
-      "depletedAt": 1798491460,
-      "respawnAt": 1798495060
-    },
-    "helkanore-t1-v3": {
-      "depletedAt": 1798491468,
-      "respawnAt": 1798495068
-    },
-    "helkanore-t1-v4": {
-      "depletedAt": 1798491475,
-      "respawnAt": 1798495075
-    },
-    "helkanore-t1-v5": {
-      "depletedAt": 1798491482,
-      "respawnAt": 1798495082
-    },
-    "helkanore-t1-v6": {
-      "depletedAt": 1798491492,
-      "respawnAt": 1798495092
     }
   },
   "gold": {},
@@ -605,13 +581,13 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 67,
-    "sailing": 0,
+    "anchored": 66,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 38,
-        "anchored": 38,
-        "sailing": 0,
+        "anchored": 37,
+        "sailing": 1,
         "byType": {
           "vesper": 11,
           "bette": 6,
@@ -36478,7 +36454,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798495140,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152881",
@@ -36521,7 +36502,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798495140,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152881",

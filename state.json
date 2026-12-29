@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798556916541,
-  "serverNow": 1798556916.541366,
+  "syncedAt": 1798557282664,
+  "serverNow": 1798557282.6640918,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -412,8 +412,8 @@
   },
   "boatSummary": {
     "total": 72,
-    "anchored": 70,
-    "sailing": 2,
+    "anchored": 68,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 48,
@@ -445,20 +445,20 @@
         }
       },
       "narondo": {
-        "total": 8,
-        "anchored": 7,
+        "total": 7,
+        "anchored": 6,
         "sailing": 1,
         "byType": {
           "vesper": 4,
-          "tenma": 4
+          "tenma": 3
         }
       },
       "helkanore": {
-        "total": 4,
-        "anchored": 4,
-        "sailing": 0,
+        "total": 5,
+        "anchored": 3,
+        "sailing": 2,
         "byType": {
-          "tenma": 4
+          "tenma": 5
         }
       },
       "open-sea": {

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798580179736,
-  "serverNow": 1798580179.7364476,
+  "syncedAt": 1798580906741,
+  "serverNow": 1798580906.7409892,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.58,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp4",
@@ -43,7 +43,7 @@
         "yaw": -1.69,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp5",
@@ -54,7 +54,7 @@
         "yaw": -1.69,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp11",
@@ -65,7 +65,7 @@
         "yaw": -1.64,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp16",
@@ -84,11 +84,11 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 0,
+    "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 2,
-      "bare": 3
+      "bare": 3,
+      "soon": 2
     }
   },
   "structureSummary": {
@@ -36352,7 +36352,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798580940,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152936",
@@ -36395,7 +36400,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798580940,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152936",

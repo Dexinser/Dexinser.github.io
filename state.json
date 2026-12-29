@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798515452668,
-  "serverNow": 1798515452.667729,
+  "syncedAt": 1798515493110,
+  "serverNow": 1798515493.1102786,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -21,6 +21,77 @@
     "helkanore-t4"
   ],
   "ore": {},
+  "dynamicVeins": {
+    "aldanore-t4": [
+      {
+        "id": "aldanore-t4-vp4",
+        "tunnelId": "aldanore-t4",
+        "x": 371.56,
+        "y": 12.9,
+        "z": 829.83,
+        "yaw": -1.69,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t4-vp5",
+        "tunnelId": "aldanore-t4",
+        "x": 372.05,
+        "y": 13.28,
+        "z": 825.86,
+        "yaw": -1.69,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t4-vp13",
+        "tunnelId": "aldanore-t4",
+        "x": 378.86,
+        "y": 12.47,
+        "z": 790.71,
+        "yaw": -1.68,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "aldanore-t4-vp14",
+        "tunnelId": "aldanore-t4",
+        "x": 379.31,
+        "y": 12.21,
+        "z": 786.73,
+        "yaw": -1.68,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "aldanore-t4-vp19",
+        "tunnelId": "aldanore-t4",
+        "x": 380.35,
+        "y": 11.43,
+        "z": 759.59,
+        "yaw": -1.38,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      }
+    ]
+  },
+  "dynamicVeinStats": {
+    "total": 5,
+    "active": 0,
+    "depleted": 5,
+    "tunnelsCovered": 1
+  },
+  "structureSummary": {
+    "signs": 0,
+    "tents": 0,
+    "billboards": 0,
+    "byIsland": {}
+  },
   "gold": {},
   "goldHistory": [],
   "heatHistory": {

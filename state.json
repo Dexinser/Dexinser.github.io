@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798515827862,
-  "serverNow": 1798515827.8624592,
+  "syncedAt": 1798516449322,
+  "serverNow": 1798516449.3220136,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -24,6 +24,17 @@
   "dynamicVeins": {
     "aldanore-t4": [
       {
+        "id": "aldanore-t4-vp3",
+        "tunnelId": "aldanore-t4",
+        "x": 371.28,
+        "y": 13.49,
+        "z": 834.06,
+        "yaw": -1.58,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
         "id": "aldanore-t4-vp4",
         "tunnelId": "aldanore-t4",
         "x": 371.56,
@@ -41,17 +52,6 @@
         "y": 13.28,
         "z": 825.86,
         "yaw": -1.69,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      },
-      {
-        "id": "aldanore-t4-vp13",
-        "tunnelId": "aldanore-t4",
-        "x": 378.86,
-        "y": 12.47,
-        "z": 790.71,
-        "yaw": -1.68,
         "depleted": true,
         "depletedRaw": null,
         "stage": "soon"
@@ -76,7 +76,7 @@
         "yaw": -1.38,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       }
     ]
   },
@@ -87,9 +87,9 @@
     "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
+      "fresh": 2,
       "bare": 2,
-      "soon": 1,
-      "fresh": 2
+      "soon": 1
     }
   },
   "structureSummary": {
@@ -457,8 +457,8 @@
   },
   "boatSummary": {
     "total": 68,
-    "anchored": 66,
-    "sailing": 2,
+    "anchored": 64,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 46,
@@ -471,12 +471,13 @@
           "serein": 1
         }
       },
-      "ehtele": {
-        "total": 2,
-        "anchored": 2,
-        "sailing": 0,
+      "open-sea": {
+        "total": 3,
+        "anchored": 0,
+        "sailing": 3,
         "byType": {
-          "vesper": 2
+          "vesper": 2,
+          "tenma": 1
         }
       },
       "anarnore": {
@@ -498,28 +499,20 @@
           "tenma": 1
         }
       },
+      "ehtele": {
+        "total": 1,
+        "anchored": 1,
+        "sailing": 0,
+        "byType": {
+          "vesper": 1
+        }
+      },
       "narondo": {
         "total": 3,
         "anchored": 3,
         "sailing": 0,
         "byType": {
           "tenma": 3
-        }
-      },
-      "open-sea": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "tenma": 1
-        }
-      },
-      "tol-lome": {
-        "total": 1,
-        "anchored": 1,
-        "sailing": 0,
-        "byType": {
-          "vesper": 1
         }
       }
     }
@@ -36340,15 +36333,6 @@
           "departures": [
             {
               "k": "1152895",
-              "depart": 1798516200,
-              "arrive": 1798516800,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152895",
               "depart": 1798516980,
               "arrive": 1798517580,
               "to": "anarnore",
@@ -36371,6 +36355,15 @@
               "arrive": 1798519140,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": true,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152897",
+              "depart": 1798519320,
+              "arrive": 1798519920,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": true,
               "island": "aldanore"
             }
@@ -36383,15 +36376,6 @@
           "departures": [
             {
               "k": "1152895",
-              "depart": 1798516200,
-              "arrive": 1798516800,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152895",
               "depart": 1798516980,
               "arrive": 1798517580,
               "to": "aldanore",
@@ -36414,6 +36398,15 @@
               "arrive": 1798519140,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": true,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152897",
+              "depart": 1798519320,
+              "arrive": 1798519920,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": true,
               "island": "anarnore"
             }
@@ -36451,6 +36444,3487 @@
             "wb4": 4
           }
         }
+      }
+    }
+  },
+  "lotMarket": {
+    "total": 682,
+    "claimed": 48,
+    "available": 634,
+    "uniqueOwners": 34,
+    "maxLotsPerOwner": 3,
+    "multiLotOwners": 9,
+    "ruleLimit": null,
+    "byIsland": {
+      "aldanore": {
+        "total": 486,
+        "claimed": 35,
+        "available": 451,
+        "minAvailablePrice": 6000,
+        "avgAvailablePrice": 11140,
+        "maxAvailablePrice": 30700
+      },
+      "laiquahresta": {
+        "total": 6,
+        "claimed": 1,
+        "available": 5,
+        "minAvailablePrice": 35600,
+        "avgAvailablePrice": 39000,
+        "maxAvailablePrice": 44600
+      },
+      "anarnore": {
+        "total": 158,
+        "claimed": 9,
+        "available": 149,
+        "minAvailablePrice": 5000,
+        "avgAvailablePrice": 7744,
+        "maxAvailablePrice": 12300
+      },
+      "ehtele": {
+        "total": 8,
+        "claimed": 0,
+        "available": 8,
+        "minAvailablePrice": 34800,
+        "avgAvailablePrice": 39300,
+        "maxAvailablePrice": 42400
+      },
+      "narondo": {
+        "total": 17,
+        "claimed": 0,
+        "available": 17,
+        "minAvailablePrice": 22000,
+        "avgAvailablePrice": 26135,
+        "maxAvailablePrice": 32000
+      },
+      "helkanore": {
+        "total": 5,
+        "claimed": 1,
+        "available": 4,
+        "minAvailablePrice": 44100,
+        "avgAvailablePrice": 48150,
+        "maxAvailablePrice": 50000
+      },
+      "tol-lome": {
+        "total": 2,
+        "claimed": 2,
+        "available": 0,
+        "minAvailablePrice": null,
+        "avgAvailablePrice": null,
+        "maxAvailablePrice": null
+      }
+    },
+    "claimedIds": [],
+    "prices": {},
+    "byCoord": {
+      "-1199,118": {
+        "claimed": true,
+        "price": 8600,
+        "id": "1001"
+      },
+      "-1214,76": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1002"
+      },
+      "-1184,36": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1003"
+      },
+      "-1235,102": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1004"
+      },
+      "-1227,155": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1005"
+      },
+      "-1228,16": {
+        "claimed": true,
+        "price": 5800,
+        "id": "1006"
+      },
+      "-1176,173": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1007"
+      },
+      "-1258,44": {
+        "claimed": true,
+        "price": 6400,
+        "id": "1008"
+      },
+      "-1198,-16": {
+        "claimed": false,
+        "price": 6000,
+        "id": "1009"
+      },
+      "-1157,212": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1010"
+      },
+      "-1117,190": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1011"
+      },
+      "-1295,67": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1012"
+      },
+      "-1288,14": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1013"
+      },
+      "-1201,223": {
+        "claimed": false,
+        "price": 11300,
+        "id": "1014"
+      },
+      "-1165,-54": {
+        "claimed": true,
+        "price": 6400,
+        "id": "1015"
+      },
+      "-1203,-52": {
+        "claimed": true,
+        "price": 5600,
+        "id": "1016"
+      },
+      "-1117,236": {
+        "claimed": false,
+        "price": 12700,
+        "id": "1017"
+      },
+      "-1253,-50": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1018"
+      },
+      "-1319,38": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1019"
+      },
+      "-1248,222": {
+        "claimed": false,
+        "price": 12500,
+        "id": "1020"
+      },
+      "-1075,219": {
+        "claimed": false,
+        "price": 12300,
+        "id": "1021"
+      },
+      "-1044,194": {
+        "claimed": false,
+        "price": 11500,
+        "id": "1022"
+      },
+      "-1017,168": {
+        "claimed": false,
+        "price": 10700,
+        "id": "1023"
+      },
+      "-1157,264": {
+        "claimed": true,
+        "price": 11800,
+        "id": "1024"
+      },
+      "-1293,-32": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1025"
+      },
+      "-1220,261": {
+        "claimed": false,
+        "price": 13500,
+        "id": "1026"
+      },
+      "-1208,-85": {
+        "claimed": false,
+        "price": 6000,
+        "id": "1027"
+      },
+      "-985,95": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1028"
+      },
+      "-1137,-90": {
+        "claimed": true,
+        "price": 6300,
+        "id": "1029"
+      },
+      "-1018,-13": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1030"
+      },
+      "-1000,27": {
+        "claimed": true,
+        "price": 8400,
+        "id": "1031"
+      },
+      "-1174,-99": {
+        "claimed": true,
+        "price": 5600,
+        "id": "1032"
+      },
+      "-1252,-91": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1033"
+      },
+      "-1046,-55": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1034"
+      },
+      "-997,136": {
+        "claimed": false,
+        "price": 11000,
+        "id": "1035"
+      },
+      "-1332,-24": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1036"
+      },
+      "-1100,276": {
+        "claimed": false,
+        "price": 12500,
+        "id": "1037"
+      },
+      "-1359,61": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1038"
+      },
+      "-1346,18": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1039"
+      },
+      "-1098,-86": {
+        "claimed": false,
+        "price": 6100,
+        "id": "1040"
+      },
+      "-671,-427": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1041"
+      },
+      "-615,-407": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1042"
+      },
+      "-619,-474": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1043"
+      },
+      "-685,-480": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1044"
+      },
+      "-642,-505": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1045"
+      },
+      "-716,-425": {
+        "claimed": false,
+        "price": 9800,
+        "id": "1046"
+      },
+      "-709,-389": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1047"
+      },
+      "-695,-518": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1048"
+      },
+      "-644,-356": {
+        "claimed": false,
+        "price": 7200,
+        "id": "1049"
+      },
+      "-728,-488": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1050"
+      },
+      "-640,-543": {
+        "claimed": false,
+        "price": 9700,
+        "id": "1051"
+      },
+      "-765,-433": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1052"
+      },
+      "-622,-326": {
+        "claimed": false,
+        "price": 6300,
+        "id": "1053"
+      },
+      "-673,-318": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1054"
+      },
+      "-721,-555": {
+        "claimed": false,
+        "price": 10900,
+        "id": "1055"
+      },
+      "-779,-517": {
+        "claimed": false,
+        "price": 9800,
+        "id": "1056"
+      },
+      "-784,-396": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1057"
+      },
+      "-797,-445": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1058"
+      },
+      "-672,-592": {
+        "claimed": false,
+        "price": 10700,
+        "id": "1059"
+      },
+      "-649,-274": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1060"
+      },
+      "-695,-287": {
+        "claimed": false,
+        "price": 6900,
+        "id": "1061"
+      },
+      "-767,-553": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1062"
+      },
+      "-725,-590": {
+        "claimed": false,
+        "price": 11300,
+        "id": "1063"
+      },
+      "-678,-627": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1064"
+      },
+      "-816,-414": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1065"
+      },
+      "-817,-513": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1066"
+      },
+      "-732,-270": {
+        "claimed": false,
+        "price": 7000,
+        "id": "1067"
+      },
+      "-831,-466": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1068"
+      },
+      "-631,-242": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1069"
+      },
+      "-702,-250": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1070"
+      },
+      "1288,515": {
+        "claimed": false,
+        "price": 16200,
+        "id": "1071"
+      },
+      "1266,452": {
+        "claimed": false,
+        "price": 14700,
+        "id": "1072"
+      },
+      "1339,490": {
+        "claimed": false,
+        "price": 16200,
+        "id": "1073"
+      },
+      "1229,464": {
+        "claimed": false,
+        "price": 17600,
+        "id": "1074"
+      },
+      "1250,520": {
+        "claimed": false,
+        "price": 18100,
+        "id": "1075"
+      },
+      "1319,410": {
+        "claimed": false,
+        "price": 15400,
+        "id": "1076"
+      },
+      "1376,488": {
+        "claimed": false,
+        "price": 15700,
+        "id": "1077"
+      },
+      "1270,400": {
+        "claimed": false,
+        "price": 14900,
+        "id": "1078"
+      },
+      "1238,427": {
+        "claimed": false,
+        "price": 13800,
+        "id": "1079"
+      },
+      "1205,404": {
+        "claimed": false,
+        "price": 16300,
+        "id": "1080"
+      },
+      "1196,495": {
+        "claimed": false,
+        "price": 18100,
+        "id": "1081"
+      },
+      "1373,387": {
+        "claimed": false,
+        "price": 14000,
+        "id": "1082"
+      },
+      "1299,363": {
+        "claimed": false,
+        "price": 12300,
+        "id": "1083"
+      },
+      "1412,460": {
+        "claimed": false,
+        "price": 15000,
+        "id": "1084"
+      },
+      "1155,500": {
+        "claimed": false,
+        "price": 17100,
+        "id": "1085"
+      },
+      "1232,364": {
+        "claimed": false,
+        "price": 13400,
+        "id": "1086"
+      },
+      "1438,490": {
+        "claimed": false,
+        "price": 14800,
+        "id": "1087"
+      },
+      "1158,428": {
+        "claimed": false,
+        "price": 16900,
+        "id": "1088"
+      },
+      "1377,342": {
+        "claimed": false,
+        "price": 13900,
+        "id": "1089"
+      },
+      "1186,373": {
+        "claimed": false,
+        "price": 14300,
+        "id": "1090"
+      },
+      "1418,388": {
+        "claimed": false,
+        "price": 15400,
+        "id": "1091"
+      },
+      "1325,330": {
+        "claimed": false,
+        "price": 12900,
+        "id": "1092"
+      },
+      "1259,337": {
+        "claimed": false,
+        "price": 13500,
+        "id": "1093"
+      },
+      "1206,341": {
+        "claimed": false,
+        "price": 12800,
+        "id": "1094"
+      },
+      "1263,299": {
+        "claimed": false,
+        "price": 12400,
+        "id": "1095"
+      },
+      "1471,511": {
+        "claimed": false,
+        "price": 14800,
+        "id": "1096"
+      },
+      "1122,393": {
+        "claimed": false,
+        "price": 14100,
+        "id": "1097"
+      },
+      "1222,301": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1098"
+      },
+      "1100,498": {
+        "claimed": false,
+        "price": 19400,
+        "id": "1099"
+      },
+      "1352,293": {
+        "claimed": false,
+        "price": 12000,
+        "id": "1100"
+      },
+      "1454,386": {
+        "claimed": false,
+        "price": 12300,
+        "id": "1101"
+      },
+      "1150,358": {
+        "claimed": false,
+        "price": 10900,
+        "id": "1102"
+      },
+      "-805,775": {
+        "claimed": false,
+        "price": 19700,
+        "id": "1103"
+      },
+      "-754,734": {
+        "claimed": false,
+        "price": 22100,
+        "id": "1104"
+      },
+      "-765,782": {
+        "claimed": false,
+        "price": 20300,
+        "id": "1105"
+      },
+      "-833,806": {
+        "claimed": false,
+        "price": 21400,
+        "id": "1106"
+      },
+      "-731,705": {
+        "claimed": false,
+        "price": 21200,
+        "id": "1107"
+      },
+      "-794,815": {
+        "claimed": false,
+        "price": 20800,
+        "id": "1108"
+      },
+      "-706,740": {
+        "claimed": false,
+        "price": 22200,
+        "id": "1109"
+      },
+      "-732,810": {
+        "claimed": false,
+        "price": 19300,
+        "id": "1110"
+      },
+      "-699,785": {
+        "claimed": false,
+        "price": 22500,
+        "id": "1111"
+      },
+      "-695,826": {
+        "claimed": false,
+        "price": 23900,
+        "id": "1112"
+      },
+      "-716,640": {
+        "claimed": false,
+        "price": 21200,
+        "id": "1113"
+      },
+      "-666,768": {
+        "claimed": false,
+        "price": 22200,
+        "id": "1114"
+      },
+      "-680,683": {
+        "claimed": false,
+        "price": 19100,
+        "id": "1115"
+      },
+      "773,707": {
+        "claimed": false,
+        "price": 26500,
+        "id": "1116"
+      },
+      "821,755": {
+        "claimed": false,
+        "price": 25500,
+        "id": "1117"
+      },
+      "852,726": {
+        "claimed": true,
+        "price": 23400,
+        "id": "1118"
+      },
+      "735,730": {
+        "claimed": true,
+        "price": 24200,
+        "id": "1119"
+      },
+      "887,708": {
+        "claimed": false,
+        "price": 27800,
+        "id": "1120"
+      },
+      "696,751": {
+        "claimed": true,
+        "price": 24900,
+        "id": "1121"
+      },
+      "136,-771": {
+        "claimed": true,
+        "price": 5900,
+        "id": "1122"
+      },
+      "91,-810": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1123"
+      },
+      "168,-811": {
+        "claimed": false,
+        "price": 6200,
+        "id": "1124"
+      },
+      "126,-843": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1125"
+      },
+      "95,-768": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1126"
+      },
+      "119,-884": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1127"
+      },
+      "42,-817": {
+        "claimed": false,
+        "price": 8200,
+        "id": "1128"
+      },
+      "198,-842": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1129"
+      },
+      "171,-890": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1130"
+      },
+      "67,-891": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1131"
+      },
+      "221,-884": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1132"
+      },
+      "6,-785": {
+        "claimed": true,
+        "price": 6800,
+        "id": "1133"
+      },
+      "124,-929": {
+        "claimed": false,
+        "price": 8200,
+        "id": "1134"
+      },
+      "9,-836": {
+        "claimed": false,
+        "price": 8800,
+        "id": "1135"
+      },
+      "171,-930": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1136"
+      },
+      "-18,-809": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1137"
+      },
+      "213,-926": {
+        "claimed": false,
+        "price": 8200,
+        "id": "1138"
+      },
+      "38,-926": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1139"
+      },
+      "102,-962": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1140"
+      },
+      "145,-964": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1141"
+      },
+      "-45,-848": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1142"
+      },
+      "56,-965": {
+        "claimed": false,
+        "price": 9800,
+        "id": "1143"
+      },
+      "-25,-893": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1144"
+      },
+      "-45,-781": {
+        "claimed": false,
+        "price": 7400,
+        "id": "1145"
+      },
+      "1501,-24": {
+        "claimed": false,
+        "price": 11300,
+        "id": "1146"
+      },
+      "1428,-29": {
+        "claimed": false,
+        "price": 9700,
+        "id": "1147"
+      },
+      "1483,18": {
+        "claimed": false,
+        "price": 12000,
+        "id": "1148"
+      },
+      "1506,-70": {
+        "claimed": false,
+        "price": 12000,
+        "id": "1149"
+      },
+      "1410,18": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1150"
+      },
+      "1537,-7": {
+        "claimed": false,
+        "price": 10900,
+        "id": "1151"
+      },
+      "1520,34": {
+        "claimed": false,
+        "price": 11000,
+        "id": "1152"
+      },
+      "1542,-56": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1153"
+      },
+      "1494,71": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1154"
+      },
+      "1497,-124": {
+        "claimed": false,
+        "price": 12700,
+        "id": "1155"
+      },
+      "1416,71": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1156"
+      },
+      "1552,51": {
+        "claimed": false,
+        "price": 13900,
+        "id": "1157"
+      },
+      "1471,101": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1158"
+      },
+      "1571,-103": {
+        "claimed": false,
+        "price": 12900,
+        "id": "1159"
+      },
+      "1532,90": {
+        "claimed": false,
+        "price": 13600,
+        "id": "1160"
+      },
+      "1381,105": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1161"
+      },
+      "1436,125": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1162"
+      },
+      "1578,80": {
+        "claimed": false,
+        "price": 13800,
+        "id": "1163"
+      },
+      "1497,129": {
+        "claimed": false,
+        "price": 11600,
+        "id": "1164"
+      },
+      "1550,131": {
+        "claimed": false,
+        "price": 13700,
+        "id": "1165"
+      },
+      "1402,138": {
+        "claimed": false,
+        "price": 10400,
+        "id": "1166"
+      },
+      "868,-460": {
+        "claimed": false,
+        "price": 11200,
+        "id": "1167"
+      },
+      "889,-521": {
+        "claimed": false,
+        "price": 11200,
+        "id": "1168"
+      },
+      "918,-501": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1169"
+      },
+      "822,-489": {
+        "claimed": false,
+        "price": 9700,
+        "id": "1170"
+      },
+      "865,-557": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1171"
+      },
+      "821,-533": {
+        "claimed": false,
+        "price": 10400,
+        "id": "1172"
+      },
+      "957,-499": {
+        "claimed": false,
+        "price": 11800,
+        "id": "1173"
+      },
+      "860,-597": {
+        "claimed": false,
+        "price": 12400,
+        "id": "1174"
+      },
+      "787,-560": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1175"
+      },
+      "989,-487": {
+        "claimed": false,
+        "price": 11000,
+        "id": "1176"
+      },
+      "823,-607": {
+        "claimed": false,
+        "price": 11700,
+        "id": "1177"
+      },
+      "856,-636": {
+        "claimed": false,
+        "price": 11900,
+        "id": "1178"
+      },
+      "-210,-977": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1179"
+      },
+      "-164,-929": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1180"
+      },
+      "-171,-997": {
+        "claimed": false,
+        "price": 9800,
+        "id": "1181"
+      },
+      "-204,-916": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1182"
+      },
+      "-144,-961": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1183"
+      },
+      "-231,-946": {
+        "claimed": false,
+        "price": 10700,
+        "id": "1184"
+      },
+      "-201,-1029": {
+        "claimed": false,
+        "price": 10500,
+        "id": "1185"
+      },
+      "-237,-1006": {
+        "claimed": false,
+        "price": 10500,
+        "id": "1186"
+      },
+      "-131,-1013": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1187"
+      },
+      "-103,-964": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1188"
+      },
+      "-101,-927": {
+        "claimed": false,
+        "price": 11300,
+        "id": "1189"
+      },
+      "-175,-866": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1190"
+      },
+      "-223,-882": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1191"
+      },
+      "-262,-912": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1192"
+      },
+      "-279,-991": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1193"
+      },
+      "-278,-1034": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1194"
+      },
+      "-128,-892": {
+        "claimed": false,
+        "price": 9300,
+        "id": "1195"
+      },
+      "-142,-848": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1196"
+      },
+      "-251,-857": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1197"
+      },
+      "-65,-991": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1198"
+      },
+      "-292,-939": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1199"
+      },
+      "-200,-831": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1200"
+      },
+      "-67,-931": {
+        "claimed": false,
+        "price": 10300,
+        "id": "1201"
+      },
+      "-96,-857": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1202"
+      },
+      "-315,-903": {
+        "claimed": true,
+        "price": 10000,
+        "id": "1203"
+      },
+      "-323,-981": {
+        "claimed": false,
+        "price": 11600,
+        "id": "1204"
+      },
+      "-65,-888": {
+        "claimed": false,
+        "price": 8800,
+        "id": "1205"
+      },
+      "-1105,-198": {
+        "claimed": false,
+        "price": 7000,
+        "id": "1206"
+      },
+      "-1102,-278": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1207"
+      },
+      "-1085,-160": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1208"
+      },
+      "-1163,-275": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1209"
+      },
+      "-1123,-149": {
+        "claimed": true,
+        "price": 5700,
+        "id": "1210"
+      },
+      "-1169,-167": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1211"
+      },
+      "-1130,-332": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1212"
+      },
+      "-1215,-280": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1213"
+      },
+      "-1199,-141": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1214"
+      },
+      "-1007,-277": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1215"
+      },
+      "-1023,-308": {
+        "claimed": false,
+        "price": 10700,
+        "id": "1216"
+      },
+      "-1097,-368": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1217"
+      },
+      "-1200,-329": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1218"
+      },
+      "-1225,-201": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1219"
+      },
+      "-1244,-236": {
+        "claimed": false,
+        "price": 8200,
+        "id": "1220"
+      },
+      "-962,-278": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1221"
+      },
+      "-977,-307": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1222"
+      },
+      "-1159,-367": {
+        "claimed": false,
+        "price": 10900,
+        "id": "1223"
+      },
+      "-1508,-35": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1224"
+      },
+      "-1463,-34": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1225"
+      },
+      "-1458,-82": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1226"
+      },
+      "-1512,5": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1227"
+      },
+      "-1471,-121": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1228"
+      },
+      "-1470,10": {
+        "claimed": false,
+        "price": 10000,
+        "id": "1229"
+      },
+      "-1417,-20": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1230"
+      },
+      "-1511,-154": {
+        "claimed": false,
+        "price": 12100,
+        "id": "1231"
+      },
+      "-1537,36": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1232"
+      },
+      "-1469,-158": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1233"
+      },
+      "-1418,20": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1234"
+      },
+      "-1377,-28": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1235"
+      },
+      "-1467,59": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1236"
+      },
+      "-1364,-91": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1237"
+      },
+      "-1510,67": {
+        "claimed": false,
+        "price": 10500,
+        "id": "1238"
+      },
+      "-1404,-96": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1239"
+      },
+      "-1047,327": {
+        "claimed": false,
+        "price": 16400,
+        "id": "1240"
+      },
+      "-1010,329": {
+        "claimed": false,
+        "price": 17100,
+        "id": "1241"
+      },
+      "-1017,284": {
+        "claimed": false,
+        "price": 15800,
+        "id": "1242"
+      },
+      "-1108,374": {
+        "claimed": false,
+        "price": 15300,
+        "id": "1243"
+      },
+      "-970,307": {
+        "claimed": false,
+        "price": 15000,
+        "id": "1244"
+      },
+      "-1128,317": {
+        "claimed": true,
+        "price": 12800,
+        "id": "1245"
+      },
+      "-1026,244": {
+        "claimed": false,
+        "price": 12800,
+        "id": "1246"
+      },
+      "655,-564": {
+        "claimed": false,
+        "price": 9700,
+        "id": "1247"
+      },
+      "683,-601": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1248"
+      },
+      "667,-640": {
+        "claimed": false,
+        "price": 11600,
+        "id": "1249"
+      },
+      "568,-592": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1250"
+      },
+      "715,-584": {
+        "claimed": false,
+        "price": 9800,
+        "id": "1251"
+      },
+      "549,-549": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1252"
+      },
+      "744,-629": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1253"
+      },
+      "721,-663": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1254"
+      },
+      "236,-1229": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1255"
+      },
+      "264,-1188": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1256"
+      },
+      "206,-1187": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1257"
+      },
+      "184,-1217": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1258"
+      },
+      "262,-1144": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1259"
+      },
+      "209,-1130": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1260"
+      },
+      "167,-1166": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1261"
+      },
+      "287,-1106": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1262"
+      },
+      "176,-1114": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1263"
+      },
+      "519,785": {
+        "claimed": true,
+        "price": 30900,
+        "id": "1264"
+      },
+      "568,778": {
+        "claimed": true,
+        "price": 27200,
+        "id": "1265"
+      },
+      "556,831": {
+        "claimed": true,
+        "price": 29900,
+        "id": "1266"
+      },
+      "599,799": {
+        "claimed": true,
+        "price": 28500,
+        "id": "1267"
+      },
+      "550,736": {
+        "claimed": true,
+        "price": 27300,
+        "id": "1268"
+      },
+      "592,840": {
+        "claimed": true,
+        "price": 33200,
+        "id": "1269"
+      },
+      "508,858": {
+        "claimed": true,
+        "price": 36800,
+        "id": "1270"
+      },
+      "595,746": {
+        "claimed": false,
+        "price": 30700,
+        "id": "1271"
+      },
+      "1178,-219": {
+        "claimed": false,
+        "price": 9700,
+        "id": "1272"
+      },
+      "1122,-262": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1273"
+      },
+      "1130,-196": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1274"
+      },
+      "1167,-298": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1275"
+      },
+      "1167,-168": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1276"
+      },
+      "1096,-229": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1277"
+      },
+      "1116,-299": {
+        "claimed": false,
+        "price": 8800,
+        "id": "1278"
+      },
+      "1209,-178": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1279"
+      },
+      "47,-1120": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1280"
+      },
+      "47,-1055": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1281"
+      },
+      "91,-1084": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1282"
+      },
+      "86,-1147": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1283"
+      },
+      "87,-1037": {
+        "claimed": false,
+        "price": 10400,
+        "id": "1284"
+      },
+      "124,-1096": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1285"
+      },
+      "135,-1060": {
+        "claimed": false,
+        "price": 10000,
+        "id": "1286"
+      },
+      "44,-1008": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1287"
+      },
+      "-833,433": {
+        "claimed": false,
+        "price": 20700,
+        "id": "1288"
+      },
+      "-791,397": {
+        "claimed": false,
+        "price": 19200,
+        "id": "1289"
+      },
+      "-835,378": {
+        "claimed": false,
+        "price": 16200,
+        "id": "1290"
+      },
+      "-773,436": {
+        "claimed": false,
+        "price": 20200,
+        "id": "1291"
+      },
+      "-807,463": {
+        "claimed": false,
+        "price": 18300,
+        "id": "1292"
+      },
+      "-881,359": {
+        "claimed": false,
+        "price": 15700,
+        "id": "1293"
+      },
+      "-739,424": {
+        "claimed": false,
+        "price": 18900,
+        "id": "1294"
+      },
+      "-665,-696": {
+        "claimed": false,
+        "price": 11600,
+        "id": "1295"
+      },
+      "-657,-755": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1296"
+      },
+      "-635,-715": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1297"
+      },
+      "-719,-670": {
+        "claimed": false,
+        "price": 10500,
+        "id": "1298"
+      },
+      "-744,-640": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1299"
+      },
+      "850,-691": {
+        "claimed": false,
+        "price": 12600,
+        "id": "1300"
+      },
+      "801,-704": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1301"
+      },
+      "823,-661": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1302"
+      },
+      "-406,-823": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1303"
+      },
+      "-407,-772": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1304"
+      },
+      "-444,-766": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1305"
+      },
+      "-444,-812": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1306"
+      },
+      "-373,-777": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1307"
+      },
+      "-486,-807": {
+        "claimed": false,
+        "price": 10300,
+        "id": "1308"
+      },
+      "-1300,324": {
+        "claimed": false,
+        "price": 12500,
+        "id": "1309"
+      },
+      "-1249,309": {
+        "claimed": false,
+        "price": 13700,
+        "id": "1310"
+      },
+      "-1445,180": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1311"
+      },
+      "-1477,120": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1312"
+      },
+      "-1438,146": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1313"
+      },
+      "-1432,221": {
+        "claimed": false,
+        "price": 10000,
+        "id": "1314"
+      },
+      "-1436,101": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1315"
+      },
+      "-346,-259": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1316"
+      },
+      "-305,-245": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1317"
+      },
+      "1093,-437": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1318"
+      },
+      "1058,-476": {
+        "claimed": false,
+        "price": 11800,
+        "id": "1319"
+      },
+      "1141,-458": {
+        "claimed": false,
+        "price": 11300,
+        "id": "1320"
+      },
+      "1124,-403": {
+        "claimed": false,
+        "price": 11800,
+        "id": "1321"
+      },
+      "-1203,-490": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1322"
+      },
+      "-1199,-438": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1323"
+      },
+      "-1246,-485": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1324"
+      },
+      "-1177,-407": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1325"
+      },
+      "-1475,-292": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1326"
+      },
+      "-1517,-275": {
+        "claimed": false,
+        "price": 10700,
+        "id": "1327"
+      },
+      "-1546,-240": {
+        "claimed": false,
+        "price": 11200,
+        "id": "1328"
+      },
+      "-1431,-303": {
+        "claimed": false,
+        "price": 10000,
+        "id": "1329"
+      },
+      "1220,73": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1330"
+      },
+      "1196,22": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1331"
+      },
+      "1244,28": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1332"
+      },
+      "1185,75": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1333"
+      },
+      "1588,404": {
+        "claimed": false,
+        "price": 15400,
+        "id": "1334"
+      },
+      "1624,430": {
+        "claimed": false,
+        "price": 13100,
+        "id": "1335"
+      },
+      "1608,354": {
+        "claimed": false,
+        "price": 12700,
+        "id": "1336"
+      },
+      "1570,372": {
+        "claimed": false,
+        "price": 15100,
+        "id": "1337"
+      },
+      "912,-124": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1338"
+      },
+      "891,-176": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1339"
+      },
+      "934,-175": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1340"
+      },
+      "853,-151": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1341"
+      },
+      "1304,-256": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1342"
+      },
+      "1333,-304": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1343"
+      },
+      "1333,-215": {
+        "claimed": false,
+        "price": 12600,
+        "id": "1344"
+      },
+      "249,-1017": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1345"
+      },
+      "281,-983": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1346"
+      },
+      "294,-1044": {
+        "claimed": false,
+        "price": 9300,
+        "id": "1347"
+      },
+      "1509,206": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1348"
+      },
+      "1445,223": {
+        "claimed": false,
+        "price": 10600,
+        "id": "1349"
+      },
+      "1536,251": {
+        "claimed": false,
+        "price": 12400,
+        "id": "1350"
+      },
+      "922,467": {
+        "claimed": false,
+        "price": 15000,
+        "id": "1351"
+      },
+      "935,508": {
+        "claimed": false,
+        "price": 17900,
+        "id": "1352"
+      },
+      "983,503": {
+        "claimed": false,
+        "price": 16400,
+        "id": "1353"
+      },
+      "276,-11": {
+        "claimed": false,
+        "price": 12700,
+        "id": "1354"
+      },
+      "247,23": {
+        "claimed": false,
+        "price": 12200,
+        "id": "1355"
+      },
+      "312,-16": {
+        "claimed": false,
+        "price": 13300,
+        "id": "1356"
+      },
+      "-840,-146": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1357"
+      },
+      "-897,-147": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1358"
+      },
+      "-861,-117": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1359"
+      },
+      "836,368": {
+        "claimed": false,
+        "price": 12500,
+        "id": "1360"
+      },
+      "815,315": {
+        "claimed": false,
+        "price": 12800,
+        "id": "1361"
+      },
+      "783,341": {
+        "claimed": false,
+        "price": 12700,
+        "id": "1362"
+      },
+      "370,421": {
+        "claimed": false,
+        "price": 18000,
+        "id": "1363"
+      },
+      "423,411": {
+        "claimed": false,
+        "price": 17500,
+        "id": "1364"
+      },
+      "-1304,-174": {
+        "claimed": false,
+        "price": 6300,
+        "id": "1365"
+      },
+      "-1334,-141": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1366"
+      },
+      "640,-173": {
+        "claimed": false,
+        "price": 11000,
+        "id": "1367"
+      },
+      "691,-165": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1368"
+      },
+      "-869,-462": {
+        "claimed": false,
+        "price": 12000,
+        "id": "1369"
+      },
+      "429,-1029": {
+        "claimed": false,
+        "price": 11300,
+        "id": "1370"
+      },
+      "-602,722": {
+        "claimed": false,
+        "price": 27500,
+        "id": "1371"
+      },
+      "-160,-812": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1372"
+      },
+      "-305,-858": {
+        "claimed": false,
+        "price": 9300,
+        "id": "1373"
+      },
+      "-1473,-200": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1374"
+      },
+      "238,-1092": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1375"
+      },
+      "132,-1197": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1376"
+      },
+      "478,832": {
+        "claimed": true,
+        "price": 37100,
+        "id": "1377"
+      },
+      "592,881": {
+        "claimed": true,
+        "price": 34500,
+        "id": "1378"
+      },
+      "1112,-159": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1379"
+      },
+      "1064,-210": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1380"
+      },
+      "-7,-1022": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1381"
+      },
+      "127,-1150": {
+        "claimed": false,
+        "price": 9700,
+        "id": "1382"
+      },
+      "-790,491": {
+        "claimed": false,
+        "price": 19100,
+        "id": "1383"
+      },
+      "-749,474": {
+        "claimed": false,
+        "price": 20300,
+        "id": "1384"
+      },
+      "-484,-759": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1385"
+      },
+      "-335,-780": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1386"
+      },
+      "-622,-776": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1387"
+      },
+      "-598,-734": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1388"
+      },
+      "1160,-425": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1389"
+      },
+      "-1127,-422": {
+        "claimed": false,
+        "price": 11900,
+        "id": "1390"
+      },
+      "-1252,-518": {
+        "claimed": false,
+        "price": 12200,
+        "id": "1391"
+      },
+      "1159,37": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1392"
+      },
+      "1255,98": {
+        "claimed": false,
+        "price": 6900,
+        "id": "1393"
+      },
+      "1583,326": {
+        "claimed": false,
+        "price": 13300,
+        "id": "1394"
+      },
+      "1525,380": {
+        "claimed": false,
+        "price": 12100,
+        "id": "1395"
+      },
+      "826,-185": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1396"
+      },
+      "816,-132": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1397"
+      },
+      "1300,-202": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1398"
+      },
+      "1274,-234": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1399"
+      },
+      "244,-969": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1400"
+      },
+      "323,-979": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1401"
+      },
+      "1485,167": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1402"
+      },
+      "1442,175": {
+        "claimed": false,
+        "price": 11700,
+        "id": "1403"
+      },
+      "349,1": {
+        "claimed": true,
+        "price": 11000,
+        "id": "1404"
+      },
+      "-823,-196": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1405"
+      },
+      "-910,-100": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1406"
+      },
+      "761,302": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1407"
+      },
+      "-1288,-124": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1408"
+      },
+      "-1260,-177": {
+        "claimed": false,
+        "price": 6300,
+        "id": "1409"
+      },
+      "591,-217": {
+        "claimed": false,
+        "price": 11800,
+        "id": "1410"
+      },
+      "-904,-450": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1411"
+      },
+      "-880,-513": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1412"
+      },
+      "374,-1052": {
+        "claimed": false,
+        "price": 10900,
+        "id": "1413"
+      },
+      "379,-1004": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1414"
+      },
+      "-618,759": {
+        "claimed": false,
+        "price": 26200,
+        "id": "1415"
+      },
+      "-280,-821": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1416"
+      },
+      "-347,-931": {
+        "claimed": false,
+        "price": 9300,
+        "id": "1417"
+      },
+      "-1546,-194": {
+        "claimed": false,
+        "price": 10700,
+        "id": "1418"
+      },
+      "638,782": {
+        "claimed": true,
+        "price": 31900,
+        "id": "1419"
+      },
+      "484,888": {
+        "claimed": true,
+        "price": 42300,
+        "id": "1420"
+      },
+      "1237,-199": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1421"
+      },
+      "1070,-154": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1422"
+      },
+      "109,-1003": {
+        "claimed": false,
+        "price": 9800,
+        "id": "1423"
+      },
+      "144,-1023": {
+        "claimed": false,
+        "price": 8800,
+        "id": "1424"
+      },
+      "-719,457": {
+        "claimed": false,
+        "price": 20700,
+        "id": "1425"
+      },
+      "-342,-834": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1426"
+      },
+      "-519,-795": {
+        "claimed": false,
+        "price": 10000,
+        "id": "1427"
+      },
+      "-654,-810": {
+        "claimed": false,
+        "price": 10500,
+        "id": "1428"
+      },
+      "-1239,-405": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1429"
+      },
+      "-1281,-462": {
+        "claimed": false,
+        "price": 9300,
+        "id": "1430"
+      },
+      "1203,117": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1431"
+      },
+      "1277,50": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1432"
+      },
+      "1609,304": {
+        "claimed": false,
+        "price": 15200,
+        "id": "1433"
+      },
+      "1587,487": {
+        "claimed": false,
+        "price": 16500,
+        "id": "1434"
+      },
+      "987,-172": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1435"
+      },
+      "946,-134": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1436"
+      },
+      "343,-1035": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1437"
+      },
+      "204,-1026": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1438"
+      },
+      "1545,192": {
+        "claimed": false,
+        "price": 11700,
+        "id": "1439"
+      },
+      "1468,280": {
+        "claimed": false,
+        "price": 13100,
+        "id": "1440"
+      },
+      "-828,-95": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1441"
+      },
+      "-792,-117": {
+        "claimed": false,
+        "price": 7200,
+        "id": "1442"
+      },
+      "752,400": {
+        "claimed": false,
+        "price": 15900,
+        "id": "1443"
+      },
+      "-1250,-133": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1444"
+      },
+      "-1309,-222": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1445"
+      },
+      "-883,-410": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1446"
+      },
+      "-937,-421": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1447"
+      },
+      "441,-982": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1448"
+      },
+      "-94,-817": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1449"
+      },
+      "-220,-791": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1450"
+      },
+      "641,849": {
+        "claimed": true,
+        "price": 29200,
+        "id": "1451"
+      },
+      "523,905": {
+        "claimed": true,
+        "price": 38300,
+        "id": "1452"
+      },
+      "1121,-345": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1453"
+      },
+      "1145,-117": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1454"
+      },
+      "3,-986": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1455"
+      },
+      "174,-1075": {
+        "claimed": false,
+        "price": 7200,
+        "id": "1456"
+      },
+      "-754,390": {
+        "claimed": false,
+        "price": 18100,
+        "id": "1457"
+      },
+      "-348,-872": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1458"
+      },
+      "-476,-895": {
+        "claimed": false,
+        "price": 12100,
+        "id": "1459"
+      },
+      "-1090,-413": {
+        "claimed": false,
+        "price": 10500,
+        "id": "1460"
+      },
+      "1146,84": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1461"
+      },
+      "1157,124": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1462"
+      },
+      "1527,336": {
+        "claimed": false,
+        "price": 14200,
+        "id": "1463"
+      },
+      "966,-206": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1464"
+      },
+      "273,-934": {
+        "claimed": false,
+        "price": 8200,
+        "id": "1465"
+      },
+      "211,-1063": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1466"
+      },
+      "1503,292": {
+        "claimed": false,
+        "price": 12500,
+        "id": "1467"
+      },
+      "1415,251": {
+        "claimed": false,
+        "price": 10300,
+        "id": "1468"
+      },
+      "276,307": {
+        "claimed": false,
+        "price": 19300,
+        "id": "1469"
+      },
+      "14,795": {
+        "claimed": true,
+        "price": 40100,
+        "id": "1470"
+      },
+      "459,-858": {
+        "claimed": false,
+        "price": 12900,
+        "id": "1471"
+      },
+      "-448,739": {
+        "claimed": true,
+        "price": 34600,
+        "id": "1472"
+      },
+      "632,404": {
+        "claimed": false,
+        "price": 17000,
+        "id": "1473"
+      },
+      "432,875": {
+        "claimed": true,
+        "price": 42000,
+        "id": "1474"
+      },
+      "1315,100": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1475"
+      },
+      "707,431": {
+        "claimed": false,
+        "price": 19100,
+        "id": "1476"
+      },
+      "-1328,-406": {
+        "claimed": false,
+        "price": 14100,
+        "id": "1477"
+      },
+      "1426,305": {
+        "claimed": false,
+        "price": 15500,
+        "id": "1478"
+      },
+      "-1044,-414": {
+        "claimed": false,
+        "price": 12900,
+        "id": "1479"
+      },
+      "419,-932": {
+        "claimed": false,
+        "price": 13500,
+        "id": "1480"
+      },
+      "-931,-30": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1481"
+      },
+      "-1359,-339": {
+        "claimed": false,
+        "price": 11900,
+        "id": "1482"
+      },
+      "472,508": {
+        "claimed": false,
+        "price": 20500,
+        "id": "1483"
+      },
+      "391,921": {
+        "claimed": true,
+        "price": 45600,
+        "id": "1484"
+      },
+      "-648,713": {
+        "claimed": false,
+        "price": 22900,
+        "id": "1485"
+      },
+      "-1404,358": {
+        "claimed": false,
+        "price": 16800,
+        "id": "1486"
+      },
+      "-3495,1948": {
+        "claimed": false,
+        "price": 40200,
+        "id": "1487"
+      },
+      "-3475,1910": {
+        "claimed": false,
+        "price": 38900,
+        "id": "1488"
+      },
+      "-3349,1928": {
+        "claimed": false,
+        "price": 35600,
+        "id": "1489"
+      },
+      "-3307,1931": {
+        "claimed": false,
+        "price": 44600,
+        "id": "1490"
+      },
+      "-3068,1952": {
+        "claimed": true,
+        "price": 38600,
+        "id": "1491"
+      },
+      "-3334,1618": {
+        "claimed": false,
+        "price": 35700,
+        "id": "1492"
+      },
+      "3339,2727": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1493"
+      },
+      "3337,2661": {
+        "claimed": false,
+        "price": 6700,
+        "id": "1494"
+      },
+      "3390,2718": {
+        "claimed": true,
+        "price": 6000,
+        "id": "1495"
+      },
+      "3313,2752": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1496"
+      },
+      "3402,2752": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1497"
+      },
+      "3361,2772": {
+        "claimed": false,
+        "price": 7100,
+        "id": "1498"
+      },
+      "3440,2710": {
+        "claimed": false,
+        "price": 7000,
+        "id": "1499"
+      },
+      "3440,2743": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1500"
+      },
+      "3324,2791": {
+        "claimed": false,
+        "price": 6700,
+        "id": "1501"
+      },
+      "3473,2700": {
+        "claimed": false,
+        "price": 6100,
+        "id": "1502"
+      },
+      "3487,2751": {
+        "claimed": false,
+        "price": 6600,
+        "id": "1503"
+      },
+      "3453,2819": {
+        "claimed": false,
+        "price": 6000,
+        "id": "1504"
+      },
+      "3522,2704": {
+        "claimed": false,
+        "price": 6600,
+        "id": "1505"
+      },
+      "3277,2761": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1506"
+      },
+      "3014,2967": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1507"
+      },
+      "2981,3016": {
+        "claimed": false,
+        "price": 10300,
+        "id": "1508"
+      },
+      "2970,2935": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1509"
+      },
+      "2940,2961": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1510"
+      },
+      "3025,3031": {
+        "claimed": false,
+        "price": 10400,
+        "id": "1511"
+      },
+      "2943,2908": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1512"
+      },
+      "3063,2986": {
+        "claimed": false,
+        "price": 7800,
+        "id": "1513"
+      },
+      "2908,2936": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1514"
+      },
+      "2981,2881": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1515"
+      },
+      "3059,2908": {
+        "claimed": false,
+        "price": 8400,
+        "id": "1516"
+      },
+      "3059,3049": {
+        "claimed": false,
+        "price": 10000,
+        "id": "1517"
+      },
+      "3092,2939": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1518"
+      },
+      "2877,2916": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1519"
+      },
+      "2947,2862": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1520"
+      },
+      "3101,3000": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1521"
+      },
+      "3041,2870": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1522"
+      },
+      "2910,2873": {
+        "claimed": false,
+        "price": 9400,
+        "id": "1523"
+      },
+      "3009,2838": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1524"
+      },
+      "3126,2968": {
+        "claimed": false,
+        "price": 7400,
+        "id": "1525"
+      },
+      "2972,2817": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1526"
+      },
+      "2850,2898": {
+        "claimed": false,
+        "price": 8900,
+        "id": "1527"
+      },
+      "3096,3058": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1528"
+      },
+      "3045,2828": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1529"
+      },
+      "3130,3030": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1530"
+      },
+      "2870,2853": {
+        "claimed": false,
+        "price": 8600,
+        "id": "1531"
+      },
+      "2937,2814": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1532"
+      },
+      "3427,2387": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1533"
+      },
+      "3361,2369": {
+        "claimed": true,
+        "price": 8600,
+        "id": "1534"
+      },
+      "3438,2346": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1535"
+      },
+      "3393,2426": {
+        "claimed": false,
+        "price": 9100,
+        "id": "1536"
+      },
+      "3357,2411": {
+        "claimed": false,
+        "price": 8800,
+        "id": "1537"
+      },
+      "3311,2377": {
+        "claimed": true,
+        "price": 9800,
+        "id": "1538"
+      },
+      "3314,2419": {
+        "claimed": true,
+        "price": 10400,
+        "id": "1539"
+      },
+      "3412,2470": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1540"
+      },
+      "3444,2425": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1541"
+      },
+      "3478,2456": {
+        "claimed": false,
+        "price": 8300,
+        "id": "1542"
+      },
+      "3363,2477": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1543"
+      },
+      "3498,2346": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1544"
+      },
+      "3527,2370": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1545"
+      },
+      "3532,2324": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1546"
+      },
+      "3276,2442": {
+        "claimed": true,
+        "price": 10100,
+        "id": "1547"
+      },
+      "3452,2484": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1548"
+      },
+      "3390,2510": {
+        "claimed": true,
+        "price": 7400,
+        "id": "1549"
+      },
+      "3331,2493": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1550"
+      },
+      "4126,2977": {
+        "claimed": false,
+        "price": 5800,
+        "id": "1551"
+      },
+      "4066,2965": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1552"
+      },
+      "4144,3017": {
+        "claimed": false,
+        "price": 5600,
+        "id": "1553"
+      },
+      "4070,2887": {
+        "claimed": false,
+        "price": 5100,
+        "id": "1554"
+      },
+      "4105,3050": {
+        "claimed": false,
+        "price": 5500,
+        "id": "1555"
+      },
+      "4032,2984": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1556"
+      },
+      "4026,2908": {
+        "claimed": false,
+        "price": 5400,
+        "id": "1557"
+      },
+      "4061,3028": {
+        "claimed": false,
+        "price": 5400,
+        "id": "1558"
+      },
+      "4218,3020": {
+        "claimed": false,
+        "price": 7200,
+        "id": "1559"
+      },
+      "4022,2946": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1560"
+      },
+      "4082,2838": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1561"
+      },
+      "3763,2510": {
+        "claimed": false,
+        "price": 5500,
+        "id": "1562"
+      },
+      "3718,2494": {
+        "claimed": false,
+        "price": 5500,
+        "id": "1563"
+      },
+      "3697,2459": {
+        "claimed": false,
+        "price": 6200,
+        "id": "1564"
+      },
+      "3695,2535": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1565"
+      },
+      "3714,2417": {
+        "claimed": true,
+        "price": 5400,
+        "id": "1566"
+      },
+      "3741,2560": {
+        "claimed": false,
+        "price": 6200,
+        "id": "1567"
+      },
+      "3664,2487": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1568"
+      },
+      "3661,2433": {
+        "claimed": false,
+        "price": 6700,
+        "id": "1569"
+      },
+      "3656,2528": {
+        "claimed": false,
+        "price": 5800,
+        "id": "1570"
+      },
+      "3940,3211": {
+        "claimed": false,
+        "price": 5700,
+        "id": "1571"
+      },
+      "3902,3197": {
+        "claimed": false,
+        "price": 5900,
+        "id": "1572"
+      },
+      "3923,3156": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1573"
+      },
+      "3972,3170": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1574"
+      },
+      "3980,3210": {
+        "claimed": false,
+        "price": 6900,
+        "id": "1575"
+      },
+      "3898,3237": {
+        "claimed": false,
+        "price": 6200,
+        "id": "1576"
+      },
+      "3948,3123": {
+        "claimed": false,
+        "price": 5900,
+        "id": "1577"
+      },
+      "3992,3137": {
+        "claimed": false,
+        "price": 6100,
+        "id": "1578"
+      },
+      "3808,2278": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1579"
+      },
+      "3823,2230": {
+        "claimed": false,
+        "price": 6300,
+        "id": "1580"
+      },
+      "3777,2227": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1581"
+      },
+      "3763,2271": {
+        "claimed": false,
+        "price": 6900,
+        "id": "1582"
+      },
+      "3808,2190": {
+        "claimed": false,
+        "price": 7500,
+        "id": "1583"
+      },
+      "3766,2191": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1584"
+      },
+      "3741,2229": {
+        "claimed": false,
+        "price": 6300,
+        "id": "1585"
+      },
+      "2763,2832": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1586"
+      },
+      "2806,2804": {
+        "claimed": false,
+        "price": 11200,
+        "id": "1587"
+      },
+      "2757,2771": {
+        "claimed": false,
+        "price": 11100,
+        "id": "1588"
+      },
+      "2794,2849": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1589"
+      },
+      "2784,2743": {
+        "claimed": false,
+        "price": 11000,
+        "id": "1590"
+      },
+      "2829,2776": {
+        "claimed": false,
+        "price": 11400,
+        "id": "1591"
+      },
+      "3416,3172": {
+        "claimed": false,
+        "price": 8500,
+        "id": "1592"
+      },
+      "3385,3119": {
+        "claimed": false,
+        "price": 7700,
+        "id": "1593"
+      },
+      "3348,3144": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1594"
+      },
+      "3422,3112": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1595"
+      },
+      "3458,3155": {
+        "claimed": false,
+        "price": 8200,
+        "id": "1596"
+      },
+      "3349,3087": {
+        "claimed": false,
+        "price": 7900,
+        "id": "1597"
+      },
+      "3594,2979": {
+        "claimed": false,
+        "price": 5500,
+        "id": "1598"
+      },
+      "3647,2952": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1599"
+      },
+      "3649,3009": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1600"
+      },
+      "3679,2980": {
+        "claimed": false,
+        "price": 5200,
+        "id": "1601"
+      },
+      "3654,2896": {
+        "claimed": false,
+        "price": 5500,
+        "id": "1602"
+      },
+      "3567,3005": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1603"
+      },
+      "3551,2175": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1604"
+      },
+      "3558,2136": {
+        "claimed": false,
+        "price": 9500,
+        "id": "1605"
+      },
+      "3591,2194": {
+        "claimed": false,
+        "price": 8100,
+        "id": "1606"
+      },
+      "3627,2155": {
+        "claimed": false,
+        "price": 8700,
+        "id": "1607"
+      },
+      "3563,2099": {
+        "claimed": false,
+        "price": 11700,
+        "id": "1608"
+      },
+      "4514,2797": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1609"
+      },
+      "4478,2828": {
+        "claimed": false,
+        "price": 6700,
+        "id": "1610"
+      },
+      "4475,2775": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1611"
+      },
+      "4519,2760": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1612"
+      },
+      "4510,2840": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1613"
+      },
+      "3704,1966": {
+        "claimed": false,
+        "price": 9900,
+        "id": "1614"
+      },
+      "3747,1989": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1615"
+      },
+      "3694,1999": {
+        "claimed": false,
+        "price": 11600,
+        "id": "1616"
+      },
+      "3725,2027": {
+        "claimed": false,
+        "price": 9600,
+        "id": "1617"
+      },
+      "2463,2751": {
+        "claimed": false,
+        "price": 10100,
+        "id": "1618"
+      },
+      "2477,2788": {
+        "claimed": false,
+        "price": 12300,
+        "id": "1619"
+      },
+      "2517,2749": {
+        "claimed": false,
+        "price": 10900,
+        "id": "1620"
+      },
+      "4242,2994": {
+        "claimed": false,
+        "price": 6100,
+        "id": "1621"
+      },
+      "4170,3058": {
+        "claimed": false,
+        "price": 6800,
+        "id": "1622"
+      },
+      "3637,2461": {
+        "claimed": false,
+        "price": 6100,
+        "id": "1623"
+      },
+      "4015,3179": {
+        "claimed": false,
+        "price": 6100,
+        "id": "1624"
+      },
+      "3899,3117": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1625"
+      },
+      "3804,2152": {
+        "claimed": false,
+        "price": 9000,
+        "id": "1626"
+      },
+      "3713,2280": {
+        "claimed": false,
+        "price": 6000,
+        "id": "1627"
+      },
+      "2714,2767": {
+        "claimed": false,
+        "price": 11900,
+        "id": "1628"
+      },
+      "2841,2829": {
+        "claimed": false,
+        "price": 10300,
+        "id": "1629"
+      },
+      "3463,3106": {
+        "claimed": false,
+        "price": 7600,
+        "id": "1630"
+      },
+      "3315,3119": {
+        "claimed": false,
+        "price": 9200,
+        "id": "1631"
+      },
+      "3689,2937": {
+        "claimed": false,
+        "price": 5300,
+        "id": "1632"
+      },
+      "3629,3041": {
+        "claimed": false,
+        "price": 5000,
+        "id": "1633"
+      },
+      "3516,2127": {
+        "claimed": false,
+        "price": 11700,
+        "id": "1634"
+      },
+      "3645,2193": {
+        "claimed": false,
+        "price": 8000,
+        "id": "1635"
+      },
+      "4437,2798": {
+        "claimed": false,
+        "price": 5600,
+        "id": "1636"
+      },
+      "4558,2798": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1637"
+      },
+      "3771,2031": {
+        "claimed": false,
+        "price": 10800,
+        "id": "1638"
+      },
+      "3793,1986": {
+        "claimed": false,
+        "price": 11500,
+        "id": "1639"
+      },
+      "2518,2800": {
+        "claimed": false,
+        "price": 12300,
+        "id": "1640"
+      },
+      "2560,2797": {
+        "claimed": false,
+        "price": 11900,
+        "id": "1641"
+      },
+      "4027,2871": {
+        "claimed": false,
+        "price": 5600,
+        "id": "1642"
+      },
+      "3969,3245": {
+        "claimed": false,
+        "price": 6500,
+        "id": "1643"
+      },
+      "3869,3154": {
+        "claimed": false,
+        "price": 5500,
+        "id": "1644"
+      },
+      "3884,2198": {
+        "claimed": false,
+        "price": 6700,
+        "id": "1645"
+      },
+      "3698,2233": {
+        "claimed": false,
+        "price": 6400,
+        "id": "1646"
+      },
+      "3009,2590": {
+        "claimed": true,
+        "price": 12600,
+        "id": "1647"
+      },
+      "2551,2392": {
+        "claimed": true,
+        "price": 17500,
+        "id": "1648"
+      },
+      "3749,3088": {
+        "claimed": false,
+        "price": 7300,
+        "id": "1649"
+      },
+      "3506,3138": {
+        "claimed": false,
+        "price": 10200,
+        "id": "1650"
+      },
+      "5105,-572": {
+        "claimed": false,
+        "price": 39800,
+        "id": "1651"
+      },
+      "5071,-598": {
+        "claimed": false,
+        "price": 41600,
+        "id": "1652"
+      },
+      "5033,-583": {
+        "claimed": false,
+        "price": 39100,
+        "id": "1653"
+      },
+      "5119,-611": {
+        "claimed": false,
+        "price": 42400,
+        "id": "1654"
+      },
+      "5074,-637": {
+        "claimed": false,
+        "price": 34800,
+        "id": "1655"
+      },
+      "5054,-546": {
+        "claimed": false,
+        "price": 38200,
+        "id": "1656"
+      },
+      "5010,-614": {
+        "claimed": false,
+        "price": 36200,
+        "id": "1657"
+      },
+      "5122,-650": {
+        "claimed": false,
+        "price": 42300,
+        "id": "1658"
+      },
+      "-1318,-3170": {
+        "claimed": false,
+        "price": 26100,
+        "id": "1659"
+      },
+      "-1359,-3159": {
+        "claimed": false,
+        "price": 29600,
+        "id": "1660"
+      },
+      "-1169,-3061": {
+        "claimed": false,
+        "price": 25600,
+        "id": "1661"
+      },
+      "-1111,-3091": {
+        "claimed": false,
+        "price": 27800,
+        "id": "1662"
+      },
+      "-1164,-3108": {
+        "claimed": false,
+        "price": 31800,
+        "id": "1663"
+      },
+      "-1067,-3090": {
+        "claimed": false,
+        "price": 32000,
+        "id": "1664"
+      },
+      "-2306,-3561": {
+        "claimed": false,
+        "price": 25500,
+        "id": "1665"
+      },
+      "-2355,-3551": {
+        "claimed": false,
+        "price": 22600,
+        "id": "1666"
+      },
+      "-2332,-3595": {
+        "claimed": false,
+        "price": 23400,
+        "id": "1667"
+      },
+      "-2460,-3704": {
+        "claimed": false,
+        "price": 22000,
+        "id": "1668"
+      },
+      "-2493,-3662": {
+        "claimed": false,
+        "price": 22300,
+        "id": "1669"
+      },
+      "-2461,-3746": {
+        "claimed": false,
+        "price": 24300,
+        "id": "1670"
+      },
+      "-216,-3521": {
+        "claimed": false,
+        "price": 25000,
+        "id": "1671"
+      },
+      "-213,-3585": {
+        "claimed": false,
+        "price": 26300,
+        "id": "1672"
+      },
+      "-1196,-3122": {
+        "claimed": false,
+        "price": 28800,
+        "id": "1673"
+      },
+      "-2269,-3573": {
+        "claimed": false,
+        "price": 24100,
+        "id": "1674"
+      },
+      "-2379,-3581": {
+        "claimed": false,
+        "price": 27100,
+        "id": "1675"
+      },
+      "-3965,-1613": {
+        "claimed": false,
+        "price": 44100,
+        "id": "1676"
+      },
+      "-3981,-1574": {
+        "claimed": false,
+        "price": 50000,
+        "id": "1677"
+      },
+      "-4158,-1508": {
+        "claimed": false,
+        "price": 48500,
+        "id": "1678"
+      },
+      "-4021,-1592": {
+        "claimed": false,
+        "price": 50000,
+        "id": "1679"
+      },
+      "-3952,-1652": {
+        "claimed": true,
+        "price": 50000,
+        "id": "1680"
+      },
+      "2424,-2946": {
+        "claimed": true,
+        "price": 50000,
+        "id": "1681"
+      },
+      "2422,-3008": {
+        "claimed": true,
+        "price": 48900,
+        "id": "1682"
       }
     }
   }

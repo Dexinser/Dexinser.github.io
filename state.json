@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798509998039,
-  "serverNow": 1798509998.0389059,
+  "syncedAt": 1798510363369,
+  "serverNow": 1798510363.368537,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -376,15 +376,15 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 65,
-    "sailing": 2,
+    "anchored": 63,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
-        "total": 43,
-        "anchored": 42,
-        "sailing": 1,
+        "total": 44,
+        "anchored": 40,
+        "sailing": 4,
         "byType": {
-          "vesper": 15,
+          "vesper": 16,
           "tenma": 21,
           "bette": 6,
           "serein": 1
@@ -418,12 +418,11 @@
         }
       },
       "narondo": {
-        "total": 4,
+        "total": 3,
         "anchored": 3,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "tenma": 3,
-          "vesper": 1
+          "tenma": 3
         }
       },
       "tol-lome": {
@@ -36341,11 +36340,20 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 2,
+          "soldCount": 35,
           "oldestSoldAt": 1798509062,
-          "newestSoldAt": 1798509064,
+          "newestSoldAt": 1798510105,
           "shelfGroups": {
-            "e2": 2
+            "e2": 2,
+            "wb4": 4,
+            "wb3": 4,
+            "wb2": 4,
+            "wb1": 4,
+            "w4": 4,
+            "w3": 4,
+            "w2": 4,
+            "w1": 4,
+            "eb3": 1
           }
         }
       }

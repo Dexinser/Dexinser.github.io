@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798548187395,
-  "serverNow": 1798548187.3946443,
+  "syncedAt": 1798548551652,
+  "serverNow": 1798548551.6519225,
   "mineMode": "dynamic-v0126",
   "mineCount": 6,
   "coveredTunnels": [
@@ -21,76 +21,14 @@
     "helkanore-t4"
   ],
   "ore": {},
-  "dynamicVeins": {
-    "aldanore-t4": [
-      {
-        "id": "aldanore-t4-vp2",
-        "tunnelId": "aldanore-t4",
-        "x": 371.24,
-        "y": 13.51,
-        "z": 838.06,
-        "yaw": -1.58,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      },
-      {
-        "id": "aldanore-t4-vp5",
-        "tunnelId": "aldanore-t4",
-        "x": 372.05,
-        "y": 13.28,
-        "z": 825.86,
-        "yaw": -1.69,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "fresh"
-      },
-      {
-        "id": "aldanore-t4-vp12",
-        "tunnelId": "aldanore-t4",
-        "x": 378.49,
-        "y": 12.6,
-        "z": 794.8,
-        "yaw": -1.64,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "aldanore-t4-vp15",
-        "tunnelId": "aldanore-t4",
-        "x": 384.26,
-        "y": 11.72,
-        "z": 783.45,
-        "yaw": 1.38,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "aldanore-t4-vp16",
-        "tunnelId": "aldanore-t4",
-        "x": 380.69,
-        "y": 11.67,
-        "z": 778.69,
-        "yaw": -1.76,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      }
-    ]
-  },
+  "dynamicVeins": {},
   "dynamicVeinStats": {
-    "total": 5,
+    "total": 0,
     "active": 0,
-    "depleted": 5,
-    "soon": 2,
-    "tunnelsCovered": 1,
-    "byStage": {
-      "bare": 2,
-      "fresh": 1,
-      "soon": 2
-    }
+    "depleted": 0,
+    "soon": 0,
+    "tunnelsCovered": 0,
+    "byStage": {}
   },
   "structureSummary": {
     "signs": 0,
@@ -466,8 +404,8 @@
   },
   "boatSummary": {
     "total": 72,
-    "anchored": 69,
-    "sailing": 3,
+    "anchored": 68,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 51,
@@ -490,11 +428,11 @@
         }
       },
       "helkanore": {
-        "total": 4,
-        "anchored": 4,
+        "total": 3,
+        "anchored": 3,
         "sailing": 0,
         "byType": {
-          "vesper": 2,
+          "vesper": 1,
           "tenma": 2
         }
       },
@@ -508,19 +446,12 @@
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 4,
         "anchored": 1,
-        "sailing": 1,
+        "sailing": 3,
         "byType": {
-          "tenma": 2
-        }
-      },
-      "laiquahresta": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "tenma": 1
+          "vesper": 1,
+          "tenma": 3
         }
       },
       "narondo": {
@@ -36440,8 +36371,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798533849,
-          "newestSoldAt": 1798533865,
+          "oldestSoldAt": 1798548249,
+          "newestSoldAt": 1798548263,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

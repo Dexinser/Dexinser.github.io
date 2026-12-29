@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798532902350,
-  "serverNow": 1798532902.350231,
+  "syncedAt": 1798533264865,
+  "serverNow": 1798533264.8651175,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -404,16 +404,16 @@
   },
   "boatSummary": {
     "total": 70,
-    "anchored": 62,
-    "sailing": 8,
+    "anchored": 63,
+    "sailing": 7,
     "byIsland": {
       "aldanore": {
-        "total": 50,
+        "total": 49,
         "anchored": 46,
-        "sailing": 4,
+        "sailing": 3,
         "byType": {
           "vesper": 17,
-          "tenma": 26,
+          "tenma": 25,
           "bette": 6,
           "serein": 1
         }
@@ -428,11 +428,11 @@
         }
       },
       "anarnore": {
-        "total": 9,
-        "anchored": 9,
+        "total": 10,
+        "anchored": 10,
         "sailing": 0,
         "byType": {
-          "tenma": 6,
+          "tenma": 7,
           "vesper": 2,
           "bette": 1
         }
@@ -36285,7 +36285,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798533360,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152906",
@@ -36328,7 +36333,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798533360,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152906",

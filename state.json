@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798586719019,
-  "serverNow": 1798586719.018791,
+  "syncedAt": 1798587082870,
+  "serverNow": 1798587082.8695204,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -41,9 +41,9 @@
         "y": 13.49,
         "z": 842.26,
         "yaw": 1.49,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t4-vp3",
@@ -65,7 +65,7 @@
         "yaw": -1.88,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp15",
@@ -74,21 +74,22 @@
         "y": 11.72,
         "z": 783.45,
         "yaw": 1.38,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 2,
-    "depleted": 3,
+    "active": 0,
+    "depleted": 5,
     "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 2,
-      "soon": 1
+      "fresh": 3,
+      "soon": 1,
+      "bare": 1
     }
   },
   "structureSummary": {
@@ -481,8 +482,8 @@
   },
   "boatSummary": {
     "total": 73,
-    "anchored": 72,
-    "sailing": 1,
+    "anchored": 71,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
         "total": 51,
@@ -512,13 +513,13 @@
           "vesper": 1
         }
       },
-      "helkanore": {
+      "narondo": {
         "total": 6,
-        "anchored": 6,
-        "sailing": 0,
+        "anchored": 5,
+        "sailing": 1,
         "byType": {
-          "tenma": 3,
-          "vesper": 3
+          "tenma": 4,
+          "vesper": 2
         }
       },
       "open-sea": {
@@ -530,13 +531,13 @@
           "tenma": 1
         }
       },
-      "narondo": {
+      "helkanore": {
         "total": 5,
         "anchored": 5,
         "sailing": 0,
         "byType": {
-          "tenma": 3,
-          "vesper": 2
+          "vesper": 3,
+          "tenma": 2
         }
       }
     }

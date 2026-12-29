@@ -1,8 +1,8 @@
 {
-  "syncedAt": 1798519077222,
-  "serverNow": 1798519077.222441,
+  "syncedAt": 1798519441226,
+  "serverNow": 1798519441.2260883,
   "mineMode": "dynamic-v0126",
-  "mineCount": 16,
+  "mineCount": 0,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -65,7 +65,7 @@
         "yaw": -1.76,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp17",
@@ -88,7 +88,8 @@
     "tunnelsCovered": 1,
     "byStage": {
       "soon": 2,
-      "fresh": 3
+      "fresh": 2,
+      "bare": 1
     }
   },
   "structureSummary": {
@@ -456,13 +457,13 @@
   },
   "boatSummary": {
     "total": 68,
-    "anchored": 65,
-    "sailing": 3,
+    "anchored": 63,
+    "sailing": 5,
     "byIsland": {
       "aldanore": {
         "total": 48,
-        "anchored": 47,
-        "sailing": 1,
+        "anchored": 46,
+        "sailing": 2,
         "byType": {
           "vesper": 19,
           "tenma": 22,
@@ -472,8 +473,8 @@
       },
       "anarnore": {
         "total": 13,
-        "anchored": 13,
-        "sailing": 0,
+        "anchored": 12,
+        "sailing": 1,
         "byType": {
           "tenma": 9,
           "vesper": 3,
@@ -36337,15 +36338,6 @@
           "departures": [
             {
               "k": "1152897",
-              "depart": 1798519320,
-              "arrive": 1798519920,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": true,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152897",
               "depart": 1798520100,
               "arrive": 1798520700,
               "to": "anarnore",
@@ -36369,6 +36361,15 @@
               "to": "anarnore",
               "ship": "air-2",
               "grounded": true,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152899",
+              "depart": 1798522440,
+              "arrive": 1798523040,
+              "to": "anarnore",
+              "ship": "air-1",
+              "grounded": false,
               "island": "aldanore"
             }
           ]
@@ -36385,15 +36386,6 @@
           "departures": [
             {
               "k": "1152897",
-              "depart": 1798519320,
-              "arrive": 1798519920,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": true,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152897",
               "depart": 1798520100,
               "arrive": 1798520700,
               "to": "aldanore",
@@ -36417,6 +36409,15 @@
               "to": "aldanore",
               "ship": "air-1",
               "grounded": true,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152899",
+              "depart": 1798522440,
+              "arrive": 1798523040,
+              "to": "aldanore",
+              "ship": "air-2",
+              "grounded": false,
               "island": "anarnore"
             }
           ]

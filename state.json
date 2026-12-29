@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798558735575,
-  "serverNow": 1798558735.5746744,
+  "syncedAt": 1798559096284,
+  "serverNow": 1798559096.2842605,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -57,6 +57,17 @@
         "stage": "bare"
       },
       {
+        "id": "aldanore-t4-vp9",
+        "tunnelId": "aldanore-t4",
+        "x": 376.5,
+        "y": 12.76,
+        "z": 810.15,
+        "yaw": -1.85,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "aldanore-t4-vp16",
         "tunnelId": "aldanore-t4",
         "x": 380.69,
@@ -66,28 +77,17 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "soon"
-      },
-      {
-        "id": "aldanore-t4-vp18",
-        "tunnelId": "aldanore-t4",
-        "x": 385.13,
-        "y": 11.33,
-        "z": 763.09,
-        "yaw": 1.6,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 0,
-    "depleted": 5,
-    "soon": 4,
+    "active": 1,
+    "depleted": 4,
+    "soon": 3,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 4,
+      "soon": 3,
       "bare": 1
     }
   },

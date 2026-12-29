@@ -7,6 +7,8 @@ import type {
   EntrySource,
   GoldHistoryItem,
   GoldVeinEntry,
+  LotEntry,
+  LotMarketData,
   MineMode,
   ParsedStateReport,
   StructureSummary,
@@ -38,6 +40,7 @@ export interface WorldTelemetry {
   tunnelHeat: Record<string, TunnelHeatStat>;
   boatSummary: BoatSummary | null;
   worldServices: WorldServices | null;
+  lotMarket: LotMarketData | null;
 }
 
 const DEFAULT_TELEMETRY: WorldTelemetry = {
@@ -49,7 +52,8 @@ const DEFAULT_TELEMETRY: WorldTelemetry = {
   goldHistory: [],
   tunnelHeat: {},
   boatSummary: null,
-  worldServices: null
+  worldServices: null,
+  lotMarket: null
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -114,6 +118,7 @@ export interface RemoteSnapshotPayload {
   tunnelHeat?: Record<string, TunnelHeatStat>;
   boatSummary?: BoatSummary | null;
   worldServices?: WorldServices | null;
+  lotMarket?: LotMarketData | null;
   [key: string]: unknown;
 }
 
@@ -173,6 +178,7 @@ class StateStore {
   private entries = new Map<string, VeinRuntimeEntry>();
   private watchedVeinIds = new Set<string>();
   private dynamicVeinById = new Map<string, DynamicVeinEntry>();
+  private claimedLotIdSet = new Set<string>();
   private telemetry: WorldTelemetry;
   private settings: AppSettings;
   private meta: SyncMeta;
@@ -190,6 +196,7 @@ class StateStore {
     }
     this.telemetry = { ...DEFAULT_TELEMETRY, ...readStorage<Partial<WorldTelemetry>>(TELEMETRY_KEY, {}) };
     this.rebuildDynamicVeinIndex();
+    this.rebuildClaimedLotsIndex();
     const rawWatch = readStorage<string[]>(WATCH_KEY, []);
     if (Array.isArray(rawWatch)) {
       for (const vid of rawWatch) {
@@ -213,6 +220,17 @@ class StateStore {
         if (dv && typeof dv.id === "string") {
           this.dynamicVeinById.set(dv.id, dv);
         }
+      }
+    }
+  }
+
+  private rebuildClaimedLotsIndex(): void {
+    this.claimedLotIdSet.clear();
+    const ids = this.telemetry.lotMarket?.claimedIds;
+    if (!Array.isArray(ids)) return;
+    for (const id of ids) {
+      if (typeof id === "string" && id.trim()) {
+        this.claimedLotIdSet.add(id.trim());
       }
     }
   }
@@ -345,6 +363,11 @@ class StateStore {
       }
       if (snap.worldServices && typeof snap.worldServices === "object") {
         this.telemetry.worldServices = snap.worldServices;
+        telemetryChanged = true;
+      }
+      if ("lotMarket" in snap && snap.lotMarket !== undefined) {
+        this.telemetry.lotMarket = snap.lotMarket ?? null;
+        this.rebuildClaimedLotsIndex();
         telemetryChanged = true;
       }
       if (telemetryChanged) {
@@ -481,6 +504,53 @@ class StateStore {
 
   getWorldServices(): WorldServices | null {
     return this.telemetry.worldServices;
+  }
+
+  getLotMarket(): LotMarketData | null {
+    return this.telemetry.lotMarket;
+  }
+
+  getLotMarketEntry(lot: LotEntry): { claimed: boolean; price: number | null } {
+    const lm = this.telemetry.lotMarket;
+    if (!lm) return { claimed: false, price: null };
+
+    const directClaimed = this.claimedLotIdSet.has(lot.id);
+    const directPrice =
+      typeof lm.prices?.[lot.id] === "number" && Number.isFinite(lm.prices[lot.id])
+        ? lm.prices[lot.id]
+        : null;
+    if (directClaimed || directPrice !== null) {
+      return { claimed: directClaimed, price: directPrice };
+    }
+
+    const byCoord = lm.byCoord;
+    if (byCoord && typeof byCoord === "object") {
+      const rx = Math.round(lot.x);
+      const rz = Math.round(lot.z);
+      const exact = byCoord[`${rx},${rz}`];
+      if (exact) {
+        return { claimed: Boolean(exact.claimed), price: exact.price ?? null };
+      }
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) {
+          if (dx === 0 && dz === 0) continue;
+          const hit = byCoord[`${rx + dx},${rz + dz}`];
+          if (hit) {
+            return { claimed: Boolean(hit.claimed), price: hit.price ?? null };
+          }
+        }
+      }
+    }
+
+    return { claimed: false, price: null };
+  }
+
+  isLotClaimed(lot: LotEntry): boolean {
+    return this.getLotMarketEntry(lot).claimed;
+  }
+
+  getLotPrice(lot: LotEntry): number | null {
+    return this.getLotMarketEntry(lot).price;
   }
 
   getMineMode(): MineMode {

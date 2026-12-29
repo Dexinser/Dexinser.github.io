@@ -15,6 +15,16 @@ export const COVERED_TUNNELS = BATCHES.flat();
 const FORBIDDEN_TOKENS = ["PB3_SESSION", "cf_clearance", "A2O", "A2=", '"money":', '"balance":', '"passage":'];
 
 // Exact 7-island bounds from worldSnapshot.json with a 600m coastal buffer for anchored boats
+export const ISLAND_ID_SLUGS = {
+  1: "aldanore",
+  2: "laiquahresta",
+  3: "anarnore",
+  4: "ehtele",
+  5: "narondo",
+  6: "helkanore",
+  7: "tol-lome"
+};
+
 export const ISLAND_BOUNDS = [
   { slug: "aldanore", bounds: [-1780, -1409, 1764, 1392] },
   { slug: "laiquahresta", bounds: [-3641, 1425, -2799, 2131] },
@@ -379,6 +389,232 @@ export function summarizeStructures(signs, tents, billboards, hearths = []) {
   };
 }
 
+const CANONICAL_LOT_ID_RE = /^[a-z-]+-l\d+$/i;
+
+function extractOwnerHandle(val) {
+  if (val === null || val === undefined) return null;
+  if (typeof val === "string") {
+    const trimmed = val.trim();
+    return trimmed ? trimmed : null;
+  }
+  if (typeof val === "number" && Number.isFinite(val)) return String(val);
+  if (typeof val === "object") {
+    const candidate =
+      val.owner ??
+      val.owner_id ??
+      val.ownerId ??
+      val.member ??
+      val.member_id ??
+      val.memberId ??
+      val.user ??
+      val.user_id ??
+      val.userId ??
+      val.username ??
+      val.handle ??
+      val.name;
+    if (candidate !== null && candidate !== undefined && typeof candidate !== "object") {
+      const s = String(candidate).trim();
+      return s ? s : null;
+    }
+  }
+  return null;
+}
+
+function extractNumericPrice(val) {
+  if (typeof val === "number" && Number.isFinite(val) && val >= 0) return val;
+  if (val && typeof val === "object") {
+    const p = Number(val.price ?? val.cost ?? val.amount);
+    if (Number.isFinite(p) && p >= 0) return p;
+  }
+  return null;
+}
+
+/**
+ * Strict allowlist sanitizer for GET /world/lots/{1..7}.
+ * NEVER persists owner IDs, usernames, member handles, money, balance, or passage tickets.
+ * Multiplicity metrics (uniqueOwners, maxLotsPerOwner, multiLotOwners) are computed in memory only.
+ */
+export function sanitizeLotsData(islandPayloads = {}) {
+  const byIsland = {};
+  const claimedSet = new Set();
+  const prices = {};
+  const byCoord = {};
+  // Ephemeral in-memory map — NEVER serialized
+  const ownerCounts = new Map();
+
+  let total = 0;
+  let claimed = 0;
+  let available = 0;
+  let ruleLimit = null;
+  let hasNonCanonicalCoords = false;
+
+  const trackOwner = (handle) => {
+    if (!handle) return;
+    ownerCounts.set(handle, (ownerCounts.get(handle) || 0) + 1);
+  };
+
+  for (const [islandIdStr, raw] of Object.entries(islandPayloads || {})) {
+    const islandId = Number(islandIdStr);
+    const slug = ISLAND_ID_SLUGS[islandId];
+    if (!slug || !raw || typeof raw !== "object") continue;
+
+    if (ruleLimit === null) {
+      const lim = raw.maxLots ?? raw.max_lots ?? raw.claimLimit ?? raw.claim_limit ?? raw.limit;
+      if (typeof lim === "number" && Number.isFinite(lim) && lim > 0) {
+        ruleLimit = lim;
+      }
+    }
+
+    const rawLots = Array.isArray(raw.lots)
+      ? raw.lots
+      : Array.isArray(raw)
+        ? raw
+        : [];
+    const rawPrices = raw.prices && typeof raw.prices === "object" && !Array.isArray(raw.prices) ? raw.prices : {};
+    const rawClaims = raw.claims;
+
+    // Build ephemeral claim map for this island keyed by stringified lot id
+    const claimByKey = new Map();
+    if (Array.isArray(rawClaims)) {
+      for (const c of rawClaims) {
+        if (!c || typeof c !== "object") continue;
+        const cid = c.id ?? c.lot_id ?? c.lotId ?? c.lot;
+        if (cid === null || cid === undefined) continue;
+        const key = String(cid).trim();
+        if (!key) continue;
+        claimByKey.set(key, c);
+      }
+    } else if (rawClaims && typeof rawClaims === "object") {
+      for (const [k, v] of Object.entries(rawClaims)) {
+        if (v !== null && v !== undefined && v !== false) {
+          claimByKey.set(String(k).trim(), v);
+        }
+      }
+    }
+
+    const seenLotKeys = new Set();
+    let islTotal = 0;
+    let islClaimed = 0;
+    const availPrices = [];
+
+    const recordLot = (rawKey, lotObj) => {
+      const key = String(rawKey).trim();
+      if (!key || seenLotKeys.has(key)) return;
+      seenLotKeys.add(key);
+
+      const isCanonical = CANONICAL_LOT_ID_RE.test(key);
+      const claimVal = claimByKey.get(key);
+      const ownerFromLot = lotObj ? extractOwnerHandle(lotObj) : null;
+      const ownerFromClaim = extractOwnerHandle(claimVal);
+      const ownerHandle = ownerFromClaim ?? ownerFromLot;
+      const isClaimed =
+        claimVal !== undefined ||
+        Boolean(lotObj?.claimed) ||
+        Boolean(lotObj?.sold) ||
+        ownerHandle !== null;
+
+      let price = extractNumericPrice(rawPrices[key]);
+      if (price === null && lotObj) {
+        price = extractNumericPrice(lotObj.price ?? lotObj.cost ?? lotObj.value);
+      }
+
+      islTotal++;
+      if (isClaimed) {
+        islClaimed++;
+        trackOwner(ownerHandle);
+      } else if (price !== null) {
+        availPrices.push(price);
+      }
+
+      if (isCanonical) {
+        if (isClaimed) claimedSet.add(key);
+        if (price !== null) prices[key] = price;
+      } else {
+        const lx = lotObj ? Number(lotObj.x) : NaN;
+        const lz = lotObj ? Number(lotObj.z) : NaN;
+        if (Number.isFinite(lx) && Number.isFinite(lz)) {
+          hasNonCanonicalCoords = true;
+          byCoord[`${Math.round(lx)},${Math.round(lz)}`] = {
+            claimed: isClaimed,
+            price,
+            id: key
+          };
+        } else if (isClaimed) {
+          claimedSet.add(key);
+        }
+        if (!Number.isFinite(lx) && price !== null) {
+          prices[key] = price;
+        }
+      }
+    };
+
+    for (let i = 0; i < rawLots.length; i++) {
+      const item = rawLots[i];
+      if (!item || typeof item !== "object") continue;
+      const id = item.id ?? item.lot_id ?? item.lotId ?? item.code ?? `${slug}-idx${i}`;
+      recordLot(id, item);
+    }
+
+    // Handle islands where raw.lots is empty or missing a key listed in raw.claims/raw.prices
+    for (const k of claimByKey.keys()) {
+      if (!seenLotKeys.has(k)) {
+        const claimVal = claimByKey.get(k);
+        recordLot(k, claimVal && typeof claimVal === "object" ? claimVal : null);
+      }
+    }
+    for (const k of Object.keys(rawPrices)) {
+      if (!seenLotKeys.has(k)) {
+        recordLot(k, null);
+      }
+    }
+
+    const islAvailable = Math.max(0, islTotal - islClaimed);
+    const minAvailablePrice = availPrices.length > 0 ? Math.min(...availPrices) : null;
+    const maxAvailablePrice = availPrices.length > 0 ? Math.max(...availPrices) : null;
+    const avgAvailablePrice =
+      availPrices.length > 0
+        ? Math.round(availPrices.reduce((sum, p) => sum + p, 0) / availPrices.length)
+        : null;
+
+    byIsland[slug] = {
+      total: islTotal,
+      claimed: islClaimed,
+      available: islAvailable,
+      minAvailablePrice,
+      avgAvailablePrice,
+      maxAvailablePrice
+    };
+
+    total += islTotal;
+    claimed += islClaimed;
+    available += islAvailable;
+  }
+
+  let maxLotsPerOwner = 0;
+  let multiLotOwners = 0;
+  for (const count of ownerCounts.values()) {
+    if (count > maxLotsPerOwner) maxLotsPerOwner = count;
+    if (count >= 2) multiLotOwners++;
+  }
+
+  const out = {
+    total,
+    claimed,
+    available,
+    uniqueOwners: ownerCounts.size,
+    maxLotsPerOwner,
+    multiLotOwners,
+    ruleLimit,
+    byIsland,
+    claimedIds: Array.from(claimedSet).sort(),
+    prices
+  };
+  if (hasNonCanonicalCoords) {
+    out.byCoord = byCoord;
+  }
+  return out;
+}
+
 /**
  * Update per-tunnel mining lag samples (`new.depletedAt - old.respawnAt`).
  */
@@ -664,6 +900,39 @@ async function fetchWorldServices(cookie, fallback) {
   return { ferry, airship, shop };
 }
 
+async function fetchLotsMarket(cookie, prevLotMarket) {
+  const islandIds = Object.keys(ISLAND_ID_SLUGS).map(Number);
+  const results = await Promise.allSettled(
+    islandIds.map((id) => fetchJsonOptional(`/world/lots/${id}`, cookie))
+  );
+
+  const islandPayloads = {};
+  let succeeded = 0;
+  for (let i = 0; i < islandIds.length; i++) {
+    const res = results[i];
+    if (res.status === "fulfilled" && res.value && typeof res.value === "object") {
+      islandPayloads[islandIds[i]] = res.value;
+      succeeded++;
+    } else if (res.status === "rejected") {
+      console.warn(`[WARN] lots/${islandIds[i]} sync skipped: ${res.reason instanceof Error ? res.reason.message : String(res.reason)}`);
+    }
+  }
+
+  if (succeeded === 0) {
+    return prevLotMarket ?? null;
+  }
+
+  if (islandPayloads[1]) {
+    try {
+      console.log("[LOTS_SCHEMA]", JSON.stringify(summarizeSchema(islandPayloads[1])));
+    } catch {
+      // Non-fatal schema probe
+    }
+  }
+
+  return sanitizeLotsData(islandPayloads);
+}
+
 function stableOreFingerprint(obj) {
   const ore = obj?.ore || {};
   const keys = Object.keys(ore).sort();
@@ -687,7 +956,8 @@ function stableOreFingerprint(obj) {
     shopSold,
     dynamicVeinStats: obj?.dynamicVeinStats ?? null,
     dynDigest,
-    structures: ss ? [ss.signs, ss.tents, ss.billboards, ss.hearths ?? 0] : null
+    structures: ss ? [ss.signs, ss.tents, ss.billboards, ss.hearths ?? 0] : null,
+    lotsClaimed: obj?.lotMarket?.claimed ?? null
   });
 }
 
@@ -800,9 +1070,12 @@ async function main() {
   const tunnelHeat = buildTunnelHeat(heatHistory);
   const goldHistory = updateGoldHistory(prevState?.goldHistory, allGold, nowMs);
   const boatSummary = summarizeBoats(allBoats);
-  const worldServices = await fetchWorldServices(cookie, prevState?.worldServices);
+  const [worldServices, lotMarket] = await Promise.all([
+    fetchWorldServices(cookie, prevState?.worldServices),
+    fetchLotsMarket(cookie, prevState?.lotMarket)
+  ]);
 
-  // Strict allowlist: NEVER persist personal fields, usernames, boat titles, sign text, billboard URLs, exact player coords, money/balance, or cookies
+  // Strict allowlist: NEVER persist personal fields, usernames, boat titles, lot owners, sign text, billboard URLs, exact player coords, money/balance, or cookies
   const sanitized = {
     syncedAt: nowMs,
     serverNow: nowSec,
@@ -818,7 +1091,8 @@ async function main() {
     heatHistory,
     tunnelHeat,
     boatSummary,
-    worldServices
+    worldServices,
+    lotMarket
   };
 
   const serialized = JSON.stringify(sanitized, null, 2) + "\n";
@@ -840,7 +1114,7 @@ async function main() {
 
   const coolingCount = Object.keys(allOre).length;
   console.log(
-    `Updated ${outPath}: mode=${mineMode}, cooling=${coolingCount}, dynamicVeins=${dynamicVeinStats.total}(active=${dynamicVeinStats.active},depleted=${dynamicVeinStats.depleted}), structures=(s=${structureSummary.signs},t=${structureSummary.tents},b=${structureSummary.billboards}), gold=${Object.keys(allGold).length}, boats=${boatSummary.total}, ferryRoutes=${worldServices.ferry?.routes?.length ?? 0}, airshipWeather=${worldServices.airship?.weatherStatus ?? "none"}, heatTunnels=${Object.keys(tunnelHeat).length}, serverNow=${nowSec}, dataChanged=${dataChanged}`
+    `Updated ${outPath}: mode=${mineMode}, cooling=${coolingCount}, dynamicVeins=${dynamicVeinStats.total}(active=${dynamicVeinStats.active},depleted=${dynamicVeinStats.depleted}), structures=(s=${structureSummary.signs},t=${structureSummary.tents},b=${structureSummary.billboards}), lotsClaimed=${lotMarket?.claimed ?? "na"}/${lotMarket?.total ?? "na"}, gold=${Object.keys(allGold).length}, boats=${boatSummary.total}, ferryRoutes=${worldServices.ferry?.routes?.length ?? 0}, airshipWeather=${worldServices.airship?.weatherStatus ?? "none"}, heatTunnels=${Object.keys(tunnelHeat).length}, serverNow=${nowSec}, dataChanged=${dataChanged}`
   );
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `data_changed=${dataChanged}\ncooling=${coolingCount}\n`);

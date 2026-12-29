@@ -353,6 +353,35 @@ export interface LotsSnapshot {
   islands: Record<string, LotEntry[]>;
 }
 
+export interface IslandLotMarketStat {
+  total: number;
+  claimed: number;
+  available: number;
+  minAvailablePrice: number | null;
+  avgAvailablePrice: number | null;
+  maxAvailablePrice: number | null;
+}
+
+export interface LotCoordMarketEntry {
+  claimed: boolean;
+  price: number | null;
+  id?: string;
+}
+
+export interface LotMarketData {
+  total: number;
+  claimed: number;
+  available: number;
+  uniqueOwners: number;
+  maxLotsPerOwner: number;
+  multiLotOwners: number;
+  ruleLimit: number | null;
+  byIsland: Record<string, IslandLotMarketStat>;
+  claimedIds: string[];
+  prices: Record<string, number>;
+  byCoord?: Record<string, LotCoordMarketEntry>;
+}
+
 export interface ModuleContext {
   container: HTMLElement;
   onNavigateModule: (moduleId: string) => void;

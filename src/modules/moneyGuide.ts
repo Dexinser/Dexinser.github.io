@@ -77,12 +77,20 @@ export const moneyGuideModule: AtlasModule = {
               textContent: "平时稳赚首选「森林岛伐木→锯板→烧炭」（180~250 铜/h，无视矿洞脚本）；错峰或有大船 Vesper 再走「冰岛+火岛三角挖矿炼铁」（峰值 500~1,000 铜/h）。参考社区 0.90.4 实测数据，价目支持自行补充修正。"
             })
           ),
-          el("button", {
-            type: "button",
-            className: "btn sm primary",
-            textContent: "前往 120 脉实时冷却图",
-            onclick: () => ctx.onNavigateModule("ore-tracker")
-          })
+          el("div", { className: "btn-group" },
+            el("button", {
+              type: "button",
+              className: "btn sm",
+              textContent: "查看墓窟与 Boss / 宝箱攻略",
+              onclick: () => ctx.onNavigateModule("catacomb-guide")
+            }),
+            el("button", {
+              type: "button",
+              className: "btn sm primary",
+              textContent: "前往 120 脉实时冷却图",
+              onclick: () => ctx.onNavigateModule("ore-tracker")
+            })
+          )
         )
       )
     );

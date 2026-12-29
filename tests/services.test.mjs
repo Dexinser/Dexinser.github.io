@@ -12,6 +12,7 @@ import {
   sanitizeAirshipData,
   sanitizeDynamicVeins,
   sanitizeFerryData,
+  sanitizeLotsData,
   sanitizeShopData,
   summarizeBoats,
   summarizeSchema,
@@ -541,4 +542,76 @@ test("fetch-live-state summarizeStructures deduplicates and strips text/URLs/own
   for (const forbidden of ["PrivateShopPromo", "IceSign", "CampBob", "SecretHearth", "https://evil.example/secret.png", "MyAd", "alice", "bob", "charlie", "dave", "eve", "frank", "-4580", "-415", "3000", "2000"]) {
     assert.ok(!raw.includes(forbidden), `structureSummary leaked ${forbidden}`);
   }
+});
+
+test("fetch-live-state sanitizeLotsData handles canonical claims map, numeric byCoord, and strips ALL PII", () => {
+  // 1. Canonical IDs + claims map + ruleLimit
+  const canonical = sanitizeLotsData({
+    1: {
+      maxLots: 10,
+      lots: [
+        { id: "aldanore-l1", x: 10, z: 20 },
+        { id: "aldanore-l2", x: 40, z: 50 },
+        { id: "aldanore-l3", x: 70, z: 80 }
+      ],
+      prices: { "aldanore-l1": 15000, "aldanore-l2": 8000, "aldanore-l3": 12000 },
+      claims: {
+        "aldanore-l1": { owner: "alice_secret", username: "Alice", money: 99999, balance: 88888 }
+      }
+    },
+    6: {
+      lots: [
+        { id: "helkanore-l1", x: -4200, z: -1500, price: 48000 },
+        { id: "helkanore-l2", x: -4150, z: -1510, price: 50000 }
+      ],
+      claims: {
+        "helkanore-l1": { owner: "alice_secret" },
+        "helkanore-l2": { member: "bob_secret", passage: "secret-pass" }
+      }
+    }
+  });
+
+  assert.equal(canonical.total, 5);
+  assert.equal(canonical.claimed, 3);
+  assert.equal(canonical.available, 2);
+  assert.equal(canonical.uniqueOwners, 2);
+  assert.equal(canonical.maxLotsPerOwner, 2);
+  assert.equal(canonical.multiLotOwners, 1);
+  assert.equal(canonical.ruleLimit, 10);
+  assert.deepEqual(canonical.claimedIds, ["aldanore-l1", "helkanore-l2", "helkanore-l1"].sort());
+  assert.equal(canonical.byIsland.aldanore.minAvailablePrice, 8000);
+  assert.equal(canonical.byIsland.aldanore.maxAvailablePrice, 12000);
+  assert.equal(canonical.byIsland.aldanore.avgAvailablePrice, 10000);
+  assert.equal(canonical.byIsland.helkanore.available, 0);
+  assert.equal(canonical.byIsland.helkanore.minAvailablePrice, null);
+  assert.equal(canonical.byCoord, undefined);
+
+  const canonRaw = JSON.stringify(canonical);
+  for (const forbidden of ["alice_secret", "Alice", "bob_secret", "99999", "88888", "secret-pass", "\"owner\"", "\"username\"", "\"member\"", "\"money\"", "\"balance\"", "\"passage\""]) {
+    assert.ok(!canonRaw.includes(forbidden), `sanitizeLotsData (canonical) leaked ${forbidden}`);
+  }
+
+  // 2. Numeric lot IDs + array claims => populates byCoord
+  const numeric = sanitizeLotsData({
+    7: {
+      lots: [
+        { id: 1681, x: 2423.8, z: -2946.2, price: 50000 },
+        { id: 1682, x: 2401.2, z: -2990.7, price: 48900 }
+      ],
+      claims: [
+        { lot_id: 1681, owner_id: "owner_777" }
+      ]
+    }
+  });
+
+  assert.equal(numeric.total, 2);
+  assert.equal(numeric.claimed, 1);
+  assert.equal(numeric.available, 1);
+  assert.equal(numeric.uniqueOwners, 1);
+  assert.equal(numeric.maxLotsPerOwner, 1);
+  assert.equal(numeric.byCoord["2424,-2946"].claimed, true);
+  assert.equal(numeric.byCoord["2424,-2946"].price, 50000);
+  assert.equal(numeric.byCoord["2401,-2991"].claimed, false);
+  assert.equal(numeric.byCoord["2401,-2991"].price, 48900);
+  assert.ok(!JSON.stringify(numeric).includes("owner_777"), "numeric lots leaked owner_id");
 });

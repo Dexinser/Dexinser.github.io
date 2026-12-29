@@ -1,7 +1,35 @@
 import type { AtlasModule } from "../types/world";
-import { copyToClipboard, el } from "../utils/dom";
+import { copyToClipboard, el, fmtClock, fmtRelativeAgo } from "../utils/dom";
 
 const CHECKLIST_KEY = "v2ex_world_atlas_boss_checklist_v1";
+const CHEST_LOG_KEY = "v2ex_world_atlas_chest_log_v1";
+
+function loadChestLog(): number[] {
+  try {
+    const raw = localStorage.getItem(CHEST_LOG_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter((n): n is number => typeof n === "number" && Number.isFinite(n)).slice(-10) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveChestLog(list: number[]): void {
+  try {
+    localStorage.setItem(CHEST_LOG_KEY, JSON.stringify(list.slice(-10)));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function fmtInterval(ms: number): string {
+  const totalMin = Math.round(ms / 60000);
+  if (totalMin < 60) return `${Math.max(1, totalMin)} 分钟`;
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return m > 0 ? `${h} 小时 ${m} 分` : `${h} 小时`;
+}
 
 interface CheckItem {
   id: string;
@@ -127,6 +155,109 @@ export const catacombGuideModule: AtlasModule = {
         )
       )
     );
+
+    // Rewards & verified 0.126.15/16 combat numbers card
+    root.appendChild(
+      el("div", { className: "card", style: "display:grid;gap:10px;" },
+        el("div", { className: "card-header", style: "margin-bottom:0;" },
+          el("h2", { className: "card-title", textContent: "战利品、Boss 奖励与实测数值（0.126.15/16）" }),
+          el("span", { className: "badge badge-accent", textContent: "社区实测汇总" })
+        ),
+        el("div", { className: "telemetry-strip" },
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "普通小怪奖励" }),
+            el("strong", { className: "small", textContent: "约 20 胆魄 / 只" }),
+            el("div", { className: "metric-sub", textContent: "尸体无额外掉落；胆魄不可直换铜币" })
+          ),
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "升级门槛与基础属性" }),
+            el("strong", { className: "small", textContent: "1→2 级需 747 胆魄" }),
+            el("div", { className: "metric-sub", textContent: "1 级基础 400 HP / 100 精力 / 5% 减伤（可加点体/耐/力/灵）" })
+          ),
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "战死惩罚（已实测）" }),
+            el("strong", { className: "small", textContent: "不掉背包道具与铜币" }),
+            el("div", { className: "metric-sub", textContent: "满血回门外，仅清空未在火堆转化的胆魄" })
+          ),
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "大怪（三头狼 Boss）奖励" }),
+            el("strong", { className: "small", textContent: "大量胆魄 + 首次成就勋章" }),
+            el("div", { className: "metric-sub", textContent: "收入勋章柜并解锁深处进度；其余掉落官方未公开，社区持续补全中" })
+          )
+        ),
+        el("div", { className: "small muted" },
+          "1 级工具/武器面板参考：鹤嘴镐（物攻 125 · 力 C / 灵 C · 暴击 ×2.2 · 耐久 200）· 伐木斧（物攻 130 · 力 B / 灵 D · 暴击 ×1.8 · 耐久 150）；治疗补给：1 捆麻可制 2 卷麻布绷带。打中敌人会消耗武器耐久，战前记得修缮！"
+        )
+      )
+    );
+
+    // Catacomb Chest guide & local respawn logger
+    const chestCard = el("div", { className: "card", style: "display:grid;gap:8px;" });
+    const chestStatusEl = el("div", { className: "small muted mono" });
+    const chestLogListEl = el("div", { className: "small", style: "display:grid;gap:4px;" });
+    let chestLog = loadChestLog();
+
+    function renderChestLog(): void {
+      chestLogListEl.replaceChildren();
+      if (chestLog.length === 0) {
+        chestStatusEl.textContent = "本地尚无开箱记录 · 摸到宝箱后点「记录开箱时刻」可累计测算刷新周期";
+        return;
+      }
+      const lastTs = chestLog[chestLog.length - 1];
+      chestStatusEl.textContent = `上次开箱：${fmtClock(lastTs)}（${fmtRelativeAgo(lastTs)}）· 共记录 ${chestLog.length} 次`;
+      const recent = chestLog.slice(-5).reverse();
+      for (let i = 0; i < recent.length; i++) {
+        const ts = recent[i];
+        const prevTs = chestLog[chestLog.length - 1 - i - 1];
+        const gapText = prevTs ? ` · 距上次 ${fmtInterval(ts - prevTs)}` : "";
+        chestLogListEl.appendChild(
+          el("div", {
+            className: "mono muted",
+            textContent: `#${chestLog.length - i}  ${fmtClock(ts)}（${new Date(ts).toLocaleDateString()}）${gapText}`
+          })
+        );
+      }
+    }
+
+    chestCard.appendChild(
+      el("div", { className: "card-header", style: "margin-bottom:0;" },
+        el("h2", { className: "card-title", textContent: "🧰 苍火墓窟宝箱获取与刷新记录" }),
+        el("div", { className: "btn-group" },
+          el("button", {
+            type: "button",
+            className: "btn sm primary",
+            textContent: "记录开箱时刻",
+            onclick: () => {
+              chestLog.push(Date.now());
+              chestLog = chestLog.slice(-10);
+              saveChestLog(chestLog);
+              renderChestLog();
+              ctx.showToast("已记录本次开箱时刻（保存在本地浏览器）", "ok");
+            }
+          }),
+          el("button", {
+            type: "button",
+            className: "btn sm",
+            textContent: "清空",
+            onclick: () => {
+              chestLog = [];
+              saveChestLog(chestLog);
+              renderChestLog();
+            }
+          })
+        )
+      )
+    );
+    chestCard.appendChild(
+      el("div", {
+        className: "small muted",
+        textContent: "获取方法：携带「铁质提灯」+ 修缮好的武器 + 麻布绷带，从苍火墓窟 (-415, 620) 或 T4 矿道尽头木门深入回廊与岔路探索开启。刷新时间：目前官方更新日志和 /world/state 接口均未暴露宝箱刷新倒计时与精确掉落表，社区仍在实测中——建议每次开箱点上方按钮，连续记录几次即可摸出实际间隔。"
+      })
+    );
+    chestCard.appendChild(chestStatusEl);
+    chestCard.appendChild(chestLogListEl);
+    renderChestLog();
+    root.appendChild(chestCard);
 
     // Interactive persistent checklist
     const checks = loadChecks();

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798562731586,
-  "serverNow": 1798562731.5856657,
+  "syncedAt": 1798563100839,
+  "serverNow": 1798563100.8392396,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -474,17 +474,17 @@
   },
   "boatSummary": {
     "total": 72,
-    "anchored": 69,
-    "sailing": 3,
+    "anchored": 70,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 51,
+        "total": 52,
         "anchored": 50,
-        "sailing": 1,
+        "sailing": 2,
         "byType": {
           "vesper": 20,
           "bette": 7,
-          "tenma": 23,
+          "tenma": 24,
           "serein": 1
         }
       },
@@ -507,8 +507,8 @@
       },
       "helkanore": {
         "total": 4,
-        "anchored": 3,
-        "sailing": 1,
+        "anchored": 4,
+        "sailing": 0,
         "byType": {
           "vesper": 1,
           "tenma": 3
@@ -527,14 +527,6 @@
         "total": 1,
         "anchored": 1,
         "sailing": 0,
-        "byType": {
-          "tenma": 1
-        }
-      },
-      "laiquahresta": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
         "byType": {
           "tenma": 1
         }
@@ -36353,22 +36345,8 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": {
-            "ship": "air-1",
-            "to": "anarnore",
-            "depart": 1798563000,
-            "grounded": false
-          },
+          "boarding": null,
           "departures": [
-            {
-              "k": "1152925",
-              "depart": 1798563000,
-              "arrive": 1798563600,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
             {
               "k": "1152925",
               "depart": 1798563780,
@@ -36393,6 +36371,15 @@
               "arrive": 1798565940,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152927",
+              "depart": 1798566120,
+              "arrive": 1798566720,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": false,
               "island": "aldanore"
             }
@@ -36401,22 +36388,8 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": {
-            "ship": "air-2",
-            "to": "aldanore",
-            "depart": 1798563000,
-            "grounded": false
-          },
+          "boarding": null,
           "departures": [
-            {
-              "k": "1152925",
-              "depart": 1798563000,
-              "arrive": 1798563600,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
             {
               "k": "1152925",
               "depart": 1798563780,
@@ -36441,6 +36414,15 @@
               "arrive": 1798565940,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152927",
+              "depart": 1798566120,
+              "arrive": 1798566720,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": false,
               "island": "anarnore"
             }
@@ -36456,24 +36438,26 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 46,
+          "soldCount": 56,
           "oldestSoldAt": 1798562649,
-          "newestSoldAt": 1798562730,
+          "newestSoldAt": 1798562740,
           "shelfGroups": {
-            "e2": 3,
-            "eb3": 3,
             "e1": 3,
-            "eb4": 3,
+            "e2": 3,
             "e3": 3,
-            "eb2": 3,
             "e4": 3,
             "eb1": 3,
+            "eb2": 3,
+            "eb3": 3,
+            "eb4": 3,
+            "w1": 4,
+            "w2": 4,
+            "w3": 4,
+            "w4": 4,
+            "wb1": 4,
             "wb2": 4,
             "wb3": 4,
-            "w3": 4,
-            "w2": 3,
-            "w4": 4,
-            "wb4": 3
+            "wb4": 4
           }
         }
       }

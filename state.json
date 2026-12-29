@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798524169764,
-  "serverNow": 1798524169.7635365,
+  "syncedAt": 1798524530617,
+  "serverNow": 1798524530.6172266,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -57,17 +57,6 @@
         "stage": "fresh"
       },
       {
-        "id": "aldanore-t3-vp8",
-        "tunnelId": "aldanore-t3",
-        "x": -659.7,
-        "y": 35.96,
-        "z": 302.69,
-        "yaw": -1.77,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "aldanore-t3-vp10",
         "tunnelId": "aldanore-t3",
         "x": -658.48,
@@ -90,6 +79,17 @@
         "stage": "fresh"
       },
       {
+        "id": "aldanore-t3-vp18",
+        "tunnelId": "aldanore-t3",
+        "x": -657.28,
+        "y": 34.93,
+        "z": 254.74,
+        "yaw": -1.85,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "aldanore-t3-vp20",
         "tunnelId": "aldanore-t3",
         "x": -650.81,
@@ -104,13 +104,12 @@
   },
   "dynamicVeinStats": {
     "total": 7,
-    "active": 0,
-    "depleted": 7,
-    "soon": 1,
+    "active": 1,
+    "depleted": 6,
+    "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 6,
-      "soon": 1
+      "fresh": 6
     }
   },
   "structureSummary": {
@@ -478,8 +477,8 @@
   },
   "boatSummary": {
     "total": 68,
-    "anchored": 63,
-    "sailing": 5,
+    "anchored": 64,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 44,
@@ -503,21 +502,12 @@
         }
       },
       "helkanore": {
-        "total": 3,
-        "anchored": 3,
+        "total": 4,
+        "anchored": 4,
         "sailing": 0,
         "byType": {
           "vesper": 1,
-          "tenma": 2
-        }
-      },
-      "open-sea": {
-        "total": 2,
-        "anchored": 0,
-        "sailing": 2,
-        "byType": {
-          "tenma": 1,
-          "vesper": 1
+          "tenma": 3
         }
       },
       "ehtele": {
@@ -535,6 +525,14 @@
         "sailing": 1,
         "byType": {
           "tenma": 3,
+          "vesper": 1
+        }
+      },
+      "open-sea": {
+        "total": 1,
+        "anchored": 0,
+        "sailing": 1,
+        "byType": {
           "vesper": 1
         }
       },
@@ -36480,10 +36478,10 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 49,
-    "available": 633,
+    "claimed": 50,
+    "available": 632,
     "uniqueOwners": 34,
-    "maxLotsPerOwner": 3,
+    "maxLotsPerOwner": 4,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
@@ -36529,10 +36527,10 @@
       },
       "helkanore": {
         "total": 5,
-        "claimed": 1,
-        "available": 4,
-        "minAvailablePrice": 44100,
-        "avgAvailablePrice": 48150,
+        "claimed": 2,
+        "available": 3,
+        "minAvailablePrice": 48500,
+        "avgAvailablePrice": 49500,
         "maxAvailablePrice": 50000
       },
       "tol-lome": {
@@ -39923,7 +39921,7 @@
         "id": "1675"
       },
       "-3965,-1613": {
-        "claimed": false,
+        "claimed": true,
         "price": 44100,
         "id": "1676"
       },

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798545275220,
-  "serverNow": 1798545275.2196455,
+  "syncedAt": 1798545640412,
+  "serverNow": 1798545640.4118383,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -447,21 +447,20 @@
         }
       },
       "narondo": {
-        "total": 5,
+        "total": 6,
         "anchored": 4,
-        "sailing": 1,
+        "sailing": 2,
         "byType": {
           "tenma": 4,
-          "vesper": 1
+          "vesper": 2
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 1,
         "anchored": 0,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "tenma": 1,
-          "vesper": 1
+          "tenma": 1
         }
       }
     }
@@ -36398,20 +36397,20 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 52,
-    "available": 630,
-    "uniqueOwners": 34,
+    "claimed": 53,
+    "available": 629,
+    "uniqueOwners": 35,
     "maxLotsPerOwner": 6,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
       "aldanore": {
         "total": 486,
-        "claimed": 35,
-        "available": 451,
+        "claimed": 36,
+        "available": 450,
         "minAvailablePrice": 6000,
-        "avgAvailablePrice": 11140,
-        "maxAvailablePrice": 30700
+        "avgAvailablePrice": 11097,
+        "maxAvailablePrice": 27800
       },
       "laiquahresta": {
         "total": 6,
@@ -37816,7 +37815,7 @@
         "id": "1270"
       },
       "595,746": {
-        "claimed": false,
+        "claimed": true,
         "price": 30700,
         "id": "1271"
       },

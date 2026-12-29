@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798582722388,
-  "serverNow": 1798582722.3882613,
+  "syncedAt": 1798583084620,
+  "serverNow": 1798583084.6203544,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -24,17 +24,6 @@
   "dynamicVeins": {
     "aldanore-t4": [
       {
-        "id": "aldanore-t4-vp2",
-        "tunnelId": "aldanore-t4",
-        "x": 371.24,
-        "y": 13.51,
-        "z": 838.06,
-        "yaw": -1.58,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "aldanore-t4-vp3",
         "tunnelId": "aldanore-t4",
         "x": 371.28,
@@ -55,6 +44,17 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
+      },
+      {
+        "id": "aldanore-t4-vp9",
+        "tunnelId": "aldanore-t4",
+        "x": 376.5,
+        "y": 12.76,
+        "z": 810.15,
+        "yaw": -1.85,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
       },
       {
         "id": "aldanore-t4-vp18",
@@ -82,12 +82,11 @@
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 0,
-    "depleted": 5,
-    "soon": 1,
+    "active": 1,
+    "depleted": 4,
+    "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 1,
       "fresh": 4
     }
   },
@@ -481,8 +480,8 @@
   },
   "boatSummary": {
     "total": 73,
-    "anchored": 71,
-    "sailing": 2,
+    "anchored": 72,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 51,
@@ -514,8 +513,8 @@
       },
       "helkanore": {
         "total": 6,
-        "anchored": 5,
-        "sailing": 1,
+        "anchored": 6,
+        "sailing": 0,
         "byType": {
           "tenma": 3,
           "vesper": 3

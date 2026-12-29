@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798529627518,
-  "serverNow": 1798529627.518312,
+  "syncedAt": 1798529989770,
+  "serverNow": 1798529989.769925,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -87,7 +87,7 @@
         "yaw": 1.17,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t3-vp24",
@@ -106,11 +106,11 @@
     "total": 7,
     "active": 3,
     "depleted": 4,
-    "soon": 2,
+    "soon": 3,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 2,
-      "bare": 2
+      "soon": 3,
+      "bare": 1
     }
   },
   "structureSummary": {
@@ -482,11 +482,11 @@
     "sailing": 6,
     "byIsland": {
       "aldanore": {
-        "total": 45,
-        "anchored": 43,
+        "total": 46,
+        "anchored": 44,
         "sailing": 2,
         "byType": {
-          "vesper": 15,
+          "vesper": 16,
           "tenma": 23,
           "bette": 6,
           "serein": 1
@@ -502,12 +502,12 @@
         }
       },
       "anarnore": {
-        "total": 10,
-        "anchored": 10,
+        "total": 9,
+        "anchored": 9,
         "sailing": 0,
         "byType": {
           "tenma": 6,
-          "vesper": 3,
+          "vesper": 2,
           "bette": 1
         }
       },

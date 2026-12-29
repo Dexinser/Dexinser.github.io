@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798525259917,
-  "serverNow": 1798525259.9166927,
+  "syncedAt": 1798525624688,
+  "serverNow": 1798525624.6878262,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -395,36 +395,36 @@
   },
   "boatSummary": {
     "total": 68,
-    "anchored": 62,
-    "sailing": 6,
+    "anchored": 61,
+    "sailing": 7,
     "byIsland": {
       "aldanore": {
-        "total": 44,
+        "total": 46,
         "anchored": 42,
-        "sailing": 2,
+        "sailing": 4,
         "byType": {
           "vesper": 17,
-          "tenma": 21,
-          "bette": 6
+          "tenma": 22,
+          "bette": 6,
+          "serein": 1
         }
       },
       "helkanore": {
         "total": 4,
-        "anchored": 3,
-        "sailing": 1,
+        "anchored": 4,
+        "sailing": 0,
         "byType": {
           "vesper": 2,
           "tenma": 2
         }
       },
       "anarnore": {
-        "total": 12,
-        "anchored": 12,
+        "total": 10,
+        "anchored": 10,
         "sailing": 0,
         "byType": {
-          "tenma": 8,
+          "tenma": 7,
           "vesper": 2,
-          "serein": 1,
           "bette": 1
         }
       },
@@ -36280,15 +36280,6 @@
           "departures": [
             {
               "k": "1152901",
-              "depart": 1798525560,
-              "arrive": 1798526160,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152901",
               "depart": 1798526340,
               "arrive": 1798526940,
               "to": "anarnore",
@@ -36311,6 +36302,15 @@
               "arrive": 1798528500,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152903",
+              "depart": 1798528680,
+              "arrive": 1798529280,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": false,
               "island": "aldanore"
             }
@@ -36323,15 +36323,6 @@
           "departures": [
             {
               "k": "1152901",
-              "depart": 1798525560,
-              "arrive": 1798526160,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152901",
               "depart": 1798526340,
               "arrive": 1798526940,
               "to": "aldanore",
@@ -36354,6 +36345,15 @@
               "arrive": 1798528500,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152903",
+              "depart": 1798528680,
+              "arrive": 1798529280,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": false,
               "island": "anarnore"
             }
@@ -36396,10 +36396,10 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 50,
-    "available": 632,
+    "claimed": 51,
+    "available": 631,
     "uniqueOwners": 34,
-    "maxLotsPerOwner": 4,
+    "maxLotsPerOwner": 5,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
@@ -36437,11 +36437,11 @@
       },
       "narondo": {
         "total": 17,
-        "claimed": 0,
-        "available": 17,
+        "claimed": 1,
+        "available": 16,
         "minAvailablePrice": 22000,
-        "avgAvailablePrice": 26135,
-        "maxAvailablePrice": 32000
+        "avgAvailablePrice": 25769,
+        "maxAvailablePrice": 31800
       },
       "helkanore": {
         "total": 5,
@@ -39779,7 +39779,7 @@
         "id": "1663"
       },
       "-1067,-3090": {
-        "claimed": false,
+        "claimed": true,
         "price": 32000,
         "id": "1664"
       },

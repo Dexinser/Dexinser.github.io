@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798544547483,
-  "serverNow": 1798544547.4834917,
+  "syncedAt": 1798544911088,
+  "serverNow": 1798544911.0879657,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -36277,7 +36277,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798545060,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152913",
@@ -36320,7 +36325,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798545060,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152913",

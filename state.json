@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798502372147,
-  "serverNow": 1798502372.1467822,
+  "syncedAt": 1798502733109,
+  "serverNow": 1798502733.1090991,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -89,6 +89,10 @@
     "aldanore-t3-v7": {
       "depletedAt": 1798500780,
       "respawnAt": 1798504380
+    },
+    "aldanore-t4-v1": {
+      "depletedAt": 1798502723,
+      "respawnAt": 1798506323
     },
     "aldanore-t4-v3": {
       "depletedAt": 1798501862,
@@ -182,6 +186,14 @@
       "depletedAt": 1798501138,
       "respawnAt": 1798504738
     },
+    "narondo-t1-v10": {
+      "depletedAt": 1798501667,
+      "respawnAt": 1798505267
+    },
+    "narondo-t1-v11": {
+      "depletedAt": 1798501708,
+      "respawnAt": 1798505308
+    },
     "narondo-t1-v2": {
       "depletedAt": 1798501178,
       "respawnAt": 1798504778
@@ -214,13 +226,17 @@
       "depletedAt": 1798501627,
       "respawnAt": 1798505227
     },
-    "narondo-t1-v10": {
-      "depletedAt": 1798501667,
-      "respawnAt": 1798505267
+    "narondo-t4-v1": {
+      "depletedAt": 1798502628,
+      "respawnAt": 1798506228
     },
-    "narondo-t1-v11": {
-      "depletedAt": 1798501708,
-      "respawnAt": 1798505308
+    "narondo-t4-v2": {
+      "depletedAt": 1798502671,
+      "respawnAt": 1798506271
+    },
+    "narondo-t4-v3": {
+      "depletedAt": 1798502712,
+      "respawnAt": 1798506312
     },
     "helkanore-t2-v1": {
       "depletedAt": 1798499902,
@@ -589,13 +605,13 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 65,
-    "sailing": 2,
+    "anchored": 67,
+    "sailing": 0,
     "byIsland": {
       "aldanore": {
         "total": 37,
-        "anchored": 36,
-        "sailing": 1,
+        "anchored": 37,
+        "sailing": 0,
         "byType": {
           "vesper": 10,
           "bette": 6,
@@ -614,8 +630,8 @@
       },
       "helkanore": {
         "total": 6,
-        "anchored": 5,
-        "sailing": 1,
+        "anchored": 6,
+        "sailing": 0,
         "byType": {
           "vesper": 5,
           "tenma": 1

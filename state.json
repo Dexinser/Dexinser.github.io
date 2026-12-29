@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798531083331,
-  "serverNow": 1798531083.331286,
+  "syncedAt": 1798531447448,
+  "serverNow": 1798531447.4478548,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -408,23 +408,23 @@
     "sailing": 7,
     "byIsland": {
       "aldanore": {
-        "total": 46,
+        "total": 47,
         "anchored": 44,
-        "sailing": 2,
+        "sailing": 3,
         "byType": {
           "vesper": 16,
-          "tenma": 23,
+          "tenma": 24,
           "bette": 6,
           "serein": 1
         }
       },
       "narondo": {
-        "total": 5,
+        "total": 4,
         "anchored": 3,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
           "vesper": 2,
-          "tenma": 3
+          "tenma": 2
         }
       },
       "anarnore": {

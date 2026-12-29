@@ -117,6 +117,15 @@ export interface RemoteSnapshotPayload {
   [key: string]: unknown;
 }
 
+function formatDynamicStage(stage: string | number | null): string {
+  if (stage === null || stage === undefined || String(stage).trim() === "") return "";
+  const lower = String(stage).trim().toLowerCase();
+  if (lower === "soon") return "即将复原 (soon)";
+  if (lower === "bare") return "裸岩枯竭 (bare)";
+  if (lower === "fresh") return "新矿痕 (fresh)";
+  return `阶段 ${stage}`;
+}
+
 function normalizeGoldMap(rawGold: unknown): GoldVeinEntry[] {
   if (!rawGold || typeof rawGold !== "object") return [];
   const out: GoldVeinEntry[] = [];
@@ -352,7 +361,7 @@ class StateStore {
         lastSource: appliedCount > 0 ? source : this.meta.lastSource,
         lastSummary: isDynamicV0126 && !hasValidOreReport
           ? dvs && dvs.total > 0
-            ? `0.126.15 动态矿脉 · 可采 ${dvs.active} / 枯竭 ${dvs.depleted}`
+            ? `0.126.15 动态矿脉 · 可采 ${dvs.active}${dvs.soon ? ` / 即将 ${dvs.soon}` : ""} / 枯竭 ${dvs.depleted - (dvs.soon ?? 0)}`
             : "0.126.15 动态矿脉模式 · 已同步停船/渡船/飞艇/商行"
           : `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
         extraSections: report.extraSections
@@ -519,6 +528,26 @@ class StateStore {
           stage: dv.stage
         };
       }
+      const vpMatch = dv.id.match(/-vp(\d+)$/i);
+      if (vpMatch) {
+        const slotNum = Number(vpMatch[1]);
+        return {
+          id: dv.id,
+          tunnelId,
+          islandId,
+          islandSlug,
+          label: `${short}-vp${vpMatch[1]}`,
+          order: slotNum,
+          x: dv.x,
+          y: dv.y,
+          z: dv.z,
+          yaw: dv.yaw,
+          item: "iron_ore",
+          depth: worldData.computeDepthOnTunnel(tunnelId, dv.x, dv.z),
+          isNew: true,
+          stage: dv.stage
+        };
+      }
       newCounter++;
       return {
         id: dv.id,
@@ -602,12 +631,22 @@ class StateStore {
 
     if (dv && !hasNewerManual) {
       if (dv.depleted) {
+        if (String(dv.stage ?? "").toLowerCase() === "soon") {
+          return {
+            status: "imminent",
+            readyAt: null,
+            remainingMs: 0,
+            staleReason: "",
+            statusDetail: "即将复原 (soon)",
+            entry
+          };
+        }
         return {
           status: "depleted",
           readyAt: null,
           remainingMs: 0,
           staleReason: "",
-          statusDetail: dv.stage !== null ? `已枯竭 (stage ${dv.stage})` : "已枯竭（空壳）",
+          statusDetail: formatDynamicStage(dv.stage) || "已枯竭（空壳）",
           entry
         };
       }
@@ -629,7 +668,7 @@ class StateStore {
         readyAt: null,
         remainingMs: 0,
         staleReason: "",
-        statusDetail: dv.stage !== null ? `阶段 ${dv.stage}` : "动态可开采",
+        statusDetail: dv.stage !== null ? `可采 (${dv.stage})` : "动态可开采",
         entry
       };
     }

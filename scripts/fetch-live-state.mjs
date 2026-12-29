@@ -260,15 +260,17 @@ function round2(val) {
  */
 export function sanitizeDynamicVeins(rawVeinsByTunnel) {
   const dynamicVeins = {};
+  const byStage = {};
   let total = 0;
   let active = 0;
   let depleted = 0;
+  let soon = 0;
   let tunnelsCovered = 0;
 
   if (!rawVeinsByTunnel || typeof rawVeinsByTunnel !== "object" || Array.isArray(rawVeinsByTunnel)) {
     return {
       dynamicVeins,
-      dynamicVeinStats: { total: 0, active: 0, depleted: 0, tunnelsCovered: 0 }
+      dynamicVeinStats: { total: 0, active: 0, depleted: 0, soon: 0, tunnelsCovered: 0, byStage }
     };
   }
 
@@ -304,45 +306,59 @@ export function sanitizeDynamicVeins(rawVeinsByTunnel) {
       tunnelsCovered++;
       for (const item of list) {
         total++;
-        if (item.depleted) depleted++;
-        else active++;
+        if (item.stage !== null && String(item.stage).trim() !== "") {
+          const sk = String(item.stage).trim();
+          byStage[sk] = (byStage[sk] || 0) + 1;
+        }
+        if (item.depleted) {
+          depleted++;
+          if (String(item.stage ?? "").toLowerCase() === "soon") {
+            soon++;
+          }
+        } else {
+          active++;
+        }
       }
     }
   }
 
   return {
     dynamicVeins,
-    dynamicVeinStats: { total, active, depleted, tunnelsCovered }
+    dynamicVeinStats: { total, active, depleted, soon, tunnelsCovered, byStage }
   };
 }
 
 /**
- * Strictly anonymized island-level count summary for signs, tents, and billboards.
+ * Strictly anonymized island-level count summary for signs, tents, billboards, and hearths.
  * Deduplicates by id or rounded (x, z). NEVER stores text, owner, image URLs, or coords.
  */
-export function summarizeStructures(signs, tents, billboards) {
+export function summarizeStructures(signs, tents, billboards, hearths = []) {
   const byIsland = {};
   const ensureBucket = (slug) => {
     if (!byIsland[slug]) {
-      byIsland[slug] = { signs: 0, tents: 0, billboards: 0 };
+      byIsland[slug] = { signs: 0, tents: 0, billboards: 0, hearths: 0 };
     }
     return byIsland[slug];
   };
 
+  const toList = (raw) => {
+    if (Array.isArray(raw)) return raw;
+    if (raw && typeof raw === "object") return Object.values(raw);
+    return [];
+  };
+
   const countKind = (items, field) => {
     const dedup = new Map();
-    if (Array.isArray(items)) {
-      for (const it of items) {
-        if (!it || typeof it !== "object") continue;
-        const x = Number(it.x);
-        const z = Number(it.z);
-        const key =
-          it.id !== undefined && it.id !== null && String(it.id).trim() !== ""
-            ? `id:${String(it.id).trim()}`
-            : `pos:${Number.isFinite(x) ? Math.round(x) : "na"}:${Number.isFinite(z) ? Math.round(z) : "na"}`;
-        if (!dedup.has(key)) {
-          dedup.set(key, { x, z });
-        }
+    for (const it of toList(items)) {
+      if (!it || typeof it !== "object") continue;
+      const x = Number(it.x);
+      const z = Number(it.z);
+      const key =
+        it.id !== undefined && it.id !== null && String(it.id).trim() !== ""
+          ? `id:${String(it.id).trim()}`
+          : `pos:${Number.isFinite(x) ? Math.round(x) : "na"}:${Number.isFinite(z) ? Math.round(z) : "na"}`;
+      if (!dedup.has(key)) {
+        dedup.set(key, { x, z });
       }
     }
     let count = 0;
@@ -358,6 +374,7 @@ export function summarizeStructures(signs, tents, billboards) {
     signs: countKind(signs, "signs"),
     tents: countKind(tents, "tents"),
     billboards: countKind(billboards, "billboards"),
+    hearths: countKind(hearths, "hearths"),
     byIsland
   };
 }
@@ -670,7 +687,7 @@ function stableOreFingerprint(obj) {
     shopSold,
     dynamicVeinStats: obj?.dynamicVeinStats ?? null,
     dynDigest,
-    structures: ss ? [ss.signs, ss.tents, ss.billboards] : null
+    structures: ss ? [ss.signs, ss.tents, ss.billboards, ss.hearths ?? 0] : null
   });
 }
 
@@ -708,6 +725,7 @@ async function main() {
   const allSigns = [];
   const allTents = [];
   const allBillboards = [];
+  const allHearths = [];
   let probeTopKeys = [];
   let serverNow = null;
   let mineCount = 0;
@@ -725,6 +743,8 @@ async function main() {
     if (Array.isArray(data?.signs)) allSigns.push(...data.signs);
     if (Array.isArray(data?.tents)) allTents.push(...data.tents);
     if (Array.isArray(data?.billboards)) allBillboards.push(...data.billboards);
+    if (Array.isArray(data?.hearths)) allHearths.push(...data.hearths);
+    else if (data?.hearths && typeof data.hearths === "object") allHearths.push(...Object.values(data.hearths));
     if (Array.isArray(data?.mine)) mineCount += data.mine.length;
     else if (data?.mine && typeof data.mine === "object") mineCount += Object.keys(data.mine).length;
     Object.assign(allOre, ore);
@@ -743,7 +763,7 @@ async function main() {
   const nowSec = serverNow ?? Date.now() / 1000;
   const nowMs = Math.round(nowSec * 1000);
   const { dynamicVeins, dynamicVeinStats } = sanitizeDynamicVeins(allVeinsRaw);
-  const structureSummary = summarizeStructures(allSigns, allTents, allBillboards);
+  const structureSummary = summarizeStructures(allSigns, allTents, allBillboards, allHearths);
   const mineMode = Object.keys(allOre).length === 0 ? "dynamic-v0126" : "legacy";
 
   // Compact zero-PII probe log showing ONLY sanitized vein samples and structure counts
@@ -765,7 +785,8 @@ async function main() {
       structureSummary: {
         signs: structureSummary.signs,
         tents: structureSummary.tents,
-        billboards: structureSummary.billboards
+        billboards: structureSummary.billboards,
+        hearths: structureSummary.hearths
       }
     })
   );

@@ -103,19 +103,23 @@ export interface DynamicVeinStats {
   total: number;
   active: number;
   depleted: number;
+  soon?: number;
   tunnelsCovered: number;
+  byStage?: Record<string, number>;
 }
 
 export interface IslandStructureCount {
   signs: number;
   tents: number;
   billboards: number;
+  hearths?: number;
 }
 
 export interface StructureSummary {
   signs: number;
   tents: number;
   billboards: number;
+  hearths?: number;
   byIsland: Record<string, IslandStructureCount>;
 }
 

@@ -475,31 +475,29 @@ test("fetch-live-state worldServices sanitizers strip money, balance, passage, a
 test("fetch-live-state sanitizeDynamicVeins keeps allowlisted fields and computes stats", () => {
   const res = sanitizeDynamicVeins({
     "aldanore-t4": [
-      { id: "aldanore-t4-v1", x: 372.123, y: 12.456, z: 864.789, yaw: 1.5, depleted: true, stage: 3, owner: "secretOwner", note: "private" },
-      { id: "aldanore-t4-v1", x: 372.123, y: 12.456, z: 864.789, yaw: 1.5, depleted: false, stage: 1 }, // dedup keep latest
-      { id: "aldanore-t4-dyn99", x: 380.1, y: 11.2, z: 870.4, yaw: -0.5, depleted: 1798500000, stage: "active" }
+      { id: "aldanore-t4-vp4", x: 371.564, y: 12.904, z: 829.832, yaw: -1.69, depleted: true, stage: "bare", owner: "secretOwner", note: "private" },
+      { id: "aldanore-t4-vp4", x: 371.564, y: 12.904, z: 829.832, yaw: -1.69, depleted: true, stage: "bare" }, // dedup keep latest
+      { id: "aldanore-t4-vp13", x: 378.86, y: 12.47, z: 790.71, yaw: -1.68, depleted: true, stage: "soon" },
+      { id: "aldanore-t4-vp19", x: 380.35, y: 11.43, z: 759.59, yaw: -1.38, depleted: true, stage: "fresh" }
     ],
     "helkanore-t1": [
-      { id: "helkanore-t1-v1", x: -4950.2, y: 5, z: -2350.8, yaw: 0.2, depleted: true, stage: 0 },
+      { id: "helkanore-t1-vp1", x: -4950.2, y: 5, z: -2350.8, yaw: 0.2, depleted: false, stage: 0 },
       { invalid: true }
     ]
   });
 
   assert.equal(res.dynamicVeinStats.tunnelsCovered, 2);
-  assert.equal(res.dynamicVeinStats.total, 3);
+  assert.equal(res.dynamicVeinStats.total, 4);
   assert.equal(res.dynamicVeinStats.active, 1);
-  assert.equal(res.dynamicVeinStats.depleted, 2);
+  assert.equal(res.dynamicVeinStats.depleted, 3);
+  assert.equal(res.dynamicVeinStats.soon, 1);
+  assert.deepEqual(res.dynamicVeinStats.byStage, { bare: 1, soon: 1, fresh: 1, 0: 1 });
 
-  const v1 = res.dynamicVeins["aldanore-t4"][0];
-  assert.equal(v1.depleted, false);
-  assert.equal(v1.depletedRaw, null);
-  assert.equal(v1.stage, 1);
-  assert.equal(v1.x, 372.12);
-
-  const dyn99 = res.dynamicVeins["aldanore-t4"][1];
-  assert.equal(dyn99.depleted, true);
-  assert.equal(dyn99.depletedRaw, 1798500000);
-  assert.equal(dyn99.stage, "active");
+  const vp4 = res.dynamicVeins["aldanore-t4"][0];
+  assert.equal(vp4.depleted, true);
+  assert.equal(vp4.depletedRaw, null);
+  assert.equal(vp4.stage, "bare");
+  assert.equal(vp4.x, 371.56);
 
   const raw = JSON.stringify(res);
   for (const forbidden of ["secretOwner", "private", "note", "owner"]) {
@@ -520,19 +518,27 @@ test("fetch-live-state summarizeStructures deduplicates and strips text/URLs/own
     ],
     [
       { id: "b1", x: 3000, z: 2000, imageUrl: "https://evil.example/secret.png", title: "MyAd", owner: "dave" }
-    ]
+    ],
+    {
+      h1: { id: "h1", x: -415, z: 620, owner: "eve", label: "SecretHearth" },
+      h2: { id: "h1", x: -415, z: 620, owner: "eve" }, // dedup by id => 1 hearth
+      h3: { id: "h3", x: 3010, z: 2010, owner: "frank" }
+    }
   );
 
   assert.equal(ss.signs, 2);
   assert.equal(ss.tents, 1);
   assert.equal(ss.billboards, 1);
+  assert.equal(ss.hearths, 2);
   assert.equal(ss.byIsland.aldanore.signs, 1);
   assert.equal(ss.byIsland.aldanore.tents, 1);
+  assert.equal(ss.byIsland.aldanore.hearths, 1);
   assert.equal(ss.byIsland.helkanore.signs, 1);
   assert.equal(ss.byIsland.anarnore.billboards, 1);
+  assert.equal(ss.byIsland.anarnore.hearths, 1);
 
   const raw = JSON.stringify(ss);
-  for (const forbidden of ["PrivateShopPromo", "IceSign", "CampBob", "https://evil.example/secret.png", "MyAd", "alice", "bob", "charlie", "dave", "-4580", "3000", "2000"]) {
+  for (const forbidden of ["PrivateShopPromo", "IceSign", "CampBob", "SecretHearth", "https://evil.example/secret.png", "MyAd", "alice", "bob", "charlie", "dave", "eve", "frank", "-4580", "-415", "3000", "2000"]) {
     assert.ok(!raw.includes(forbidden), `structureSummary leaked ${forbidden}`);
   }
 });

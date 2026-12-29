@@ -5,27 +5,39 @@ import { el } from "../utils/dom";
 const PLANNED_MODULES = [
   {
     id: "ferry",
-    title: "渡船航线时刻表",
+    title: "渡船航线时刻表（已上线）",
     endpoint: "/world/ferry.json & /world/ferry",
-    desc: "展示各岛港口靠港渡船、出发倒计时、目的港票价与跨岛搬矿路线建议。"
+    desc: "已接入「航海与气象」标签页，实时显示 6 条渡船航线发船倒计时与主岛出发票价。"
   },
   {
     id: "airship",
-    title: "飞艇航班与天气停飞",
+    title: "飞艇航班与气象停飞（已上线）",
     endpoint: "/world/airship.json & /world/airship",
-    desc: "监控 Aldanórë ↔ Anarnórë 飞艇班次、登艇窗口和天气停飞状态。"
+    desc: "已接入「航海与气象」标签页，实时监控双向起降场班次与恶劣天气 grounded 停飞状态。"
   },
   {
     id: "shop",
-    title: "海滨商行库存与补货",
+    title: "海滨商行库存与补货（已上线）",
     endpoint: "/world/shop",
-    desc: "追踪种子/物资库存与补货倒计时，结合咖啡产区规划跨岛跑商。"
+    desc: "已接入「赚钱攻略」标签页，实时展示种子价格与 56 格货架售空统计。"
+  },
+  {
+    id: "catacomb-land",
+    title: "墓窟 Boss & 七岛买地（已上线）",
+    endpoint: "lots/{1..7}.json & tunnels/aldanore-t5.json",
+    desc: "已上线「墓窟与Boss」与「买地选址」标签页，覆盖 0.126.15 苍火墓窟、胆魄升级指南及 682 块真实地块检索。"
+  },
+  {
+    id: "notices",
+    title: "世界告示板交易信息（预留）",
+    endpoint: "/world/notices",
+    desc: "可聚合玩家 0% 税率当面求购/出售留言，避免依赖外部聊天群。"
   },
   {
     id: "profit",
-    title: "熔炉 / 烧炭 / 咖啡收益账本",
-    endpoint: "/world/furnace · /world/roaster",
-    desc: "对比铁锭、金锭、木炭与烘焙咖啡的单位时间铜币收益与燃料成本。"
+    title: "工坊订单 / 勋章进度（预留）",
+    endpoint: "/world/works",
+    desc: "接入大工工作台、造船与招牌营造包材料清单计算器。"
   }
 ];
 

@@ -28,10 +28,15 @@ const veinToTunnel = Object.fromEntries(snapshot.veins.map((v) => [v.id, v.tunne
 const veinIndexById = Object.fromEntries(snapshot.veins.map((v, i) => [v.id, i]));
 const veinIdByIndex = snapshot.veins.map((v) => v.id);
 
-test("worldSnapshot.json contains exact 7 islands, 14 tunnels, and 120 veins", () => {
+test("worldSnapshot.json contains exact 7 islands, 15 tunnels (incl. catacomb), and 120 veins", () => {
   assert.equal(snapshot.islands.length, 7);
-  assert.equal(snapshot.tunnels.length, 14);
+  assert.equal(snapshot.tunnels.length, 15);
   assert.equal(snapshot.veins.length, 120);
+
+  const catacomb = snapshot.tunnels.find((t) => t.id === "aldanore-t5");
+  assert.ok(catacomb, "aldanore-t5 should exist in snapshot");
+  assert.equal(catacomb.kind, "catacomb");
+  assert.equal(catacomb.veinCount, 0);
 
   for (const t of snapshot.tunnels) {
     assert.ok(t.length > 0, `tunnel ${t.id} should have positive length`);
@@ -41,6 +46,21 @@ test("worldSnapshot.json contains exact 7 islands, 14 tunnels, and 120 veins", (
     assert.ok(v.depth > 0, `vein ${v.id} should have positive depth`);
     assert.ok(veinToTunnel[v.id], `vein ${v.id} should link to a tunnel`);
   }
+});
+
+test("lotsSnapshot.json contains exact 682 lots across 7 islands", () => {
+  const lots = JSON.parse(
+    fs.readFileSync(path.resolve(__dirname, "../src/data/lotsSnapshot.json"), "utf-8")
+  );
+  assert.equal(lots.totalLots, 682);
+  assert.equal(Object.keys(lots.islands).length, 7);
+  assert.equal(lots.islands.aldanore.length, 486);
+  assert.equal(lots.islands.anarnore.length, 158);
+  assert.equal(lots.islands.narondo.length, 17);
+  assert.equal(lots.islands.ehtele.length, 8);
+  assert.equal(lots.islands.laiquahresta.length, 6);
+  assert.equal(lots.islands.helkanore.length, 5);
+  assert.equal(lots.islands["tol-lome"].length, 2);
 });
 
 test("parserCore handles object map with Unix seconds, Unix ms, remaining seconds, ISO string, and 0=ready", () => {

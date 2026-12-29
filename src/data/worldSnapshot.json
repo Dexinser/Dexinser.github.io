@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "syncedAt": "2026-12-26T03:20:08.357Z",
+  "syncedAt": "2026-12-29T03:19:22.286Z",
   "sourceBaseUrl": "https://world-assets.v2ex.co/world-assets/data/1",
   "worldSize": 16384,
   "spawn": {
@@ -9579,6 +9579,17 @@
       ]
     },
     {
+      "id": "palefire",
+      "name": "The Palefire Catacomb",
+      "kind": "catacomb",
+      "island": 1,
+      "x": -415,
+      "z": 626,
+      "radius": 8,
+      "circles": [],
+      "rects": []
+    },
+    {
       "id": "counterweight-ground",
       "name": "The Counterweight Ground",
       "kind": "airfield",
@@ -9634,7 +9645,7 @@
     "chunks": 487,
     "trees": 51366,
     "rocks": 11576,
-    "tunnels": 14,
+    "tunnels": 15,
     "veins": 120,
     "lots": 682
   },
@@ -9679,13 +9690,14 @@
         "aldanore-t1",
         "aldanore-t2",
         "aldanore-t3",
-        "aldanore-t4"
+        "aldanore-t4",
+        "aldanore-t5"
       ],
       "counts": {
         "chunks": 158,
         "trees": 41430,
         "rocks": 2600,
-        "tunnels": 4,
+        "tunnels": 5,
         "veins": 31,
         "lots": 486
       }
@@ -9986,6 +9998,7 @@
       "short": "T1",
       "islandId": 1,
       "islandSlug": "aldanore",
+      "kind": "mine",
       "mouth": {
         "x": 296,
         "y": 47.86,
@@ -10157,6 +10170,7 @@
       "short": "T2",
       "islandId": 1,
       "islandSlug": "aldanore",
+      "kind": "mine",
       "mouth": {
         "x": 116,
         "y": 48.97,
@@ -10310,6 +10324,7 @@
       "short": "T3",
       "islandId": 1,
       "islandSlug": "aldanore",
+      "kind": "mine",
       "mouth": {
         "x": -668,
         "y": 36.19,
@@ -10432,6 +10447,7 @@
       "short": "T4",
       "islandId": 1,
       "islandSlug": "aldanore",
+      "kind": "mine",
       "mouth": {
         "x": 372,
         "y": 12.8,
@@ -10538,10 +10554,41 @@
       ]
     },
     {
+      "id": "aldanore-t5",
+      "short": "T5",
+      "islandId": 1,
+      "islandSlug": "aldanore",
+      "kind": "catacomb",
+      "mouth": {
+        "x": -415,
+        "y": 32.41,
+        "z": 620,
+        "yaw": -3.14
+      },
+      "width": 5,
+      "height": 4,
+      "length": 6,
+      "veinCount": 0,
+      "path": [
+        [
+          -415,
+          32.41,
+          620
+        ],
+        [
+          -415,
+          32.41,
+          614
+        ]
+      ],
+      "veinIds": []
+    },
+    {
       "id": "anarnore-t1",
       "short": "T1",
       "islandId": 3,
       "islandSlug": "anarnore",
+      "kind": "mine",
       "mouth": {
         "x": 2836,
         "y": 11.98,
@@ -10712,6 +10759,7 @@
       "short": "T2",
       "islandId": 3,
       "islandSlug": "anarnore",
+      "kind": "mine",
       "mouth": {
         "x": 3076,
         "y": 18.22,
@@ -10882,6 +10930,7 @@
       "short": "T1",
       "islandId": 5,
       "islandSlug": "narondo",
+      "kind": "mine",
       "mouth": {
         "x": -1676,
         "y": 151.44,
@@ -11053,6 +11102,7 @@
       "short": "T2",
       "islandId": 5,
       "islandSlug": "narondo",
+      "kind": "mine",
       "mouth": {
         "x": -1492,
         "y": 26.17,
@@ -11163,6 +11213,7 @@
       "short": "T3",
       "islandId": 5,
       "islandSlug": "narondo",
+      "kind": "mine",
       "mouth": {
         "x": -1848,
         "y": 62.92,
@@ -11317,6 +11368,7 @@
       "short": "T4",
       "islandId": 5,
       "islandSlug": "narondo",
+      "kind": "mine",
       "mouth": {
         "x": -2248,
         "y": 22.5,
@@ -11439,6 +11491,7 @@
       "short": "T1",
       "islandId": 6,
       "islandSlug": "helkanore",
+      "kind": "mine",
       "mouth": {
         "x": -4980,
         "y": 12.7,
@@ -11598,6 +11651,7 @@
       "short": "T2",
       "islandId": 6,
       "islandSlug": "helkanore",
+      "kind": "mine",
       "mouth": {
         "x": -4232,
         "y": 133.67,
@@ -11752,6 +11806,7 @@
       "short": "T3",
       "islandId": 6,
       "islandSlug": "helkanore",
+      "kind": "mine",
       "mouth": {
         "x": -4856,
         "y": 20.05,
@@ -11906,6 +11961,7 @@
       "short": "T4",
       "islandId": 6,
       "islandSlug": "helkanore",
+      "kind": "mine",
       "mouth": {
         "x": -4288,
         "y": 23.27,
@@ -13778,6 +13834,13 @@
         "distance": 979
       },
       {
+        "from": "aldanore-t1",
+        "to": "aldanore-t5",
+        "fromShort": "T1",
+        "toShort": "T5",
+        "distance": 1020.5
+      },
+      {
         "from": "aldanore-t2",
         "to": "aldanore-t3",
         "fromShort": "T2",
@@ -13792,11 +13855,32 @@
         "distance": 1454.7
       },
       {
+        "from": "aldanore-t2",
+        "to": "aldanore-t5",
+        "fromShort": "T2",
+        "toShort": "T5",
+        "distance": 1301.3
+      },
+      {
         "from": "aldanore-t3",
         "to": "aldanore-t4",
         "fromShort": "T3",
         "toShort": "T4",
         "distance": 1155.7
+      },
+      {
+        "from": "aldanore-t3",
+        "to": "aldanore-t5",
+        "fromShort": "T3",
+        "toShort": "T5",
+        "distance": 362.8
+      },
+      {
+        "from": "aldanore-t4",
+        "to": "aldanore-t5",
+        "fromShort": "T4",
+        "toShort": "T5",
+        "distance": 824
       }
     ],
     "anarnore": [

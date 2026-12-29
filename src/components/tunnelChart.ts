@@ -169,6 +169,30 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
   if (!t) return;
   const isl = worldData.byIslandSlug.get(t.islandSlug);
   const cn = isl ? ISLAND_CN[isl.slug] ?? isl.name : t.islandSlug;
+
+  if (t.kind === "catacomb") {
+    tip.appendChild(
+      el("div", { className: "chart-tooltip-head" },
+        el("strong", { className: "mono", textContent: `🔥 ${cn} · 苍火墓窟` }),
+        el("span", { className: "badge badge-catacomb mono", textContent: t.short })
+      )
+    );
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-meta mono",
+        textContent: `地下石窟与 Boss 战入口 · 坐标 (${Math.round(t.mouth.x)}, ${Math.round(t.mouth.z)})`
+      })
+    );
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-time",
+        textContent: "带武器与铁质提灯进入；先在吊篮火/集结火转化胆魄再推雾门！"
+      })
+    );
+    tip.appendChild(el("div", { className: "chart-tooltip-hint", textContent: "下方 T5 卡片可一键复制坐标或看攻略" }));
+    return;
+  }
+
   const veins = worldData.veinsByTunnel.get(t.id) ?? [];
 
   let ready = 0;
@@ -221,6 +245,14 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
       el("div", {
         className: "chart-tooltip-meta mono",
         textContent: `竞争热度：${heatLabel} · 中位被挖 +${heat.medianLagSec}s（近 ${heat.samples} 次）`
+      })
+    );
+  }
+  if (t.id === "aldanore-t4") {
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-meta",
+        textContent: "注：主岛锯木厂上方矿道尽头含 0.126.15 可开启木门（需带提灯）。"
       })
     );
   }
@@ -995,19 +1027,21 @@ function buildIslandSvg(
     h: number;
     ready: number;
     imminent: number;
+    isCatacomb?: boolean;
   }> = [];
 
   for (const t of tunnels) {
+    const isCatacomb = t.kind === "catacomb";
     const pts = t.path.map((p) => `${sx(p[0]).toFixed(1)},${sy(p[2]).toFixed(1)}`).join(" ");
     corridorLayer.appendChild(
       svgEl("polyline", {
-        points: pts, fill: "none", stroke: color,
-        "stroke-width": 6, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-opacity": "0.35",
+        points: pts, fill: "none", stroke: isCatacomb ? "#a855f7" : color,
+        "stroke-width": isCatacomb ? 7 : 6, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-opacity": isCatacomb ? "0.7" : "0.35",
         style: "cursor:pointer"
       })
     );
     const hitLine = svgEl("polyline", {
-      points: pts, fill: "none", stroke: "var(--ink)",
+      points: pts, fill: "none", stroke: isCatacomb ? "#7e22ce" : "var(--ink)",
       "stroke-width": 1.5, "stroke-opacity": "0.55", "stroke-linecap": "round", "stroke-linejoin": "round",
       style: "cursor:pointer"
     });
@@ -1086,9 +1120,10 @@ function buildIslandSvg(
       dy /= len;
     }
 
-    const extra = ready > 0 ? ` · ${ready}可` : imminent > 0 ? ` · ${imminent}近` : ` · ${t.veinCount}脉`;
-    const text = `${t.short}${extra}`;
-    const w = Math.max(66, text.length * 7.8 + 16);
+    const text = isCatacomb
+      ? "🔥 苍火墓窟"
+      : `${t.short}${ready > 0 ? ` · ${ready}可` : imminent > 0 ? ` · ${imminent}近` : ` · ${t.veinCount}脉`}`;
+    const w = Math.max(isCatacomb ? 88 : 66, text.length * 7.8 + 16);
     const h = 23;
     const dist = 36;
     badgeSpecs.push({
@@ -1102,7 +1137,8 @@ function buildIslandSvg(
       w,
       h,
       ready,
-      imminent
+      imminent,
+      isCatacomb
     });
   }
 
@@ -1110,7 +1146,7 @@ function buildIslandSvg(
   resolveBoxCollisions(badgeSpecs, W, H);
 
   for (const b of badgeSpecs) {
-    const strokeColor = b.ready > 0 ? "var(--ready)" : b.imminent > 0 ? "var(--imminent)" : color;
+    const strokeColor = b.isCatacomb ? "#a855f7" : b.ready > 0 ? "var(--ready)" : b.imminent > 0 ? "var(--imminent)" : color;
     const g = svgEl("g", {
       class: "mouth-badge",
       style: "cursor:pointer",

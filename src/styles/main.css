@@ -484,6 +484,33 @@ textarea.input {
   padding: 1px 7px;
 }
 
+.badge-catacomb {
+  background: rgba(168, 85, 247, 0.16);
+  color: #a855f7;
+  border: 1px solid rgba(168, 85, 247, 0.55);
+}
+
+.catacomb-card {
+  border: 1.5px solid rgba(168, 85, 247, 0.6);
+  background: rgba(168, 85, 247, 0.08);
+}
+
+.checklist-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+
+.checklist-row input[type="checkbox"] {
+  margin-top: 3px;
+  flex: none;
+}
+
 .compass-grid {
   display: grid;
   grid-template-columns: 168px 1fr;

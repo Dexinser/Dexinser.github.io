@@ -67,6 +67,34 @@ export const oreTrackerModule: AtlasModule = {
     );
     root.appendChild(quickSyncRow);
 
+    // 0.126.15 Dynamic Ore Mode Notice Banner
+    const dynamicBanner = el("div", { className: "banner warn", hidden: true },
+      el("div", { className: "toolbar" },
+        el("div", null,
+          el("div", { className: "banner-title", textContent: "已适配 WORLD 0.126.15 动态矿脉机制" }),
+          el("div", {
+            className: "small muted",
+            textContent: "新版不再准点固定复原（部分旧矿脉枯竭但保留外观、并动态产生新矿脉），官方 /world/state 的 ore 表已清空。为防误标全绿，云端同步不再自动把 120 脉标为可挖，但渡船、飞艇气象、商行货架和停船统计仍在每 6 分钟实时更新！"
+          })
+        ),
+        el("div", { className: "btn-group" },
+          el("button", {
+            type: "button",
+            className: "btn sm primary",
+            textContent: "查看墓窟与 Boss 攻略",
+            onclick: () => ctx.onNavigateModule("catacomb-guide")
+          }),
+          el("button", {
+            type: "button",
+            className: "btn sm",
+            textContent: "去买地选址",
+            onclick: () => ctx.onNavigateModule("land-advisor")
+          })
+        )
+      )
+    );
+    root.appendChild(dynamicBanner);
+
     // Wild Gold Radar Banner
     const goldBanner = el("div", { className: "banner gold-alert", hidden: true });
     root.appendChild(goldBanner);
@@ -377,6 +405,7 @@ export const oreTrackerModule: AtlasModule = {
       kpiStaleSub.textContent = staleCount > 0 ? `待核实(偏旧) ${staleCount} 条` : "状态均在有效期内";
 
       const meta = stateStore.getMeta();
+      dynamicBanner.hidden = stateStore.getMineMode() !== "dynamic-v0126";
       const boats = stateStore.getBoatSummary();
       if (boats) {
         if (chartSel.islandSlug !== "all") {
@@ -566,6 +595,44 @@ export const oreTrackerModule: AtlasModule = {
       }
       tunnelStrip.hidden = false;
       for (const t of tunnels) {
+        if (t.kind === "catacomb") {
+          const coordText = `${Math.round(t.mouth.x)}, ${Math.round(t.mouth.z)}`;
+          tunnelStrip.appendChild(
+            el("div", {
+              className: "tunnel-card catacomb-card",
+              role: "button",
+              tabindex: "0",
+              onclick: () => ctx.onNavigateModule("catacomb-guide"),
+              onkeydown: (e: KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  ctx.onNavigateModule("catacomb-guide");
+                }
+              }
+            },
+              el("div", { className: "tunnel-card-head" },
+                el("strong", { className: "mono", textContent: `🔥 ${t.short} · 苍火墓窟` }),
+                el("button", {
+                  type: "button",
+                  className: "btn sm",
+                  textContent: "复制坐标",
+                  onclick: async (e: Event) => {
+                    e.stopPropagation();
+                    const ok = await copyToClipboard(coordText);
+                    ctx.showToast(ok ? `已复制苍火墓窟坐标：${coordText}` : coordText, ok ? "ok" : "warn");
+                  }
+                })
+              ),
+              el("div", { className: "small muted mono", textContent: `入口 (${coordText}) · 海拔 ${Math.round(t.mouth.y)}m` }),
+              el("div", { className: "btn-group" },
+                el("span", { className: "badge badge-catacomb", textContent: "Boss 战 / 地下石窟" })
+              ),
+              el("div", { className: "small", textContent: "下方有大工工作台 · 点击查看升级与 Boss 攻略 →" })
+            )
+          );
+          continue;
+        }
+
         const veins = worldData.veinsByTunnel.get(t.id) ?? [];
         let ready = 0;
         let imminent = 0;

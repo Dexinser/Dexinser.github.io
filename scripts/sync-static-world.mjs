@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_PATH = path.resolve(__dirname, "../src/data/worldSnapshot.json");
+const LOTS_OUT_PATH = path.resolve(__dirname, "../src/data/lotsSnapshot.json");
 const BASE_URL = "https://world-assets.v2ex.co/world-assets/data/1";
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -132,6 +133,7 @@ async function main() {
       short: shortTunnel,
       islandId: raw.island,
       islandSlug: island ? island.slug : String(raw.island),
+      kind: raw.kind || "mine",
       mouth: {
         x: round2(raw.mouth.x),
         y: round2(raw.mouth.y),
@@ -192,6 +194,30 @@ async function main() {
   console.log(
     `Saved ${OUT_PATH}: ${islands.length} islands, ${tunnels.length} tunnels, ${veins.length} veins.`
   );
+
+  // Sync compact 682-lot catalog across all 7 islands (omitting corners polygon arrays for bundle size)
+  const lotsByIsland = {};
+  let totalLots = 0;
+  for (const isl of islands) {
+    console.log("Fetching lots for island", isl.id, isl.slug);
+    const lotsRaw = await fetchJson(`${BASE_URL}/lots/${isl.id}.json`);
+    const list = Array.isArray(lotsRaw?.lots) ? lotsRaw.lots : [];
+    lotsByIsland[isl.slug] = list.map((l) => ({
+      id: String(l.id),
+      x: round1(Number(l.x) || 0),
+      z: round1(Number(l.z) || 0),
+      y: round1(Number(l.y) || 0),
+      area: Math.round(Number(l.area) || 784)
+    }));
+    totalLots += lotsByIsland[isl.slug].length;
+  }
+  const lotsSnapshot = {
+    syncedAt: new Date().toISOString(),
+    totalLots,
+    islands: lotsByIsland
+  };
+  await fs.writeFile(LOTS_OUT_PATH, JSON.stringify(lotsSnapshot) + "\n", "utf-8");
+  console.log(`Saved ${LOTS_OUT_PATH}: ${totalLots} lots across ${islands.length} islands.`);
 }
 
 main().catch((err) => {

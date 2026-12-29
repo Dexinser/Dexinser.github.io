@@ -109,7 +109,7 @@ class RemotePoller {
         resetLocal
       );
 
-      if (result.report && result.report.error) {
+      if (result.report && result.report.error && stateStore.getMineMode() !== "dynamic-v0126") {
         this.setStatus({ state: "error", mode: isCustom ? "custom" : "builtin", message: result.report.error, lastAt: Date.now() });
         return { ok: false, updated: false, stale: false, message: result.report.error, syncedAt: result.syncedAt };
       }
@@ -126,7 +126,12 @@ class RemotePoller {
       const timeLabel = rawSnapTime ? `${fmtClock(rawSnapTime)}（${fmtRelativeAgo(rawSnapTime, now)}）` : "未知时间";
 
       let msg: string;
-      if (resetLocal && result.updated && result.report) {
+      const isDynamicEmpty =
+        (data.mineMode === "dynamic-v0126" || stateStore.getMineMode() === "dynamic-v0126") &&
+        (!result.report || result.report.entries.length === 0);
+      if (isDynamicEmpty && result.updated) {
+        msg = `已拉取 ${timeLabel} 快照（0.126.15 动态矿脉模式 · 渡船/飞艇/商行/停船已更新）`;
+      } else if (resetLocal && result.updated && result.report) {
         msg = `已重置为云端快照（${timeLabel}）：冷却 ${result.report.coolingCount} · 可挖 ${result.report.readyExplicitCount + result.report.readyInferredCount}`;
       } else if (result.updated && result.report) {
         const skipNote = result.skippedOlderCount > 0 ? `，已保留 ${result.skippedOlderCount} 条更新的手动打卡` : "";

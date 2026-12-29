@@ -60,6 +60,7 @@ export interface Tunnel {
   short: string;
   islandId: number;
   islandSlug: string;
+  kind?: "mine" | "catacomb" | string;
   mouth: TunnelMouth;
   width: number;
   height: number;
@@ -296,6 +297,22 @@ export interface WorldServices {
   ferry: FerryServiceData | null;
   airship: AirshipServiceData | null;
   shop: ShopServiceData | null;
+}
+
+export type MineMode = "legacy" | "dynamic-v0126";
+
+export interface LotEntry {
+  id: string;
+  x: number;
+  z: number;
+  y: number;
+  area: number;
+}
+
+export interface LotsSnapshot {
+  syncedAt: string;
+  totalLots: number;
+  islands: Record<string, LotEntry[]>;
 }
 
 export interface ModuleContext {

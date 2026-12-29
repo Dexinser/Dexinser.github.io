@@ -5,6 +5,7 @@ import type {
   EntrySource,
   GoldHistoryItem,
   GoldVeinEntry,
+  MineMode,
   ParsedStateReport,
   SyncMeta,
   TunnelHeatStat,
@@ -24,6 +25,7 @@ const WATCH_KEY = "v2ex_world_atlas_watch_v1";
 const TELEMETRY_KEY = "v2ex_world_atlas_telemetry_v1";
 
 export interface WorldTelemetry {
+  mineMode: MineMode;
   gold: GoldVeinEntry[];
   goldHistory: GoldHistoryItem[];
   tunnelHeat: Record<string, TunnelHeatStat>;
@@ -32,6 +34,7 @@ export interface WorldTelemetry {
 }
 
 const DEFAULT_TELEMETRY: WorldTelemetry = {
+  mineMode: "legacy",
   gold: [],
   goldHistory: [],
   tunnelHeat: {},
@@ -90,6 +93,7 @@ export interface ComputedVeinState {
 export interface RemoteSnapshotPayload {
   syncedAt?: number;
   serverNow?: number;
+  mineMode?: MineMode;
   coveredTunnels?: string[];
   ore?: Record<string, unknown>;
   gold?: Record<string, unknown>;
@@ -211,27 +215,32 @@ class StateStore {
       Array.isArray(snap.coveredTunnels) && snap.coveredTunnels.length > 0
         ? snap.coveredTunnels
         : worldData.allTunnelIds;
-    const isStructuredServerSnapshot =
-      Array.isArray(snap.coveredTunnels) &&
-      snap.coveredTunnels.length > 0 &&
-      typeof snap.syncedAt === "number" &&
-      Number.isFinite(snap.syncedAt);
+    const oreKeysCount =
+      snap.ore && typeof snap.ore === "object" ? Object.keys(snap.ore).length : 0;
+    const isDynamicV0126 =
+      snap.mineMode === "dynamic-v0126" ||
+      (oreKeysCount === 0 &&
+        Array.isArray(snap.coveredTunnels) &&
+        snap.coveredTunnels.length > 0 &&
+        typeof snap.syncedAt === "number");
 
     const report = parseWorldStateInput(snap, {
       knownVeinIds: worldData.allVeinIds,
       veinToTunnel: worldData.veinToTunnel,
       coveredTunnels: covered,
-      allowEmptyInference: isStructuredServerSnapshot,
+      // In 0.126.15 dynamic mode (empty `ore: {}`), NEVER blindly infer all 120 veins as "ready"
+      allowEmptyInference: false,
       now: effectiveNow,
       respawnMinutes: this.settings.defaultRespawnMin,
       source
     });
 
-    if (report.error || report.entries.length === 0) {
+    const hasValidOreReport = !report.error && report.entries.length > 0;
+    if (!hasValidOreReport && !isDynamicV0126) {
       return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report };
     }
 
-    if (resetLocal) {
+    if (resetLocal && hasValidOreReport) {
       this.entries.clear();
       this.alerted90.clear();
       this.alerted15.clear();
@@ -239,23 +248,30 @@ class StateStore {
 
     let appliedCount = 0;
     let skippedOlderCount = 0;
-    for (const e of report.entries) {
-      const existing = this.entries.get(e.veinId);
-      if (!resetLocal && !shouldOverwriteVeinEntry(existing, effectiveNow)) {
-        skippedOlderCount++;
-        continue;
-      }
-      this.entries.set(e.veinId, { ...e, updatedAt: effectiveNow, source });
-      appliedCount++;
-      if (e.readyAt && e.readyAt - Date.now() > 90000) {
-        this.alerted90.delete(e.veinId);
-        this.alerted15.delete(e.veinId);
+    if (hasValidOreReport) {
+      for (const e of report.entries) {
+        const existing = this.entries.get(e.veinId);
+        if (!resetLocal && !shouldOverwriteVeinEntry(existing, effectiveNow)) {
+          skippedOlderCount++;
+          continue;
+        }
+        this.entries.set(e.veinId, { ...e, updatedAt: effectiveNow, source });
+        appliedCount++;
+        if (e.readyAt && e.readyAt - Date.now() > 90000) {
+          this.alerted90.delete(e.veinId);
+          this.alerted15.delete(e.veinId);
+        }
       }
     }
 
     let telemetryChanged = false;
     const isFreshForTelemetry = resetLocal || force || effectiveNow >= (this.meta.lastSyncAt ?? 0);
     if (isFreshForTelemetry) {
+      const nextMode: MineMode = isDynamicV0126 ? "dynamic-v0126" : "legacy";
+      if (this.telemetry.mineMode !== nextMode) {
+        this.telemetry.mineMode = nextMode;
+        telemetryChanged = true;
+      }
       if ("gold" in snap && snap.gold !== undefined) {
         const nextGold = normalizeGoldMap(snap.gold);
         this.notifyNewGold(nextGold);
@@ -289,7 +305,9 @@ class StateStore {
       this.meta = {
         lastSyncAt: nextSyncAt,
         lastSource: appliedCount > 0 ? source : this.meta.lastSource,
-        lastSummary: `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
+        lastSummary: isDynamicV0126 && !hasValidOreReport
+          ? "0.126.15 动态矿脉模式 · 已同步停船/渡船/飞艇/商行"
+          : `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
         extraSections: report.extraSections
       };
       this.persistEntries();
@@ -407,6 +425,10 @@ class StateStore {
 
   getWorldServices(): WorldServices | null {
     return this.telemetry.worldServices;
+  }
+
+  getMineMode(): MineMode {
+    return this.telemetry.mineMode;
   }
 
   private notifyNewGold(goldList: GoldVeinEntry[]): void {

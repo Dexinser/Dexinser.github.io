@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798587447850,
-  "serverNow": 1798587447.850366,
+  "syncedAt": 1798587812365,
+  "serverNow": 1798587812.3647902,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": 1.49,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp7",
@@ -65,7 +65,7 @@
         "yaw": 1.38,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp17",
@@ -87,8 +87,8 @@
     "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 3,
-      "bare": 1
+      "fresh": 1,
+      "bare": 3
     }
   },
   "structureSummary": {

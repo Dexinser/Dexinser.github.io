@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798560918415,
-  "serverNow": 1798560918.4149544,
+  "syncedAt": 1798561297193,
+  "serverNow": 1798561297.192863,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.69,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp7",
@@ -87,9 +87,8 @@
     "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 1,
-      "soon": 1,
-      "bare": 3
+      "bare": 4,
+      "soon": 1
     }
   },
   "structureSummary": {
@@ -489,20 +488,12 @@
         }
       },
       "anarnore": {
-        "total": 9,
+        "total": 10,
         "anchored": 9,
-        "sailing": 0,
-        "byType": {
-          "tenma": 8,
-          "vesper": 1
-        }
-      },
-      "open-sea": {
-        "total": 2,
-        "anchored": 1,
         "sailing": 1,
         "byType": {
-          "tenma": 2
+          "tenma": 9,
+          "vesper": 1
         }
       },
       "ehtele": {
@@ -528,6 +519,14 @@
         "sailing": 0,
         "byType": {
           "tenma": 4
+        }
+      },
+      "open-sea": {
+        "total": 1,
+        "anchored": 1,
+        "sailing": 0,
+        "byType": {
+          "tenma": 1
         }
       }
     }

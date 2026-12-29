@@ -7,7 +7,7 @@ const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36";
 
 export const BATCHES = [
-  ["aldanore-t1", "aldanore-t2", "aldanore-t3", "aldanore-t4", "anarnore-t1", "anarnore-t2"],
+  ["aldanore-t1", "aldanore-t2", "aldanore-t3", "aldanore-t4", "aldanore-t5", "anarnore-t1", "anarnore-t2"],
   ["narondo-t1", "narondo-t2", "narondo-t3", "narondo-t4", "helkanore-t1", "helkanore-t2", "helkanore-t3", "helkanore-t4"]
 ];
 
@@ -581,11 +581,21 @@ async function main() {
   const allGold = {};
   const allBoats = [];
   let serverNow = null;
+  let mineCount = 0;
 
   for (let i = 0; i < BATCHES.length; i++) {
     const data = await fetchBatch(BATCHES[i], cookie);
+    if (i === 0) {
+      try {
+        console.log("[STATE_0126_PROBE]", JSON.stringify(summarizeSchema(data)));
+      } catch {
+        // Non-fatal schema probe
+      }
+    }
     const ore = data?.ore && typeof data.ore === "object" ? data.ore : {};
     const gold = data?.gold && typeof data.gold === "object" ? data.gold : {};
+    if (Array.isArray(data?.mine)) mineCount += data.mine.length;
+    else if (data?.mine && typeof data.mine === "object") mineCount += Object.keys(data.mine).length;
     Object.assign(allOre, ore);
     Object.assign(allGold, gold);
     if (Array.isArray(data?.boats)) {
@@ -599,6 +609,7 @@ async function main() {
 
   const nowSec = serverNow ?? Date.now() / 1000;
   const nowMs = Math.round(nowSec * 1000);
+  const mineMode = Object.keys(allOre).length === 0 ? "dynamic-v0126" : "legacy";
 
   let baseHeatHistory = prevState?.heatHistory;
   if (!baseHeatHistory || typeof baseHeatHistory !== "object" || Object.keys(baseHeatHistory).length === 0) {
@@ -615,6 +626,8 @@ async function main() {
   const sanitized = {
     syncedAt: nowMs,
     serverNow: nowSec,
+    mineMode,
+    mineCount,
     coveredTunnels: COVERED_TUNNELS,
     ore: allOre,
     gold: allGold,

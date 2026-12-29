@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798567821507,
-  "serverNow": 1798567821.5065129,
+  "syncedAt": 1798568202158,
+  "serverNow": 1798568202.1575422,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -504,31 +504,30 @@
           "vesper": 1
         }
       },
-      "narondo": {
+      "helkanore": {
         "total": 6,
-        "anchored": 6,
-        "sailing": 0,
+        "anchored": 5,
+        "sailing": 1,
         "byType": {
           "tenma": 4,
           "vesper": 2
         }
       },
-      "helkanore": {
-        "total": 4,
-        "anchored": 4,
+      "open-sea": {
+        "total": 1,
+        "anchored": 1,
+        "sailing": 0,
+        "byType": {
+          "tenma": 1
+        }
+      },
+      "narondo": {
+        "total": 5,
+        "anchored": 5,
         "sailing": 0,
         "byType": {
           "tenma": 3,
-          "vesper": 1
-        }
-      },
-      "open-sea": {
-        "total": 2,
-        "anchored": 1,
-        "sailing": 1,
-        "byType": {
-          "tenma": 1,
-          "vesper": 1
+          "vesper": 2
         }
       }
     }

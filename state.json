@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798574002796,
-  "serverNow": 1798574002.7956219,
+  "syncedAt": 1798574363422,
+  "serverNow": 1798574363.4216318,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.68,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp2",
@@ -65,7 +65,7 @@
         "yaw": 1.43,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp14",
@@ -84,11 +84,10 @@
     "total": 5,
     "active": 1,
     "depleted": 4,
-    "soon": 2,
+    "soon": 4,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 2,
-      "soon": 2
+      "soon": 4
     }
   },
   "structureSummary": {
@@ -98,7 +97,15 @@
     "hearths": 0,
     "byIsland": {}
   },
-  "gold": {},
+  "gold": {
+    "aldanore-t4": {
+      "id": "aldanore-t4-vg0",
+      "x": 374.94,
+      "y": 13.83,
+      "z": 848.3,
+      "yaw": 1.4568
+    }
+  },
   "goldHistory": [
     {
       "id": "aldanore-t4",
@@ -115,6 +122,14 @@
       "z": 325.2,
       "seenAt": 1798554733269,
       "clearedAt": 1798555099215
+    },
+    {
+      "id": "aldanore-t4",
+      "tunnelId": "aldanore-t4",
+      "x": 374.9,
+      "z": 848.3,
+      "seenAt": 1798574363422,
+      "clearedAt": null
     }
   ],
   "heatHistory": {
@@ -473,13 +488,13 @@
   },
   "boatSummary": {
     "total": 73,
-    "anchored": 73,
-    "sailing": 0,
+    "anchored": 72,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 52,
-        "anchored": 52,
-        "sailing": 0,
+        "anchored": 51,
+        "sailing": 1,
         "byType": {
           "vesper": 18,
           "bette": 8,

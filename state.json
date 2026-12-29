@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798563824887,
-  "serverNow": 1798563824.8872101,
+  "syncedAt": 1798564189844,
+  "serverNow": 1798564189.8437352,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -63,9 +63,9 @@
         "y": 11.72,
         "z": 783.45,
         "yaw": 1.38,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t4-vp17",
@@ -82,12 +82,12 @@
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 1,
-    "depleted": 4,
+    "active": 0,
+    "depleted": 5,
     "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 1,
+      "fresh": 2,
       "bare": 2,
       "soon": 1
     }
@@ -474,13 +474,13 @@
   },
   "boatSummary": {
     "total": 72,
-    "anchored": 71,
-    "sailing": 1,
+    "anchored": 72,
+    "sailing": 0,
     "byIsland": {
       "aldanore": {
         "total": 52,
-        "anchored": 51,
-        "sailing": 1,
+        "anchored": 52,
+        "sailing": 0,
         "byType": {
           "vesper": 20,
           "bette": 7,
@@ -36465,19 +36465,19 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 53,
-    "available": 629,
+    "claimed": 54,
+    "available": 628,
     "uniqueOwners": 35,
-    "maxLotsPerOwner": 6,
+    "maxLotsPerOwner": 7,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
       "aldanore": {
         "total": 486,
-        "claimed": 36,
-        "available": 450,
+        "claimed": 37,
+        "available": 449,
         "minAvailablePrice": 6000,
-        "avgAvailablePrice": 11097,
+        "avgAvailablePrice": 11065,
         "maxAvailablePrice": 27800
       },
       "laiquahresta": {
@@ -37113,7 +37113,7 @@
         "id": "1116"
       },
       "821,755": {
-        "claimed": false,
+        "claimed": true,
         "price": 25500,
         "id": "1117"
       },

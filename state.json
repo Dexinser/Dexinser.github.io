@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798510363369,
-  "serverNow": 1798510363.368537,
+  "syncedAt": 1798512100549,
+  "serverNow": 1798512100.54854,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -376,26 +376,26 @@
   },
   "boatSummary": {
     "total": 67,
-    "anchored": 63,
-    "sailing": 4,
+    "anchored": 66,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
-        "total": 44,
-        "anchored": 40,
-        "sailing": 4,
+        "total": 43,
+        "anchored": 43,
+        "sailing": 0,
         "byType": {
           "vesper": 16,
-          "tenma": 21,
+          "tenma": 20,
           "bette": 6,
           "serein": 1
         }
       },
       "anarnore": {
-        "total": 13,
+        "total": 14,
         "anchored": 13,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "tenma": 9,
+          "tenma": 10,
           "vesper": 3,
           "bette": 1
         }
@@ -36250,24 +36250,6 @@
           "boarding": null,
           "departures": [
             {
-              "k": "1152891",
-              "depart": 1798510740,
-              "arrive": 1798511340,
-              "to": "anarnore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152892",
-              "depart": 1798511520,
-              "arrive": 1798512120,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
               "k": "1152892",
               "depart": 1798512300,
               "arrive": 1798512900,
@@ -36280,6 +36262,24 @@
               "k": "1152893",
               "depart": 1798513080,
               "arrive": 1798513680,
+              "to": "anarnore",
+              "ship": "air-1",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152893",
+              "depart": 1798513860,
+              "arrive": 1798514460,
+              "to": "anarnore",
+              "ship": "air-2",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152894",
+              "depart": 1798514640,
+              "arrive": 1798515240,
               "to": "anarnore",
               "ship": "air-1",
               "grounded": false,
@@ -36293,24 +36293,6 @@
           "boarding": null,
           "departures": [
             {
-              "k": "1152891",
-              "depart": 1798510740,
-              "arrive": 1798511340,
-              "to": "aldanore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152892",
-              "depart": 1798511520,
-              "arrive": 1798512120,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
-            {
               "k": "1152892",
               "depart": 1798512300,
               "arrive": 1798512900,
@@ -36323,6 +36305,24 @@
               "k": "1152893",
               "depart": 1798513080,
               "arrive": 1798513680,
+              "to": "aldanore",
+              "ship": "air-2",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152893",
+              "depart": 1798513860,
+              "arrive": 1798514460,
+              "to": "aldanore",
+              "ship": "air-1",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152894",
+              "depart": 1798514640,
+              "arrive": 1798515240,
               "to": "aldanore",
               "ship": "air-2",
               "grounded": false,
@@ -36340,20 +36340,26 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 35,
+          "soldCount": 56,
           "oldestSoldAt": 1798509062,
-          "newestSoldAt": 1798510105,
+          "newestSoldAt": 1798511734,
           "shelfGroups": {
-            "e2": 2,
-            "wb4": 4,
-            "wb3": 4,
-            "wb2": 4,
-            "wb1": 4,
-            "w4": 4,
-            "w3": 4,
-            "w2": 4,
+            "e1": 3,
+            "e2": 3,
+            "e3": 3,
+            "e4": 3,
+            "eb1": 3,
+            "eb2": 3,
+            "eb3": 3,
+            "eb4": 3,
             "w1": 4,
-            "eb3": 1
+            "w2": 4,
+            "w3": 4,
+            "w4": 4,
+            "wb1": 4,
+            "wb2": 4,
+            "wb3": 4,
+            "wb4": 4
           }
         }
       }

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798579454513,
-  "serverNow": 1798579454.5127134,
+  "syncedAt": 1798579826789,
+  "serverNow": 1798579826.789395,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -23,6 +23,17 @@
   "ore": {},
   "dynamicVeins": {
     "aldanore-t4": [
+      {
+        "id": "aldanore-t4-vp2",
+        "tunnelId": "aldanore-t4",
+        "x": 371.24,
+        "y": 13.51,
+        "z": 838.06,
+        "yaw": -1.58,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
       {
         "id": "aldanore-t4-vp4",
         "tunnelId": "aldanore-t4",
@@ -66,17 +77,6 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
-      },
-      {
-        "id": "aldanore-t4-vp17",
-        "tunnelId": "aldanore-t4",
-        "x": 385.39,
-        "y": 11.52,
-        "z": 775.1,
-        "yaw": 1.59,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
       }
     ]
   },
@@ -84,12 +84,11 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 1,
+    "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 2,
-      "fresh": 2,
-      "soon": 1
+      "fresh": 3,
+      "bare": 2
     }
   },
   "structureSummary": {

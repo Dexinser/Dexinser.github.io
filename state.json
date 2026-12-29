@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798513265764,
-  "serverNow": 1798513265.763552,
+  "syncedAt": 1798513628752,
+  "serverNow": 1798513628.7516613,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -380,14 +380,22 @@
     "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 45,
-        "anchored": 43,
-        "sailing": 2,
+        "total": 44,
+        "anchored": 44,
+        "sailing": 0,
         "byType": {
-          "vesper": 16,
+          "vesper": 15,
           "tenma": 22,
           "bette": 6,
           "serein": 1
+        }
+      },
+      "open-sea": {
+        "total": 2,
+        "anchored": 0,
+        "sailing": 2,
+        "byType": {
+          "vesper": 2
         }
       },
       "anarnore": {
@@ -401,11 +409,11 @@
         }
       },
       "helkanore": {
-        "total": 5,
-        "anchored": 5,
+        "total": 4,
+        "anchored": 4,
         "sailing": 0,
         "byType": {
-          "vesper": 3,
+          "vesper": 2,
           "tenma": 2
         }
       },

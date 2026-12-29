@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798519441226,
-  "serverNow": 1798519441.2260883,
+  "syncedAt": 1798519804918,
+  "serverNow": 1798519804.917629,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -24,17 +24,6 @@
   "dynamicVeins": {
     "aldanore-t4": [
       {
-        "id": "aldanore-t4-vp3",
-        "tunnelId": "aldanore-t4",
-        "x": 371.28,
-        "y": 13.49,
-        "z": 834.06,
-        "yaw": -1.58,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "aldanore-t4-vp11",
         "tunnelId": "aldanore-t4",
         "x": 378.23,
@@ -55,6 +44,17 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
+      },
+      {
+        "id": "aldanore-t4-vp15",
+        "tunnelId": "aldanore-t4",
+        "x": 384.26,
+        "y": 11.72,
+        "z": 783.45,
+        "yaw": 1.38,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
       },
       {
         "id": "aldanore-t4-vp16",
@@ -82,14 +82,14 @@
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 0,
-    "depleted": 5,
-    "soon": 2,
+    "active": 1,
+    "depleted": 4,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 2,
       "fresh": 2,
-      "bare": 1
+      "bare": 1,
+      "soon": 1
     }
   },
   "structureSummary": {
@@ -457,16 +457,16 @@
   },
   "boatSummary": {
     "total": 68,
-    "anchored": 63,
-    "sailing": 5,
+    "anchored": 65,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 48,
-        "anchored": 46,
+        "total": 49,
+        "anchored": 47,
         "sailing": 2,
         "byType": {
           "vesper": 19,
-          "tenma": 22,
+          "tenma": 23,
           "bette": 6,
           "serein": 1
         }
@@ -500,19 +500,11 @@
       },
       "narondo": {
         "total": 3,
-        "anchored": 2,
-        "sailing": 1,
+        "anchored": 3,
+        "sailing": 0,
         "byType": {
           "tenma": 2,
           "vesper": 1
-        }
-      },
-      "open-sea": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "tenma": 1
         }
       }
     }
@@ -36433,8 +36425,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798509062,
-          "newestSoldAt": 1798511734,
+          "oldestSoldAt": 1798519449,
+          "newestSoldAt": 1798519464,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798576908006,
-  "serverNow": 1798576908.0055406,
+  "syncedAt": 1798577273842,
+  "serverNow": 1798577273.8415198,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": -1.88,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp12",
@@ -54,7 +54,7 @@
         "yaw": -1.64,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp14",
@@ -65,7 +65,7 @@
         "yaw": -1.68,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp17",
@@ -84,10 +84,11 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 0,
+    "soon": 3,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 5
+      "bare": 2,
+      "soon": 3
     }
   },
   "structureSummary": {
@@ -36351,22 +36352,8 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": {
-            "ship": "air-1",
-            "to": "anarnore",
-            "depart": 1798577040,
-            "grounded": false
-          },
+          "boarding": null,
           "departures": [
-            {
-              "k": "1152934",
-              "depart": 1798577040,
-              "arrive": 1798577640,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
             {
               "k": "1152934",
               "depart": 1798577820,
@@ -36391,6 +36378,15 @@
               "arrive": 1798579980,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152936",
+              "depart": 1798580160,
+              "arrive": 1798580760,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": false,
               "island": "aldanore"
             }
@@ -36399,22 +36395,8 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": {
-            "ship": "air-2",
-            "to": "aldanore",
-            "depart": 1798577040,
-            "grounded": false
-          },
+          "boarding": null,
           "departures": [
-            {
-              "k": "1152934",
-              "depart": 1798577040,
-              "arrive": 1798577640,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
             {
               "k": "1152934",
               "depart": 1798577820,
@@ -36439,6 +36421,15 @@
               "arrive": 1798579980,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152936",
+              "depart": 1798580160,
+              "arrive": 1798580760,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": false,
               "island": "anarnore"
             }
@@ -36455,8 +36446,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798562649,
-          "newestSoldAt": 1798562740,
+          "oldestSoldAt": 1798577049,
+          "newestSoldAt": 1798577065,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798535086505,
-  "serverNow": 1798535086.5046024,
+  "syncedAt": 1798535450623,
+  "serverNow": 1798535450.6227908,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -403,17 +403,17 @@
     }
   },
   "boatSummary": {
-    "total": 71,
-    "anchored": 63,
+    "total": 72,
+    "anchored": 64,
     "sailing": 8,
     "byIsland": {
       "aldanore": {
-        "total": 48,
-        "anchored": 45,
-        "sailing": 3,
+        "total": 49,
+        "anchored": 44,
+        "sailing": 5,
         "byType": {
           "vesper": 18,
-          "tenma": 23,
+          "tenma": 24,
           "bette": 6,
           "serein": 1
         }
@@ -429,21 +429,21 @@
         }
       },
       "helkanore": {
-        "total": 2,
-        "anchored": 2,
+        "total": 3,
+        "anchored": 3,
         "sailing": 0,
         "byType": {
           "vesper": 1,
-          "tenma": 1
+          "tenma": 2
         }
       },
       "open-sea": {
-        "total": 4,
-        "anchored": 0,
-        "sailing": 4,
+        "total": 3,
+        "anchored": 1,
+        "sailing": 2,
         "byType": {
           "vesper": 2,
-          "tenma": 2
+          "tenma": 1
         }
       },
       "ehtele": {

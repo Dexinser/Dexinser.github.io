@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798585267743,
-  "serverNow": 1798585267.742751,
+  "syncedAt": 1798585629436,
+  "serverNow": 1798585629.4359367,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -36361,15 +36361,6 @@
           },
           "departures": [
             {
-              "k": "1152939",
-              "depart": 1798585620,
-              "arrive": 1798586220,
-              "to": "anarnore",
-              "ship": "air-2",
-              "grounded": true,
-              "island": "aldanore"
-            },
-            {
               "k": "1152940",
               "depart": 1798586400,
               "arrive": 1798587000,
@@ -36393,6 +36384,15 @@
               "arrive": 1798588560,
               "to": "anarnore",
               "ship": "air-1",
+              "grounded": true,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152941",
+              "depart": 1798588740,
+              "arrive": 1798589340,
+              "to": "anarnore",
+              "ship": "air-2",
               "grounded": true,
               "island": "aldanore"
             }
@@ -36409,15 +36409,6 @@
           },
           "departures": [
             {
-              "k": "1152939",
-              "depart": 1798585620,
-              "arrive": 1798586220,
-              "to": "aldanore",
-              "ship": "air-1",
-              "grounded": true,
-              "island": "anarnore"
-            },
-            {
               "k": "1152940",
               "depart": 1798586400,
               "arrive": 1798587000,
@@ -36441,6 +36432,15 @@
               "arrive": 1798588560,
               "to": "aldanore",
               "ship": "air-2",
+              "grounded": true,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152941",
+              "depart": 1798588740,
+              "arrive": 1798589340,
+              "to": "aldanore",
+              "ship": "air-1",
               "grounded": true,
               "island": "anarnore"
             }

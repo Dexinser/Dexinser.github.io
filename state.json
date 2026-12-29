@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798582008505,
-  "serverNow": 1798582008.504847,
+  "syncedAt": 1798582369668,
+  "serverNow": 1798582369.668147,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -35,23 +35,23 @@
         "stage": "soon"
       },
       {
+        "id": "aldanore-t4-vp8",
+        "tunnelId": "aldanore-t4",
+        "x": 379.61,
+        "y": 12.66,
+        "z": 815.22,
+        "yaw": 1.29,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "aldanore-t4-vp11",
         "tunnelId": "aldanore-t4",
         "x": 378.23,
         "y": 12.07,
         "z": 798.79,
         "yaw": -1.64,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "aldanore-t4-vp16",
-        "tunnelId": "aldanore-t4",
-        "x": 380.69,
-        "y": 11.67,
-        "z": 778.69,
-        "yaw": -1.76,
         "depleted": true,
         "depletedRaw": null,
         "stage": "soon"
@@ -82,12 +82,12 @@
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 1,
-    "depleted": 4,
-    "soon": 3,
+    "active": 2,
+    "depleted": 3,
+    "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 3,
+      "soon": 2,
       "fresh": 1
     }
   },
@@ -36353,7 +36353,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798582500,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152937",
@@ -36396,7 +36401,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798582500,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152937",

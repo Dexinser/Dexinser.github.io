@@ -2,13 +2,17 @@ import liveStateSnapshot from "../data/liveStateSnapshot.json";
 import type {
   AppSettings,
   BoatSummary,
+  DynamicVeinEntry,
+  DynamicVeinStats,
   EntrySource,
   GoldHistoryItem,
   GoldVeinEntry,
   MineMode,
   ParsedStateReport,
+  StructureSummary,
   SyncMeta,
   TunnelHeatStat,
+  Vein,
   VeinRuntimeEntry,
   VeinStatus,
   WorldServices
@@ -26,6 +30,9 @@ const TELEMETRY_KEY = "v2ex_world_atlas_telemetry_v1";
 
 export interface WorldTelemetry {
   mineMode: MineMode;
+  dynamicVeins: Record<string, DynamicVeinEntry[]>;
+  dynamicVeinStats: DynamicVeinStats | null;
+  structureSummary: StructureSummary | null;
   gold: GoldVeinEntry[];
   goldHistory: GoldHistoryItem[];
   tunnelHeat: Record<string, TunnelHeatStat>;
@@ -35,6 +42,9 @@ export interface WorldTelemetry {
 
 const DEFAULT_TELEMETRY: WorldTelemetry = {
   mineMode: "legacy",
+  dynamicVeins: {},
+  dynamicVeinStats: null,
+  structureSummary: null,
   gold: [],
   goldHistory: [],
   tunnelHeat: {},
@@ -96,6 +106,9 @@ export interface RemoteSnapshotPayload {
   mineMode?: MineMode;
   coveredTunnels?: string[];
   ore?: Record<string, unknown>;
+  dynamicVeins?: Record<string, DynamicVeinEntry[]>;
+  dynamicVeinStats?: DynamicVeinStats | null;
+  structureSummary?: StructureSummary | null;
   gold?: Record<string, unknown>;
   goldHistory?: GoldHistoryItem[];
   tunnelHeat?: Record<string, TunnelHeatStat>;
@@ -150,6 +163,7 @@ export interface ApplySnapshotResult {
 class StateStore {
   private entries = new Map<string, VeinRuntimeEntry>();
   private watchedVeinIds = new Set<string>();
+  private dynamicVeinById = new Map<string, DynamicVeinEntry>();
   private telemetry: WorldTelemetry;
   private settings: AppSettings;
   private meta: SyncMeta;
@@ -165,18 +179,33 @@ class StateStore {
         this.entries.set(k, v);
       }
     }
+    this.telemetry = { ...DEFAULT_TELEMETRY, ...readStorage<Partial<WorldTelemetry>>(TELEMETRY_KEY, {}) };
+    this.rebuildDynamicVeinIndex();
     const rawWatch = readStorage<string[]>(WATCH_KEY, []);
     if (Array.isArray(rawWatch)) {
       for (const vid of rawWatch) {
-        if (typeof vid === "string" && worldData.byVeinId.has(vid)) {
+        if (typeof vid === "string" && (worldData.byVeinId.has(vid) || this.dynamicVeinById.has(vid))) {
           this.watchedVeinIds.add(vid);
         }
       }
     }
-    this.telemetry = { ...DEFAULT_TELEMETRY, ...readStorage<Partial<WorldTelemetry>>(TELEMETRY_KEY, {}) };
     this.settings = { ...DEFAULT_SETTINGS, ...readStorage<Partial<AppSettings>>(SETTINGS_KEY, {}) };
     this.meta = { ...DEFAULT_META, ...readStorage<Partial<SyncMeta>>(META_KEY, {}) };
     this.hydrateFromBundledLiveSnapshot();
+  }
+
+  private rebuildDynamicVeinIndex(): void {
+    this.dynamicVeinById.clear();
+    const map = this.telemetry.dynamicVeins;
+    if (!map || typeof map !== "object") return;
+    for (const list of Object.values(map)) {
+      if (!Array.isArray(list)) continue;
+      for (const dv of list) {
+        if (dv && typeof dv.id === "string") {
+          this.dynamicVeinById.set(dv.id, dv);
+        }
+      }
+    }
   }
 
   private hydrateFromBundledLiveSnapshot(): void {
@@ -235,12 +264,14 @@ class StateStore {
       source
     });
 
+    const hasDynamicVeinsPayload =
+      Boolean(snap.dynamicVeins && typeof snap.dynamicVeins === "object" && Object.keys(snap.dynamicVeins).length > 0);
     const hasValidOreReport = !report.error && report.entries.length > 0;
-    if (!hasValidOreReport && !isDynamicV0126) {
+    if (!hasValidOreReport && !isDynamicV0126 && !hasDynamicVeinsPayload) {
       return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report };
     }
 
-    if (resetLocal && hasValidOreReport) {
+    if (resetLocal) {
       this.entries.clear();
       this.alerted90.clear();
       this.alerted15.clear();
@@ -270,6 +301,19 @@ class StateStore {
       const nextMode: MineMode = isDynamicV0126 ? "dynamic-v0126" : "legacy";
       if (this.telemetry.mineMode !== nextMode) {
         this.telemetry.mineMode = nextMode;
+        telemetryChanged = true;
+      }
+      if (snap.dynamicVeins && typeof snap.dynamicVeins === "object") {
+        this.telemetry.dynamicVeins = snap.dynamicVeins;
+        this.rebuildDynamicVeinIndex();
+        telemetryChanged = true;
+      }
+      if ("dynamicVeinStats" in snap && snap.dynamicVeinStats !== undefined) {
+        this.telemetry.dynamicVeinStats = snap.dynamicVeinStats ?? null;
+        telemetryChanged = true;
+      }
+      if ("structureSummary" in snap && snap.structureSummary !== undefined) {
+        this.telemetry.structureSummary = snap.structureSummary ?? null;
         telemetryChanged = true;
       }
       if ("gold" in snap && snap.gold !== undefined) {
@@ -302,11 +346,14 @@ class StateStore {
     const nextSyncAt = resetLocal ? effectiveNow : Math.max(this.meta.lastSyncAt ?? 0, effectiveNow);
     const syncAdvanced = resetLocal || nextSyncAt > (this.meta.lastSyncAt ?? 0);
     if (appliedCount > 0 || syncAdvanced || telemetryChanged) {
+      const dvs = this.telemetry.dynamicVeinStats;
       this.meta = {
         lastSyncAt: nextSyncAt,
         lastSource: appliedCount > 0 ? source : this.meta.lastSource,
         lastSummary: isDynamicV0126 && !hasValidOreReport
-          ? "0.126.15 动态矿脉模式 · 已同步停船/渡船/飞艇/商行"
+          ? dvs && dvs.total > 0
+            ? `0.126.15 动态矿脉 · 可采 ${dvs.active} / 枯竭 ${dvs.depleted}`
+            : "0.126.15 动态矿脉模式 · 已同步停船/渡船/飞艇/商行"
           : `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
         extraSections: report.extraSections
       };
@@ -352,7 +399,7 @@ class StateStore {
   }
 
   toggleWatch(veinId: string): boolean {
-    if (!worldData.byVeinId.has(veinId)) return false;
+    if (!worldData.byVeinId.has(veinId) && !this.dynamicVeinById.has(veinId)) return false;
     let added = false;
     if (this.watchedVeinIds.has(veinId)) {
       this.watchedVeinIds.delete(veinId);
@@ -370,7 +417,7 @@ class StateStore {
    * Returns true if the tunnel was added to watchlist, false if removed.
    */
   watchTunnel(tunnelId: string): boolean {
-    const veins = worldData.veinsByTunnel.get(tunnelId) ?? [];
+    const veins = this.getEffectiveVeinsForTunnel(tunnelId);
     if (veins.length === 0) return false;
     const allWatched = veins.every((v) => this.watchedVeinIds.has(v.id));
     if (allWatched) {
@@ -431,6 +478,86 @@ class StateStore {
     return this.telemetry.mineMode;
   }
 
+  getDynamicVeins(): Record<string, DynamicVeinEntry[]> {
+    return this.telemetry.dynamicVeins;
+  }
+
+  getDynamicVeinStats(): DynamicVeinStats | null {
+    return this.telemetry.dynamicVeinStats;
+  }
+
+  getStructureSummary(): StructureSummary | null {
+    return this.telemetry.structureSummary;
+  }
+
+  getDynamicVeinById(id: string): DynamicVeinEntry | null {
+    return this.dynamicVeinById.get(id) ?? null;
+  }
+
+  getEffectiveVeinsForTunnel(tunnelId: string): Vein[] {
+    const dynList = this.telemetry.dynamicVeins[tunnelId];
+    if (!Array.isArray(dynList) || dynList.length === 0) {
+      return worldData.veinsByTunnel.get(tunnelId) ?? [];
+    }
+    const tunnel = worldData.byTunnelId.get(tunnelId);
+    const short = tunnel?.short ?? (tunnelId.includes("-") ? tunnelId.split("-").pop()!.toUpperCase() : tunnelId.toUpperCase());
+    const islandId = tunnel?.islandId ?? 0;
+    const islandSlug = tunnel?.islandSlug ?? (tunnelId.includes("-") ? tunnelId.split("-")[0] : tunnelId);
+    let newCounter = 0;
+
+    return dynList.map((dv, idx) => {
+      const staticVein = worldData.byVeinId.get(dv.id);
+      if (staticVein) {
+        return {
+          ...staticVein,
+          x: dv.x,
+          y: dv.y,
+          z: dv.z,
+          yaw: dv.yaw,
+          depth: worldData.computeDepthOnTunnel(tunnelId, dv.x, dv.z),
+          isNew: false,
+          stage: dv.stage
+        };
+      }
+      newCounter++;
+      return {
+        id: dv.id,
+        tunnelId,
+        islandId,
+        islandSlug,
+        label: `${short}-新${newCounter}`,
+        order: 100 + idx + 1,
+        x: dv.x,
+        y: dv.y,
+        z: dv.z,
+        yaw: dv.yaw,
+        item: "iron_ore",
+        depth: worldData.computeDepthOnTunnel(tunnelId, dv.x, dv.z),
+        isNew: true,
+        stage: dv.stage
+      };
+    });
+  }
+
+  getEffectiveVeinById(veinId: string): Vein | null {
+    const dv = this.dynamicVeinById.get(veinId);
+    if (dv) {
+      const list = this.getEffectiveVeinsForTunnel(dv.tunnelId);
+      const found = list.find((v) => v.id === veinId);
+      if (found) return found;
+    }
+    return worldData.byVeinId.get(veinId) ?? null;
+  }
+
+  getAllEffectiveVeins(): Vein[] {
+    const out: Vein[] = [];
+    for (const t of worldData.tunnels) {
+      if (t.kind === "catacomb") continue;
+      out.push(...this.getEffectiveVeinsForTunnel(t.id));
+    }
+    return out;
+  }
+
   private notifyNewGold(goldList: GoldVeinEntry[]): void {
     const wantSound = this.settings.soundEnabled;
     const wantNotify =
@@ -469,6 +596,44 @@ class StateStore {
 
   computeStatus(veinId: string, now = Date.now()): ComputedVeinState {
     const entry = this.entries.get(veinId) ?? null;
+    const dv = this.dynamicVeinById.get(veinId);
+    const hasNewerManual =
+      Boolean(entry && entry.source === "manual" && entry.updatedAt > (this.meta.lastSyncAt ?? 0));
+
+    if (dv && !hasNewerManual) {
+      if (dv.depleted) {
+        return {
+          status: "depleted",
+          readyAt: null,
+          remainingMs: 0,
+          staleReason: "",
+          statusDetail: dv.stage !== null ? `已枯竭 (stage ${dv.stage})` : "已枯竭（空壳）",
+          entry
+        };
+      }
+      const lastSyncAt = this.meta.lastSyncAt;
+      const maxFreshMs = 8 * 60 * 1000;
+      if (lastSyncAt && now - lastSyncAt > maxFreshMs) {
+        const ageMin = Math.floor((now - lastSyncAt) / 60000);
+        return {
+          status: "stale",
+          readyAt: null,
+          remainingMs: 0,
+          staleReason: `快照已过 ${ageMin}m，待核实`,
+          statusDetail: dv.stage !== null ? `stage ${dv.stage}` : "",
+          entry
+        };
+      }
+      return {
+        status: "ready",
+        readyAt: null,
+        remainingMs: 0,
+        staleReason: "",
+        statusDetail: dv.stage !== null ? `阶段 ${dv.stage}` : "动态可开采",
+        entry
+      };
+    }
+
     const classified = classifyVeinStatus({
       entry,
       now,
@@ -616,7 +781,7 @@ class StateStore {
       if (filterByWatch && !this.watchedVeinIds.has(veinId)) continue;
       if (entry.status !== "cooling" || !entry.readyAt) continue;
       const remain = entry.readyAt + offsetMs - now;
-      const v = worldData.byVeinId.get(veinId);
+      const v = this.getEffectiveVeinById(veinId);
       const label = v ? `${v.islandSlug} · ${v.label}` : veinId;
       if (this.settings.alert90Enabled && remain <= 90000 && remain > 15000 && !this.alerted90.has(veinId)) {
         this.alerted90.add(veinId);

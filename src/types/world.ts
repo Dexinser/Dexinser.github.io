@@ -1,6 +1,6 @@
 export type Biome = "temperate" | "desert" | "volcanic";
 
-export type VeinStatus = "ready" | "imminent" | "cooling" | "stale" | "unknown";
+export type VeinStatus = "ready" | "imminent" | "cooling" | "stale" | "depleted" | "unknown";
 
 export type EntrySource = "state-json" | "manual" | "share" | "remote-api";
 
@@ -83,6 +83,40 @@ export interface Vein {
   yaw: number;
   item: string;
   depth: number;
+  isNew?: boolean;
+  stage?: string | number | null;
+}
+
+export interface DynamicVeinEntry {
+  id: string;
+  tunnelId: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  depleted: boolean;
+  depletedRaw: number | null;
+  stage: string | number | null;
+}
+
+export interface DynamicVeinStats {
+  total: number;
+  active: number;
+  depleted: number;
+  tunnelsCovered: number;
+}
+
+export interface IslandStructureCount {
+  signs: number;
+  tents: number;
+  billboards: number;
+}
+
+export interface StructureSummary {
+  signs: number;
+  tents: number;
+  billboards: number;
+  byIsland: Record<string, IslandStructureCount>;
 }
 
 export interface TunnelDistancePair {

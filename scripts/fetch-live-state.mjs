@@ -249,6 +249,119 @@ export function summarizeBoats(boats) {
   return { total, anchored, sailing, byIsland };
 }
 
+function round2(val) {
+  const n = Number(val);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+}
+
+/**
+ * Strict allowlist sanitizer for WORLD 0.126.15 dynamic `data.veins`.
+ * Keeps ONLY geometry + depleted/stage fields; computes aggregate stats.
+ */
+export function sanitizeDynamicVeins(rawVeinsByTunnel) {
+  const dynamicVeins = {};
+  let total = 0;
+  let active = 0;
+  let depleted = 0;
+  let tunnelsCovered = 0;
+
+  if (!rawVeinsByTunnel || typeof rawVeinsByTunnel !== "object" || Array.isArray(rawVeinsByTunnel)) {
+    return {
+      dynamicVeins,
+      dynamicVeinStats: { total: 0, active: 0, depleted: 0, tunnelsCovered: 0 }
+    };
+  }
+
+  for (const [tunnelId, rawList] of Object.entries(rawVeinsByTunnel)) {
+    if (!Array.isArray(rawList)) continue;
+    const seen = new Map();
+    for (const v of rawList) {
+      if (!v || typeof v !== "object") continue;
+      if (typeof v.id !== "string" || !v.id.trim()) continue;
+      const id = v.id.trim();
+      const isDepleted = Boolean(v.depleted);
+      const depletedRaw =
+        typeof v.depleted === "number" && Number.isFinite(v.depleted) ? v.depleted : null;
+      const stage =
+        (typeof v.stage === "number" && Number.isFinite(v.stage)) || typeof v.stage === "string"
+          ? v.stage
+          : null;
+      seen.set(id, {
+        id,
+        tunnelId,
+        x: round2(v.x),
+        y: round2(v.y),
+        z: round2(v.z),
+        yaw: round2(v.yaw),
+        depleted: isDepleted,
+        depletedRaw,
+        stage
+      });
+    }
+    const list = Array.from(seen.values());
+    if (list.length > 0) {
+      dynamicVeins[tunnelId] = list;
+      tunnelsCovered++;
+      for (const item of list) {
+        total++;
+        if (item.depleted) depleted++;
+        else active++;
+      }
+    }
+  }
+
+  return {
+    dynamicVeins,
+    dynamicVeinStats: { total, active, depleted, tunnelsCovered }
+  };
+}
+
+/**
+ * Strictly anonymized island-level count summary for signs, tents, and billboards.
+ * Deduplicates by id or rounded (x, z). NEVER stores text, owner, image URLs, or coords.
+ */
+export function summarizeStructures(signs, tents, billboards) {
+  const byIsland = {};
+  const ensureBucket = (slug) => {
+    if (!byIsland[slug]) {
+      byIsland[slug] = { signs: 0, tents: 0, billboards: 0 };
+    }
+    return byIsland[slug];
+  };
+
+  const countKind = (items, field) => {
+    const dedup = new Map();
+    if (Array.isArray(items)) {
+      for (const it of items) {
+        if (!it || typeof it !== "object") continue;
+        const x = Number(it.x);
+        const z = Number(it.z);
+        const key =
+          it.id !== undefined && it.id !== null && String(it.id).trim() !== ""
+            ? `id:${String(it.id).trim()}`
+            : `pos:${Number.isFinite(x) ? Math.round(x) : "na"}:${Number.isFinite(z) ? Math.round(z) : "na"}`;
+        if (!dedup.has(key)) {
+          dedup.set(key, { x, z });
+        }
+      }
+    }
+    let count = 0;
+    for (const pos of dedup.values()) {
+      count++;
+      const slug = classifyBoatIsland(pos.x, pos.z);
+      ensureBucket(slug)[field]++;
+    }
+    return count;
+  };
+
+  return {
+    signs: countKind(signs, "signs"),
+    tents: countKind(tents, "tents"),
+    billboards: countKind(billboards, "billboards"),
+    byIsland
+  };
+}
+
 /**
  * Update per-tunnel mining lag samples (`new.depletedAt - old.respawnAt`).
  */
@@ -541,12 +654,23 @@ function stableOreFingerprint(obj) {
     (sum, s) => sum + (Number(s?.soldCount) || 0),
     0
   );
+  const dynVeins = obj?.dynamicVeins || {};
+  const dynDigest = Object.keys(dynVeins)
+    .sort()
+    .map((tid) => [
+      tid,
+      (dynVeins[tid] || []).map((v) => `${v.id}:${v.depleted ? 1 : 0}:${v.stage ?? ""}`)
+    ]);
+  const ss = obj?.structureSummary;
   return JSON.stringify({
     ore: keys.map((k) => [k, ore[k]?.respawnAt ?? ore[k]?.depletedAt ?? ore[k]]),
     gold: obj?.gold || {},
     boats: obj?.boatSummary?.total ?? 0,
     airshipWeather: obj?.worldServices?.airship?.weatherStatus ?? null,
-    shopSold
+    shopSold,
+    dynamicVeinStats: obj?.dynamicVeinStats ?? null,
+    dynDigest,
+    structures: ss ? [ss.signs, ss.tents, ss.billboards] : null
   });
 }
 
@@ -580,20 +704,27 @@ async function main() {
   const allOre = {};
   const allGold = {};
   const allBoats = [];
+  const allVeinsRaw = {};
+  const allSigns = [];
+  const allTents = [];
+  const allBillboards = [];
+  let probeTopKeys = [];
   let serverNow = null;
   let mineCount = 0;
 
   for (let i = 0; i < BATCHES.length; i++) {
     const data = await fetchBatch(BATCHES[i], cookie);
-    if (i === 0) {
-      try {
-        console.log("[STATE_0126_PROBE]", JSON.stringify(summarizeSchema(data)));
-      } catch {
-        // Non-fatal schema probe
-      }
+    if (i === 0 && data && typeof data === "object") {
+      probeTopKeys = Object.keys(data).slice(0, 20);
     }
     const ore = data?.ore && typeof data.ore === "object" ? data.ore : {};
     const gold = data?.gold && typeof data.gold === "object" ? data.gold : {};
+    if (data?.veins && typeof data.veins === "object" && !Array.isArray(data.veins)) {
+      Object.assign(allVeinsRaw, data.veins);
+    }
+    if (Array.isArray(data?.signs)) allSigns.push(...data.signs);
+    if (Array.isArray(data?.tents)) allTents.push(...data.tents);
+    if (Array.isArray(data?.billboards)) allBillboards.push(...data.billboards);
     if (Array.isArray(data?.mine)) mineCount += data.mine.length;
     else if (data?.mine && typeof data.mine === "object") mineCount += Object.keys(data.mine).length;
     Object.assign(allOre, ore);
@@ -604,12 +735,40 @@ async function main() {
     if (typeof data?.now === "number" && Number.isFinite(data.now)) {
       serverNow = data.now;
     }
-    console.log(`Batch ${i + 1} (${BATCHES[i].length} tunnels): cooling=${Object.keys(ore).length}, gold=${Object.keys(gold).length}`);
+    console.log(
+      `Batch ${i + 1} (${BATCHES[i].length} tunnels): cooling=${Object.keys(ore).length}, dynamicVeinTunnels=${data?.veins && typeof data.veins === "object" ? Object.keys(data.veins).length : 0}, gold=${Object.keys(gold).length}`
+    );
   }
 
   const nowSec = serverNow ?? Date.now() / 1000;
   const nowMs = Math.round(nowSec * 1000);
+  const { dynamicVeins, dynamicVeinStats } = sanitizeDynamicVeins(allVeinsRaw);
+  const structureSummary = summarizeStructures(allSigns, allTents, allBillboards);
   const mineMode = Object.keys(allOre).length === 0 ? "dynamic-v0126" : "legacy";
+
+  // Compact zero-PII probe log showing ONLY sanitized vein samples and structure counts
+  const sampleVeins = [];
+  for (const list of Object.values(dynamicVeins)) {
+    for (const v of list) {
+      sampleVeins.push(v);
+      if (sampleVeins.length >= 2) break;
+    }
+    if (sampleVeins.length >= 2) break;
+  }
+  console.log(
+    "[VEINS_0126]",
+    JSON.stringify({
+      topKeys: probeTopKeys,
+      veinTunnels: Object.keys(dynamicVeins).length,
+      dynamicVeinStats,
+      sampleVeins,
+      structureSummary: {
+        signs: structureSummary.signs,
+        tents: structureSummary.tents,
+        billboards: structureSummary.billboards
+      }
+    })
+  );
 
   let baseHeatHistory = prevState?.heatHistory;
   if (!baseHeatHistory || typeof baseHeatHistory !== "object" || Object.keys(baseHeatHistory).length === 0) {
@@ -622,7 +781,7 @@ async function main() {
   const boatSummary = summarizeBoats(allBoats);
   const worldServices = await fetchWorldServices(cookie, prevState?.worldServices);
 
-  // Strict allowlist: NEVER persist personal fields, usernames, boat titles, exact player coords, money/balance, or cookies
+  // Strict allowlist: NEVER persist personal fields, usernames, boat titles, sign text, billboard URLs, exact player coords, money/balance, or cookies
   const sanitized = {
     syncedAt: nowMs,
     serverNow: nowSec,
@@ -630,6 +789,9 @@ async function main() {
     mineCount,
     coveredTunnels: COVERED_TUNNELS,
     ore: allOre,
+    dynamicVeins,
+    dynamicVeinStats,
+    structureSummary,
     gold: allGold,
     goldHistory,
     heatHistory,
@@ -657,7 +819,7 @@ async function main() {
 
   const coolingCount = Object.keys(allOre).length;
   console.log(
-    `Updated ${outPath}: cooling=${coolingCount}, gold=${Object.keys(allGold).length}, boats=${boatSummary.total}, ferryRoutes=${worldServices.ferry?.routes?.length ?? 0}, airshipWeather=${worldServices.airship?.weatherStatus ?? "none"}, heatTunnels=${Object.keys(tunnelHeat).length}, serverNow=${nowSec}, dataChanged=${dataChanged}`
+    `Updated ${outPath}: mode=${mineMode}, cooling=${coolingCount}, dynamicVeins=${dynamicVeinStats.total}(active=${dynamicVeinStats.active},depleted=${dynamicVeinStats.depleted}), structures=(s=${structureSummary.signs},t=${structureSummary.tents},b=${structureSummary.billboards}), gold=${Object.keys(allGold).length}, boats=${boatSummary.total}, ferryRoutes=${worldServices.ferry?.routes?.length ?? 0}, airshipWeather=${worldServices.airship?.weatherStatus ?? "none"}, heatTunnels=${Object.keys(tunnelHeat).length}, serverNow=${nowSec}, dataChanged=${dataChanged}`
   );
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `data_changed=${dataChanged}\ncooling=${coolingCount}\n`);

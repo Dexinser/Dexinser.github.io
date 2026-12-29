@@ -96,6 +96,39 @@ class WorldDataRegistry {
     return Math.hypot(a.x - b.x, a.z - b.z);
   }
 
+  computeDepthOnTunnel(tunnelId: string, x: number, z: number): number {
+    const tunnel = this.byTunnelId.get(tunnelId);
+    const pathPts = tunnel?.path ?? [];
+    if (pathPts.length < 2) return 0.1;
+    let length = 0;
+    const cum = [0];
+    for (let i = 1; i < pathPts.length; i++) {
+      const seg = Math.hypot(
+        pathPts[i][0] - pathPts[i - 1][0],
+        pathPts[i][1] - pathPts[i - 1][1],
+        pathPts[i][2] - pathPts[i - 1][2]
+      );
+      length += seg;
+      cum.push(length);
+    }
+    let bestDistSq = Infinity;
+    let bestAlong = 0;
+    for (let i = 0; i < pathPts.length - 1; i++) {
+      const a = pathPts[i];
+      const b = pathPts[i + 1];
+      const dx = b[0] - a[0];
+      const dz = b[2] - a[2];
+      const lenSq = dx * dx + dz * dz;
+      const t = lenSq > 0 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[2]) * dz) / lenSq)) : 0;
+      const dSq = (x - (a[0] + dx * t)) ** 2 + (z - (a[2] + dz * t)) ** 2;
+      if (dSq < bestDistSq) {
+        bestDistSq = dSq;
+        bestAlong = cum[i] + (cum[i + 1] - cum[i]) * t;
+      }
+    }
+    return Math.round(Math.max(bestAlong, 0.1) * 10) / 10;
+  }
+
   buildOfficialStateUrl(tunnelIds?: string[]): string {
     const list = tunnelIds && tunnelIds.length > 0 ? tunnelIds : this.allTunnelIds;
     return `https://edge.v2ex.com/world/state?tunnels=${encodeURIComponent(list.join(","))}`;
@@ -244,3 +277,7 @@ class WorldDataRegistry {
 }
 
 export const worldData = new WorldDataRegistry(loadInitialSnapshot());
+
+export function computeDepthOnTunnel(tunnelId: string, x: number, z: number): number {
+  return worldData.computeDepthOnTunnel(tunnelId, x, z);
+}

@@ -10,10 +10,12 @@ import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs"
 import {
   buildTunnelHeat,
   sanitizeAirshipData,
+  sanitizeDynamicVeins,
   sanitizeFerryData,
   sanitizeShopData,
   summarizeBoats,
   summarizeSchema,
+  summarizeStructures,
   updateGoldHistory,
   updateHeatHistory
 } from "../scripts/fetch-live-state.mjs";
@@ -468,4 +470,69 @@ test("fetch-live-state worldServices sanitizers strip money, balance, passage, a
   assert.equal(shop.shops["oceanside-store"].shelfGroups.e1, 2);
   assert.equal(shop.shops["oceanside-store"].newestSoldAt, 1798361090);
   assert.ok(!JSON.stringify(shop).includes("coins"), "shop leaked coins");
+});
+
+test("fetch-live-state sanitizeDynamicVeins keeps allowlisted fields and computes stats", () => {
+  const res = sanitizeDynamicVeins({
+    "aldanore-t4": [
+      { id: "aldanore-t4-v1", x: 372.123, y: 12.456, z: 864.789, yaw: 1.5, depleted: true, stage: 3, owner: "secretOwner", note: "private" },
+      { id: "aldanore-t4-v1", x: 372.123, y: 12.456, z: 864.789, yaw: 1.5, depleted: false, stage: 1 }, // dedup keep latest
+      { id: "aldanore-t4-dyn99", x: 380.1, y: 11.2, z: 870.4, yaw: -0.5, depleted: 1798500000, stage: "active" }
+    ],
+    "helkanore-t1": [
+      { id: "helkanore-t1-v1", x: -4950.2, y: 5, z: -2350.8, yaw: 0.2, depleted: true, stage: 0 },
+      { invalid: true }
+    ]
+  });
+
+  assert.equal(res.dynamicVeinStats.tunnelsCovered, 2);
+  assert.equal(res.dynamicVeinStats.total, 3);
+  assert.equal(res.dynamicVeinStats.active, 1);
+  assert.equal(res.dynamicVeinStats.depleted, 2);
+
+  const v1 = res.dynamicVeins["aldanore-t4"][0];
+  assert.equal(v1.depleted, false);
+  assert.equal(v1.depletedRaw, null);
+  assert.equal(v1.stage, 1);
+  assert.equal(v1.x, 372.12);
+
+  const dyn99 = res.dynamicVeins["aldanore-t4"][1];
+  assert.equal(dyn99.depleted, true);
+  assert.equal(dyn99.depletedRaw, 1798500000);
+  assert.equal(dyn99.stage, "active");
+
+  const raw = JSON.stringify(res);
+  for (const forbidden of ["secretOwner", "private", "note", "owner"]) {
+    assert.ok(!raw.includes(forbidden), `dynamicVeins leaked ${forbidden}`);
+  }
+});
+
+test("fetch-live-state summarizeStructures deduplicates and strips text/URLs/owner/coords", () => {
+  const ss = summarizeStructures(
+    [
+      { id: "s1", x: 100, z: 200, text: "PrivateShopPromo", owner: "alice" },
+      { id: "s1", x: 100, z: 200, text: "Duplicate", owner: "alice" },
+      { x: -4580.1, z: -1340.2, text: "IceSign" }
+    ],
+    [
+      { x: 250, z: -100, owner: "bob", label: "CampBob" },
+      { x: 250.2, z: -100.1, owner: "charlie" } // dedup by rounded (x, z) => 1 tent
+    ],
+    [
+      { id: "b1", x: 3000, z: 2000, imageUrl: "https://evil.example/secret.png", title: "MyAd", owner: "dave" }
+    ]
+  );
+
+  assert.equal(ss.signs, 2);
+  assert.equal(ss.tents, 1);
+  assert.equal(ss.billboards, 1);
+  assert.equal(ss.byIsland.aldanore.signs, 1);
+  assert.equal(ss.byIsland.aldanore.tents, 1);
+  assert.equal(ss.byIsland.helkanore.signs, 1);
+  assert.equal(ss.byIsland.anarnore.billboards, 1);
+
+  const raw = JSON.stringify(ss);
+  for (const forbidden of ["PrivateShopPromo", "IceSign", "CampBob", "https://evil.example/secret.png", "MyAd", "alice", "bob", "charlie", "dave", "-4580", "3000", "2000"]) {
+    assert.ok(!raw.includes(forbidden), `structureSummary leaked ${forbidden}`);
+  }
 });

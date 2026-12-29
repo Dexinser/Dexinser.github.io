@@ -19,6 +19,8 @@
   --cooling-soft-light: #e2e8f0;
   --stale-light: #7c5c2f;
   --stale-soft-light: #f3ece0;
+  --depleted-light: #6b7280;
+  --depleted-soft-light: #eceff3;
   --danger-light: #be123c;
   --danger-soft-light: #ffe4e6;
   --sea-light: #dfebf5;
@@ -48,6 +50,8 @@
   --cooling-soft-dark: #1c293c;
   --stale-dark: #c29b61;
   --stale-soft-dark: #2c2419;
+  --depleted-dark: #94a3b8;
+  --depleted-soft-dark: #1d2633;
   --danger-dark: #fb7185;
   --danger-soft-dark: #3b1724;
   --sea-dark: #08101a;
@@ -78,6 +82,8 @@
   --cooling-soft: var(--cooling-soft-light);
   --stale: var(--stale-light);
   --stale-soft: var(--stale-soft-light);
+  --depleted: var(--depleted-light);
+  --depleted-soft: var(--depleted-soft-light);
   --danger: var(--danger-light);
   --danger-soft: var(--danger-soft-light);
   --sea: var(--sea-light);
@@ -115,6 +121,8 @@
     --cooling-soft: var(--cooling-soft-dark);
     --stale: var(--stale-dark);
     --stale-soft: var(--stale-soft-dark);
+    --depleted: var(--depleted-dark);
+    --depleted-soft: var(--depleted-soft-dark);
     --danger: var(--danger-dark);
     --danger-soft: var(--danger-soft-dark);
     --sea: var(--sea-dark);
@@ -147,6 +155,8 @@
     --cooling-soft: light-dark(var(--cooling-soft-light), var(--cooling-soft-dark));
     --stale: light-dark(var(--stale-light), var(--stale-dark));
     --stale-soft: light-dark(var(--stale-soft-light), var(--stale-soft-dark));
+    --depleted: light-dark(var(--depleted-light), var(--depleted-dark));
+    --depleted-soft: light-dark(var(--depleted-soft-light), var(--depleted-soft-dark));
     --danger: light-dark(var(--danger-light), var(--danger-dark));
     --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
     --sea: light-dark(var(--sea-light), var(--sea-dark));
@@ -786,6 +796,8 @@ textarea.input {
 .badge-imminent { background: var(--imminent-soft); color: var(--imminent); }
 .badge-cooling { background: var(--cooling-soft); color: var(--cooling); }
 .badge-stale { background: var(--stale-soft); color: var(--stale); border: 1px dashed var(--stale); }
+.badge-depleted { background: var(--depleted-soft); color: var(--depleted); border: 1px dashed var(--depleted); }
+.badge-new-vein { background: rgba(6, 182, 212, 0.16); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.55); font-size: 11px; padding: 1px 6px; }
 .badge-unknown { background: var(--surface-2); color: var(--muted); }
 .badge-accent { background: var(--accent-soft); color: var(--accent); }
 .badge-danger { background: var(--danger-soft); color: var(--danger); }
@@ -950,6 +962,12 @@ tbody tr.row-imminent th {
 tbody tr.row-stale,
 tbody tr.row-stale th {
   background: var(--stale-soft);
+}
+
+tbody tr.row-depleted,
+tbody tr.row-depleted th {
+  background: var(--depleted-soft);
+  opacity: 0.78;
 }
 
 tbody tr {
@@ -1260,6 +1278,7 @@ pre.code-block {
 .heat-seg.imminent { background: var(--imminent); }
 .heat-seg.cooling { background: var(--cooling); }
 .heat-seg.stale { background: var(--stale); }
+.heat-seg.depleted { background: var(--depleted); opacity: 0.65; }
 .heat-seg.unknown { background: var(--muted); opacity: 0.45; }
 
 /* Watchlist bar & active star button */

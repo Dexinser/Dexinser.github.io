@@ -45,6 +45,7 @@ const STATUS_COLORS: Record<VeinStatus, string> = {
   imminent: "var(--imminent)",
   cooling: "var(--cooling)",
   stale: "var(--stale)",
+  depleted: "var(--depleted)",
   unknown: "var(--muted)"
 };
 
@@ -53,6 +54,7 @@ const STATUS_LABELS: Record<VeinStatus, string> = {
   imminent: "即将刷新",
   cooling: "冷却中",
   stale: "待核实",
+  depleted: "已枯竭",
   unknown: "未记录"
 };
 
@@ -90,6 +92,7 @@ function clamp(v: number, lo: number, hi: number): number {
 function formatMiniVeinTag(status: VeinStatus, remainingMs: number): string {
   if (status === "ready") return "可挖";
   if (status === "stale") return "旧";
+  if (status === "depleted") return "枯";
   if (status === "unknown") return "--";
   return fmtRemaining(remainingMs);
 }
@@ -122,7 +125,7 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
   tip.replaceChildren();
 
   if (target.kind === "vein") {
-    const v = worldData.byVeinId.get(target.id);
+    const v = stateStore.getEffectiveVeinById(target.id);
     if (!v) return;
     const t = worldData.byTunnelId.get(v.tunnelId);
     const isl = worldData.byIslandSlug.get(v.islandSlug);
@@ -132,6 +135,7 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
 
     const head = el("div", { className: "chart-tooltip-head" },
       el("strong", { className: "mono", textContent: `${cn} · ${v.label}` }),
+      v.isNew ? el("span", { className: "badge badge-new-vein", textContent: "✨ 新矿脉" }) : null,
       watched ? el("span", { className: "chart-tooltip-star", textContent: "★ 已盯防" }) : null,
       el("span", {
         className: `badge badge-${st.status === "unknown" ? "unknown" : st.status}`,
@@ -145,6 +149,9 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
     if (st.status === "ready") {
       mainText = st.statusDetail ? `确认可开采 · ${st.statusDetail}` : "确认可开采";
       mainCls = "chart-tooltip-time ready";
+    } else if (st.status === "depleted") {
+      mainText = st.statusDetail || "已枯竭（保留空壳外观）";
+      mainCls = "chart-tooltip-time muted";
     } else if ((st.status === "imminent" || st.status === "cooling") && st.readyAt) {
       mainText = `还有 ${fmtRemaining(st.remainingMs)} 刷新（预计 ${fmtClockShort(st.readyAt)}）`;
       mainCls = `chart-tooltip-time ${st.status}`;
@@ -154,10 +161,11 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
     }
     tip.appendChild(el("div", { className: `${mainCls} mono`, textContent: mainText }));
 
+    const stagePart = v.stage !== undefined && v.stage !== null ? ` · stage ${v.stage}` : "";
     tip.appendChild(
       el("div", {
         className: "chart-tooltip-meta mono",
-        textContent: `洞深 ${v.depth}m / ${t?.length ?? "?"}m · 坐标 (${Math.round(v.x)}, ${Math.round(v.z)})`
+        textContent: `洞深 ${v.depth}m / ${t?.length ?? "?"}m${stagePart} · 坐标 (${Math.round(v.x)}, ${Math.round(v.z)})`
       })
     );
     tip.appendChild(el("div", { className: "chart-tooltip-hint", textContent: "点击选中 · 可在下方打卡或盯防" }));
@@ -193,17 +201,19 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
     return;
   }
 
-  const veins = worldData.veinsByTunnel.get(t.id) ?? [];
+  const veins = stateStore.getEffectiveVeinsForTunnel(t.id);
 
   let ready = 0;
   let imminent = 0;
   let cooling = 0;
   let stale = 0;
+  let depleted = 0;
   let soonest: { label: string; remainingMs: number; readyAt: number } | null = null;
   for (const v of veins) {
     const st = stateStore.computeStatus(v.id, now);
     if (st.status === "ready") ready++;
     else if (st.status === "stale") stale++;
+    else if (st.status === "depleted") depleted++;
     else if (st.status === "imminent" || st.status === "cooling") {
       if (st.status === "imminent") imminent++;
       else cooling++;
@@ -216,13 +226,13 @@ function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): 
   tip.appendChild(
     el("div", { className: "chart-tooltip-head" },
       el("strong", { className: "mono", textContent: `${cn} · ${t.short}` }),
-      el("span", { className: "badge badge-accent mono", textContent: `${t.veinCount} 脉 · ${t.length}m` })
+      el("span", { className: "badge badge-accent mono", textContent: `${veins.length} 脉 · ${t.length}m` })
     )
   );
   tip.appendChild(
     el("div", {
       className: "chart-tooltip-meta mono",
-      textContent: `可挖 ${ready} · 即将 ${imminent} · 冷却 ${cooling}${stale > 0 ? ` · 待核实 ${stale}` : ""}`
+      textContent: `可挖 ${ready} · 即将 ${imminent} · 冷却 ${cooling}${depleted > 0 ? ` · 枯竭 ${depleted}` : ""}${stale > 0 ? ` · 待核实 ${stale}` : ""}`
     })
   );
   if (soonest) {
@@ -335,6 +345,7 @@ function islandColor(island: Island): string {
 function formatTunnelVeinTag(status: VeinStatus, remainingMs: number, depth: number): string {
   if (status === "ready") return "可挖";
   if (status === "stale") return "待核实";
+  if (status === "depleted") return "已枯竭";
   if (status === "unknown") return `${depth}m`;
   return fmtRemaining(remainingMs);
 }
@@ -433,13 +444,13 @@ export function renderTunnelChart(
   if (selection.tunnelId !== "all") {
     const t = worldData.byTunnelId.get(selection.tunnelId);
     if (t) {
-      const tVeins = worldData.veinsByTunnel.get(t.id) ?? [];
+      const tVeins = stateStore.getEffectiveVeinsForTunnel(t.id);
       const allWatched = tVeins.length > 0 && tVeins.every((v) => stateStore.isWatched(v.id));
       crumb.appendChild(el("span", { className: "muted small", textContent: "/" }));
       crumb.appendChild(
         el("span", {
           className: "badge badge-accent mono",
-          textContent: `${t.short} · ${t.length}m · ${t.veinCount}脉`
+          textContent: `${t.short} · ${t.length}m · ${tVeins.length}脉`
         })
       );
       crumb.appendChild(
@@ -677,6 +688,8 @@ export function renderTunnelChart(
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--imminent);" }), "即将刷新(≤5m)"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--cooling);" }), "冷却中"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--stale);" }), "待核实(偏旧)"),
+      el("span", null, el("span", { className: "legend-dot", style: "background:transparent;border:1.5px dashed var(--depleted);" }), "已枯竭(空壳)"),
+      el("span", null, el("span", { className: "legend-dot", style: "background:transparent;border:1.5px solid #06b6d4;" }), "✨新矿脉"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
       el("span", { className: "muted", textContent: "滚轮缩放 · 拖拽平移 · 悬停查看倒计时 · 点击 T1/T2 放大矿道" })
     )
@@ -684,7 +697,7 @@ export function renderTunnelChart(
 
   // Inspector bar for selected vein (with data-inspector-time for in-place tick updates)
   if (selection.selectedVeinId) {
-    const v = worldData.byVeinId.get(selection.selectedVeinId);
+    const v = stateStore.getEffectiveVeinById(selection.selectedVeinId);
     if (v) {
       const st = stateStore.computeStatus(v.id, now);
       const t = worldData.byTunnelId.get(v.tunnelId);
@@ -697,13 +710,15 @@ export function renderTunnelChart(
         textContent:
           st.status === "ready"
             ? (st.statusDetail ? `可开采 · ${st.statusDetail}` : "可开采")
-            : st.status === "imminent"
-              ? `即将 ${fmtRemaining(st.remainingMs)}`
-              : st.status === "cooling"
-                ? `冷却 ${fmtRemaining(st.remainingMs)}`
-                : st.status === "stale"
-                  ? `待核实 · ${st.staleReason}`
-                  : "未记录"
+            : st.status === "depleted"
+              ? (st.statusDetail || "已枯竭（空壳）")
+              : st.status === "imminent"
+                ? `即将 ${fmtRemaining(st.remainingMs)}`
+                : st.status === "cooling"
+                  ? `冷却 ${fmtRemaining(st.remainingMs)}`
+                  : st.status === "stale"
+                    ? `待核实 · ${st.staleReason}`
+                    : "未记录"
       });
 
       const watched = stateStore.isWatched(v.id);
@@ -712,6 +727,7 @@ export function renderTunnelChart(
           el("div", null,
             el("div", { style: "display:flex;align-items:center;gap:8px;flex-wrap:wrap;" },
               el("strong", { className: "mono", textContent: `${cn} · ${v.label}` }),
+              v.isNew ? el("span", { className: "badge badge-new-vein", textContent: "✨ 新矿脉" }) : null,
               statusBadge
             ),
             el("div", { className: "small muted mono", textContent: `坐标 (${v.x}, ${v.z}) · 洞深 ${v.depth}m / ${t?.length ?? "?"}m · ${v.id}` })
@@ -743,7 +759,7 @@ export function patchChartCountdown(host: HTMLElement, now = Date.now()): void {
   for (const elNode of labels) {
     const vid = elNode.dataset.veinSvgLabel;
     if (!vid) continue;
-    const v = worldData.byVeinId.get(vid);
+    const v = stateStore.getEffectiveVeinById(vid);
     if (!v) continue;
     const st = stateStore.computeStatus(vid, now);
     elNode.textContent = `${v.label} · ${formatTunnelVeinTag(st.status, st.remainingMs, v.depth)}`;
@@ -753,7 +769,7 @@ export function patchChartCountdown(host: HTMLElement, now = Date.now()): void {
   for (const elNode of miniLabels) {
     const vid = elNode.dataset.veinSvgMiniLabel;
     if (!vid) continue;
-    const v = worldData.byVeinId.get(vid);
+    const v = stateStore.getEffectiveVeinById(vid);
     if (!v) continue;
     const st = stateStore.computeStatus(vid, now);
     elNode.textContent = `${v.label} ${formatMiniVeinTag(st.status, st.remainingMs)}`;
@@ -767,6 +783,7 @@ export function patchChartCountdown(host: HTMLElement, now = Date.now()): void {
       if (st.status === "imminent") badge.textContent = `即将 ${fmtRemaining(st.remainingMs)}`;
       else if (st.status === "cooling") badge.textContent = `冷却 ${fmtRemaining(st.remainingMs)}`;
       else if (st.status === "stale") badge.textContent = `待核实 · ${st.staleReason}`;
+      else if (st.status === "depleted") badge.textContent = st.statusDetail || "已枯竭（空壳）";
       else if (st.status === "ready") badge.textContent = st.statusDetail ? `可开采 · ${st.statusDetail}` : "可开采";
     }
   }
@@ -835,15 +852,17 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
     const hasMines = isl.tunnels.length > 0;
     const fill = islandColor(isl);
 
-    let ready = 0, imminent = 0, cooling = 0, stale = 0;
+    let ready = 0, imminent = 0, cooling = 0, stale = 0, depleted = 0, totalVeins = 0;
     if (hasMines) {
       for (const tid of isl.tunnels) {
-        for (const v of worldData.veinsByTunnel.get(tid) ?? []) {
+        for (const v of stateStore.getEffectiveVeinsForTunnel(tid)) {
+          totalVeins++;
           const st = stateStore.computeStatus(v.id, now).status;
           if (st === "ready") ready++;
           else if (st === "imminent") imminent++;
           else if (st === "cooling") cooling++;
           else if (st === "stale") stale++;
+          else if (st === "depleted") depleted++;
         }
       }
     }
@@ -878,7 +897,7 @@ function buildWorldSvg(callbacks: TunnelChartCallbacks, now: number, W: number, 
     const islBoatCount = stateStore.getBoatSummary()?.byIsland[isl.slug]?.total ?? 0;
     const boatSuffix = islBoatCount > 0 ? ` · ⛵${islBoatCount}` : "";
     const sub = hasMines
-      ? `${isl.counts.tunnels}洞${isl.counts.veins}脉 · 可${ready} 近${imminent} 冷${cooling}${stale > 0 ? ` 旧${stale}` : ""}${boatSuffix}`
+      ? `${isl.counts.tunnels}洞${totalVeins}脉 · 可${ready} 近${imminent} 冷${cooling}${depleted > 0 ? ` 枯${depleted}` : ""}${stale > 0 ? ` 旧${stale}` : ""}${boatSuffix}`
       : (islBoatCount > 0 ? `无矿道 · ⛵${islBoatCount}` : "无矿道");
     const pillW = Math.max(hasMines ? 128 : 68, sub.length * 6.8 + 18) + (imminent > 0 ? 14 : 0);
     const pillH = hasMines ? 34 : 22;
@@ -1048,12 +1067,14 @@ function buildIslandSvg(
     hitLine.addEventListener("click", () => callbacks.onSelectTunnel(t.id));
     corridorLayer.appendChild(hitLine);
 
-    let ready = 0, imminent = 0;
-    for (const v of worldData.veinsByTunnel.get(t.id) ?? []) {
+    let ready = 0, imminent = 0, depleted = 0;
+    const effVeins = stateStore.getEffectiveVeinsForTunnel(t.id);
+    for (const v of effVeins) {
       const computed = stateStore.computeStatus(v.id, now);
       const st = computed.status;
       if (st === "ready") ready++;
       else if (st === "imminent") imminent++;
+      else if (st === "depleted") depleted++;
 
       const vx = sx(v.x);
       const vy = sy(v.z);
@@ -1077,6 +1098,12 @@ function buildIslandSvg(
           "vector-effect": "non-scaling-stroke", class: "vein-pulse-ring"
         }));
       }
+      if (v.isNew) {
+        node.appendChild(svgEl("circle", {
+          cx: vx, cy: vy, r: 6.4, fill: "none",
+          stroke: "#06b6d4", "stroke-width": 1.5
+        }));
+      }
       if (watched) {
         node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 7.4, fill: "none", stroke: "#f59e0b", "stroke-width": 1.4, "stroke-dasharray": "2 1.6" }));
       }
@@ -1084,8 +1111,10 @@ function buildIslandSvg(
         svgEl("circle", {
           cx: vx, cy: vy, r: selectedVeinId === v.id ? 5.8 : 4.2,
           fill: STATUS_COLORS[st],
-          stroke: selectedVeinId === v.id ? "var(--ink)" : "var(--surface)",
-          "stroke-width": selectedVeinId === v.id ? 1.8 : 0.9
+          "fill-opacity": st === "depleted" ? "0.35" : "1",
+          stroke: selectedVeinId === v.id ? "var(--ink)" : st === "depleted" ? "var(--depleted)" : "var(--surface)",
+          "stroke-width": selectedVeinId === v.id ? 1.8 : st === "depleted" ? 1.3 : 0.9,
+          ...(st === "depleted" ? { "stroke-dasharray": "2 1.5" } : {})
         })
       );
       veinLayer.appendChild(node);
@@ -1122,7 +1151,7 @@ function buildIslandSvg(
 
     const text = isCatacomb
       ? "🔥 苍火墓窟"
-      : `${t.short}${ready > 0 ? ` · ${ready}可` : imminent > 0 ? ` · ${imminent}近` : ` · ${t.veinCount}脉`}`;
+      : `${t.short}${ready > 0 ? ` · ${ready}可` : imminent > 0 ? ` · ${imminent}近` : depleted > 0 ? ` · ${depleted}枯` : ` · ${effVeins.length}脉`}`;
     const w = Math.max(isCatacomb ? 88 : 66, text.length * 7.8 + 16);
     const h = 23;
     const dist = 36;
@@ -1248,7 +1277,7 @@ function buildTunnelSvg(
   addGridAndCompass(svg, W, H);
   if (!t) return svg;
 
-  const veins = worldData.veinsByTunnel.get(tunnelId) ?? [];
+  const veins = stateStore.getEffectiveVeinsForTunnel(tunnelId);
   let minX = t.mouth.x, maxX = t.mouth.x, minZ = t.mouth.z, maxZ = t.mouth.z;
   for (const p of t.path) {
     minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
@@ -1360,6 +1389,9 @@ function buildTunnelSvg(
         "vector-effect": "non-scaling-stroke", class: "vein-pulse-ring"
       }));
     }
+    if (v.isNew) {
+      node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 11.4, fill: "none", stroke: "#06b6d4", "stroke-width": 2.0 }));
+    }
     if (watched) {
       node.appendChild(svgEl("circle", { cx: vx, cy: vy, r: 12.2, fill: "none", stroke: "#f59e0b", "stroke-width": 1.8, "stroke-dasharray": "3 2" }));
     }
@@ -1373,14 +1405,19 @@ function buildTunnelSvg(
     node.appendChild(
       svgEl("circle", {
         cx: vx, cy: vy, r: 9.5,
-        fill: STATUS_COLORS[st.status], stroke: "var(--surface)", "stroke-width": 2
+        fill: STATUS_COLORS[st.status],
+        "fill-opacity": st.status === "depleted" ? "0.35" : "1",
+        stroke: st.status === "depleted" ? "var(--depleted)" : "var(--surface)",
+        "stroke-width": 2,
+        ...(st.status === "depleted" ? { "stroke-dasharray": "3 2" } : {})
       })
     );
     node.appendChild(
       svgEl("text", {
         x: vx, y: vy + 3.4, "text-anchor": "middle",
-        fill: "var(--surface)", "font-size": 9.2, "font-weight": "700", "font-family": "var(--mono)"
-      }, `v${v.order}`)
+        fill: st.status === "depleted" ? "var(--ink)" : "var(--surface)",
+        "font-size": 9.2, "font-weight": "700", "font-family": "var(--mono)"
+      }, v.isNew ? "新" : `v${v.order}`)
     );
     dotLayer.appendChild(node);
 

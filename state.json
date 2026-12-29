@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798526352373,
-  "serverNow": 1798526352.3731666,
+  "syncedAt": 1798526716581,
+  "serverNow": 1798526716.5812845,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -21,98 +21,14 @@
     "helkanore-t4"
   ],
   "ore": {},
-  "dynamicVeins": {
-    "aldanore-t3": [
-      {
-        "id": "aldanore-t3-vp1",
-        "tunnelId": "aldanore-t3",
-        "x": -661.46,
-        "y": 36.83,
-        "z": 338.95,
-        "yaw": 1.37,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      },
-      {
-        "id": "aldanore-t3-vp3",
-        "tunnelId": "aldanore-t3",
-        "x": -659.48,
-        "y": 36.99,
-        "z": 331.38,
-        "yaw": 1.3,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "aldanore-t3-vp6",
-        "tunnelId": "aldanore-t3",
-        "x": -656.77,
-        "y": 36.07,
-        "z": 311.36,
-        "yaw": 1.4,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "aldanore-t3-vp10",
-        "tunnelId": "aldanore-t3",
-        "x": -658.48,
-        "y": 35.89,
-        "z": 295.12,
-        "yaw": -1.62,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "aldanore-t3-vp13",
-        "tunnelId": "aldanore-t3",
-        "x": -653.8,
-        "y": 35.45,
-        "z": 279.11,
-        "yaw": 1.63,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      },
-      {
-        "id": "aldanore-t3-vp18",
-        "tunnelId": "aldanore-t3",
-        "x": -657.28,
-        "y": 34.93,
-        "z": 254.74,
-        "yaw": -1.85,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "fresh"
-      },
-      {
-        "id": "aldanore-t3-vp20",
-        "tunnelId": "aldanore-t3",
-        "x": -650.81,
-        "y": 34.92,
-        "z": 248.37,
-        "yaw": 1.25,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      }
-    ]
-  },
+  "dynamicVeins": {},
   "dynamicVeinStats": {
-    "total": 7,
+    "total": 0,
     "active": 0,
-    "depleted": 7,
-    "soon": 3,
-    "tunnelsCovered": 1,
-    "byStage": {
-      "bare": 3,
-      "soon": 3,
-      "fresh": 1
-    }
+    "depleted": 0,
+    "soon": 0,
+    "tunnelsCovered": 0,
+    "byStage": {}
   },
   "structureSummary": {
     "signs": 0,
@@ -479,18 +395,27 @@
   },
   "boatSummary": {
     "total": 68,
-    "anchored": 62,
-    "sailing": 6,
+    "anchored": 63,
+    "sailing": 5,
     "byIsland": {
       "aldanore": {
-        "total": 46,
+        "total": 45,
         "anchored": 44,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "vesper": 17,
+          "vesper": 16,
           "tenma": 22,
           "bette": 6,
           "serein": 1
+        }
+      },
+      "narondo": {
+        "total": 4,
+        "anchored": 3,
+        "sailing": 1,
+        "byType": {
+          "vesper": 2,
+          "tenma": 2
         }
       },
       "anarnore": {
@@ -505,37 +430,27 @@
       },
       "helkanore": {
         "total": 4,
-        "anchored": 3,
-        "sailing": 1,
+        "anchored": 4,
+        "sailing": 0,
         "byType": {
           "vesper": 2,
           "tenma": 2
         }
       },
-      "open-sea": {
-        "total": 2,
-        "anchored": 0,
+      "ehtele": {
+        "total": 3,
+        "anchored": 1,
         "sailing": 2,
         "byType": {
-          "tenma": 1,
+          "tenma": 2,
           "vesper": 1
         }
       },
-      "ehtele": {
-        "total": 2,
-        "anchored": 1,
+      "open-sea": {
+        "total": 1,
+        "anchored": 0,
         "sailing": 1,
         "byType": {
-          "vesper": 1,
-          "tenma": 1
-        }
-      },
-      "narondo": {
-        "total": 3,
-        "anchored": 3,
-        "sailing": 0,
-        "byType": {
-          "tenma": 2,
           "vesper": 1
         }
       },

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798562373503,
-  "serverNow": 1798562373.5033913,
+  "syncedAt": 1798562731586,
+  "serverNow": 1798562731.5856657,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -24,6 +24,17 @@
   "dynamicVeins": {
     "aldanore-t4": [
       {
+        "id": "aldanore-t4-vp0",
+        "tunnelId": "aldanore-t4",
+        "x": 370.34,
+        "y": 13.92,
+        "z": 849.79,
+        "yaw": -1.68,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
         "id": "aldanore-t4-vp5",
         "tunnelId": "aldanore-t4",
         "x": 372.05,
@@ -32,18 +43,18 @@
         "yaw": -1.69,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
-        "id": "aldanore-t4-vp13",
+        "id": "aldanore-t4-vp8",
         "tunnelId": "aldanore-t4",
-        "x": 378.86,
-        "y": 12.47,
-        "z": 790.71,
-        "yaw": -1.68,
+        "x": 379.61,
+        "y": 12.66,
+        "z": 815.22,
+        "yaw": 1.29,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "soon"
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t4-vp14",
@@ -65,18 +76,7 @@
         "yaw": 1.59,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
-      },
-      {
-        "id": "aldanore-t4-vp20",
-        "tunnelId": "aldanore-t4",
-        "x": 379.6,
-        "y": 11.26,
-        "z": 755.66,
-        "yaw": -1.38,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
+        "stage": "bare"
       }
     ]
   },
@@ -84,12 +84,12 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 2,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 1,
-      "soon": 2,
-      "fresh": 2
+      "fresh": 3,
+      "soon": 1,
+      "bare": 1
     }
   },
   "structureSummary": {
@@ -478,22 +478,22 @@
     "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 50,
-        "anchored": 49,
+        "total": 51,
+        "anchored": 50,
         "sailing": 1,
         "byType": {
           "vesper": 20,
           "bette": 7,
-          "tenma": 22,
+          "tenma": 23,
           "serein": 1
         }
       },
       "anarnore": {
-        "total": 9,
-        "anchored": 9,
+        "total": 8,
+        "anchored": 8,
         "sailing": 0,
         "byType": {
-          "tenma": 8,
+          "tenma": 7,
           "vesper": 1
         }
       },
@@ -505,13 +505,13 @@
           "vesper": 1
         }
       },
-      "open-sea": {
-        "total": 3,
-        "anchored": 1,
-        "sailing": 2,
+      "helkanore": {
+        "total": 4,
+        "anchored": 3,
+        "sailing": 1,
         "byType": {
           "vesper": 1,
-          "tenma": 2
+          "tenma": 3
         }
       },
       "narondo": {
@@ -523,12 +523,20 @@
           "vesper": 2
         }
       },
-      "helkanore": {
-        "total": 3,
-        "anchored": 3,
+      "open-sea": {
+        "total": 1,
+        "anchored": 1,
         "sailing": 0,
         "byType": {
-          "tenma": 3
+          "tenma": 1
+        }
+      },
+      "laiquahresta": {
+        "total": 1,
+        "anchored": 0,
+        "sailing": 1,
+        "byType": {
+          "tenma": 1
         }
       }
     }
@@ -36448,26 +36456,24 @@
       },
       "shops": {
         "oceanside-store": {
-          "soldCount": 56,
-          "oldestSoldAt": 1798548249,
-          "newestSoldAt": 1798548263,
+          "soldCount": 46,
+          "oldestSoldAt": 1798562649,
+          "newestSoldAt": 1798562730,
           "shelfGroups": {
-            "e1": 3,
             "e2": 3,
+            "eb3": 3,
+            "e1": 3,
+            "eb4": 3,
             "e3": 3,
+            "eb2": 3,
             "e4": 3,
             "eb1": 3,
-            "eb2": 3,
-            "eb3": 3,
-            "eb4": 3,
-            "w1": 4,
-            "w2": 4,
-            "w3": 4,
-            "w4": 4,
-            "wb1": 4,
             "wb2": 4,
             "wb3": 4,
-            "wb4": 4
+            "w3": 4,
+            "w2": 3,
+            "w4": 4,
+            "wb4": 3
           }
         }
       }

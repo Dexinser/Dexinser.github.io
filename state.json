@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798661617765,
-  "serverNow": 1798661617.7654562,
+  "syncedAt": 1798661981316,
+  "serverNow": 1798661981.3158782,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -63,9 +63,9 @@
         "y": 12.51,
         "z": 803.22,
         "yaw": 1.43,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t4-vp18",
@@ -82,13 +82,14 @@
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 1,
-    "depleted": 4,
+    "active": 0,
+    "depleted": 5,
     "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
       "soon": 2,
-      "bare": 2
+      "bare": 2,
+      "fresh": 1
     }
   },
   "structureSummary": {
@@ -509,13 +510,13 @@
     "sailing": 1,
     "byIsland": {
       "aldanore": {
-        "total": 43,
+        "total": 42,
         "anchored": 42,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
           "vesper": 19,
           "bette": 7,
-          "tenma": 16,
+          "tenma": 15,
           "serein": 1
         }
       },
@@ -529,11 +530,11 @@
         }
       },
       "anarnore": {
-        "total": 16,
+        "total": 17,
         "anchored": 16,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "tenma": 12,
+          "tenma": 13,
           "vesper": 2,
           "bette": 2
         }

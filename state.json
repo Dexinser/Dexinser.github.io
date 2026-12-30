@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798616891702,
-  "serverNow": 1798616891.7017162,
+  "syncedAt": 1798617251217,
+  "serverNow": 1798617251.2171676,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -35,6 +35,17 @@
         "stage": "bare"
       },
       {
+        "id": "anarnore-t1-vp5",
+        "tunnelId": "anarnore-t1",
+        "x": 2845.58,
+        "y": 12.48,
+        "z": 2088.97,
+        "yaw": 1.65,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "anarnore-t1-vp12",
         "tunnelId": "anarnore-t1",
         "x": 2844.61,
@@ -46,26 +57,15 @@
         "stage": "fresh"
       },
       {
-        "id": "anarnore-t1-vp16",
+        "id": "anarnore-t1-vp27",
         "tunnelId": "anarnore-t1",
-        "x": 2841.53,
-        "y": 11.67,
-        "z": 2136.97,
-        "yaw": -1.56,
-        "depleted": true,
+        "x": 2841.31,
+        "y": 9.7,
+        "z": 2184.35,
+        "yaw": -1.64,
+        "depleted": false,
         "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "anarnore-t1-vp25",
-        "tunnelId": "anarnore-t1",
-        "x": 2842.94,
-        "y": 10.27,
-        "z": 2176.16,
-        "yaw": -1.81,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
+        "stage": null
       },
       {
         "id": "anarnore-t1-vp28",
@@ -120,7 +120,7 @@
         "yaw": -2.13,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp41",
@@ -137,14 +137,14 @@
   },
   "dynamicVeinStats": {
     "total": 10,
-    "active": 0,
-    "depleted": 10,
-    "soon": 3,
+    "active": 2,
+    "depleted": 8,
+    "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 2,
+      "bare": 1,
       "fresh": 5,
-      "soon": 3
+      "soon": 2
     }
   },
   "structureSummary": {
@@ -561,13 +561,13 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 72,
-    "sailing": 3,
+    "anchored": 74,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 48,
-        "anchored": 46,
-        "sailing": 2,
+        "anchored": 47,
+        "sailing": 1,
         "byType": {
           "vesper": 18,
           "tenma": 22,
@@ -612,8 +612,8 @@
       },
       "helkanore": {
         "total": 4,
-        "anchored": 3,
-        "sailing": 1,
+        "anchored": 4,
+        "sailing": 0,
         "byType": {
           "tenma": 4
         }

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798630351669,
-  "serverNow": 1798630351.6694515,
+  "syncedAt": 1798630717887,
+  "serverNow": 1798630717.887449,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -54,7 +54,7 @@
         "yaw": 1.43,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp11",
@@ -76,7 +76,7 @@
         "yaw": -1.64,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       }
     ]
   },
@@ -87,8 +87,8 @@
     "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 3,
-      "bare": 1,
+      "fresh": 1,
+      "bare": 3,
       "soon": 1
     }
   },
@@ -510,12 +510,12 @@
     "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 51,
+        "total": 52,
         "anchored": 50,
-        "sailing": 1,
+        "sailing": 2,
         "byType": {
           "vesper": 19,
-          "tenma": 24,
+          "tenma": 25,
           "bette": 7,
           "serein": 1
         }
@@ -547,14 +547,6 @@
           "vesper": 1
         }
       },
-      "helkanore": {
-        "total": 5,
-        "anchored": 4,
-        "sailing": 1,
-        "byType": {
-          "tenma": 5
-        }
-      },
       "narondo": {
         "total": 6,
         "anchored": 6,
@@ -562,6 +554,14 @@
         "byType": {
           "tenma": 4,
           "vesper": 2
+        }
+      },
+      "helkanore": {
+        "total": 4,
+        "anchored": 4,
+        "sailing": 0,
+        "byType": {
+          "tenma": 4
         }
       }
     }
@@ -36378,7 +36378,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798630860,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152968",
@@ -36421,7 +36426,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798630860,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152968",

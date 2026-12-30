@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798615435720,
-  "serverNow": 1798615435.7203019,
+  "syncedAt": 1798615794778,
+  "serverNow": 1798615794.7780657,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -54,7 +54,7 @@
         "yaw": -1.6,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp25",
@@ -65,7 +65,7 @@
         "yaw": -1.81,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp26",
@@ -87,7 +87,7 @@
         "yaw": 1.5,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t1-vp33",
@@ -109,7 +109,7 @@
         "yaw": 1.24,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp35",
@@ -139,12 +139,12 @@
     "total": 10,
     "active": 1,
     "depleted": 9,
-    "soon": 2,
+    "soon": 5,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 2,
-      "bare": 5,
-      "soon": 2
+      "fresh": 1,
+      "bare": 3,
+      "soon": 5
     }
   },
   "structureSummary": {
@@ -561,13 +561,13 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 69,
-    "sailing": 6,
+    "anchored": 71,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 49,
-        "anchored": 44,
-        "sailing": 5,
+        "anchored": 45,
+        "sailing": 4,
         "byType": {
           "vesper": 17,
           "tenma": 24,
@@ -611,8 +611,8 @@
       },
       "narondo": {
         "total": 10,
-        "anchored": 9,
-        "sailing": 1,
+        "anchored": 10,
+        "sailing": 0,
         "byType": {
           "tenma": 6,
           "vesper": 4

@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798618706114,
-  "serverNow": 1798618706.1137984,
+  "syncedAt": 1798619072384,
+  "serverNow": 1798619072.383907,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -2.58,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp7",
@@ -142,9 +142,9 @@
     "soon": 5,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 3,
+      "bare": 2,
       "soon": 5,
-      "bare": 1
+      "fresh": 2
     }
   },
   "structureSummary": {
@@ -561,15 +561,15 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 72,
-    "sailing": 3,
+    "anchored": 71,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
-        "total": 47,
+        "total": 46,
         "anchored": 45,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "vesper": 18,
+          "vesper": 17,
           "tenma": 21,
           "bette": 7,
           "serein": 1
@@ -585,10 +585,18 @@
           "bette": 1
         }
       },
+      "laiquahresta": {
+        "total": 1,
+        "anchored": 0,
+        "sailing": 1,
+        "byType": {
+          "vesper": 1
+        }
+      },
       "open-sea": {
         "total": 1,
-        "anchored": 1,
-        "sailing": 0,
+        "anchored": 0,
+        "sailing": 1,
         "byType": {
           "vesper": 1
         }
@@ -36432,7 +36440,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798619160,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152961",
@@ -36475,7 +36488,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798619160,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152961",
@@ -36552,20 +36570,20 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 57,
-    "available": 625,
-    "uniqueOwners": 36,
+    "claimed": 58,
+    "available": 624,
+    "uniqueOwners": 37,
     "maxLotsPerOwner": 9,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
       "aldanore": {
         "total": 486,
-        "claimed": 38,
-        "available": 448,
+        "claimed": 39,
+        "available": 447,
         "minAvailablePrice": 6000,
-        "avgAvailablePrice": 11030,
-        "maxAvailablePrice": 27800
+        "avgAvailablePrice": 10993,
+        "maxAvailablePrice": 27500
       },
       "laiquahresta": {
         "total": 6,
@@ -37215,7 +37233,7 @@
         "id": "1119"
       },
       "887,708": {
-        "claimed": false,
+        "claimed": true,
         "price": 27800,
         "id": "1120"
       },

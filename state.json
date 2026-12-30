@@ -1,8 +1,8 @@
 {
-  "syncedAt": 1798624895967,
-  "serverNow": 1798624895.9671924,
+  "syncedAt": 1798625276633,
+  "serverNow": 1798625276.6329749,
   "mineMode": "dynamic-v0126",
-  "mineCount": 2,
+  "mineCount": 8,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -24,6 +24,17 @@
   "dynamicVeins": {
     "anarnore-t1": [
       {
+        "id": "anarnore-t1-vp0",
+        "tunnelId": "anarnore-t1",
+        "x": 2841.64,
+        "y": 12.67,
+        "z": 2069.12,
+        "yaw": 1.76,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "anarnore-t1-vp1",
         "tunnelId": "anarnore-t1",
         "x": 2842.44,
@@ -33,17 +44,6 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "bare"
-      },
-      {
-        "id": "anarnore-t1-vp3",
-        "tunnelId": "anarnore-t1",
-        "x": 2844.15,
-        "y": 12.73,
-        "z": 2080.82,
-        "yaw": 1.78,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp4",
@@ -57,6 +57,17 @@
         "stage": "soon"
       },
       {
+        "id": "anarnore-t1-vp9",
+        "tunnelId": "anarnore-t1",
+        "x": 2841.01,
+        "y": 12.11,
+        "z": 2104.82,
+        "yaw": -1.7,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "anarnore-t1-vp10",
         "tunnelId": "anarnore-t1",
         "x": 2844.87,
@@ -68,15 +79,15 @@
         "stage": "bare"
       },
       {
-        "id": "anarnore-t1-vp17",
+        "id": "anarnore-t1-vp14",
         "tunnelId": "anarnore-t1",
-        "x": 2845.95,
-        "y": 11.15,
-        "z": 2140.94,
-        "yaw": 1.58,
-        "depleted": true,
+        "x": 2845.54,
+        "y": 11.79,
+        "z": 2128.83,
+        "yaw": 1.63,
+        "depleted": false,
         "depletedRaw": null,
-        "stage": "soon"
+        "stage": null
       },
       {
         "id": "anarnore-t1-vp26",
@@ -85,17 +96,6 @@
         "y": 9.89,
         "z": 2181.09,
         "yaw": 1.33,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "bare"
-      },
-      {
-        "id": "anarnore-t1-vp31",
-        "tunnelId": "anarnore-t1",
-        "x": 2842.91,
-        "y": 9.27,
-        "z": 2200.68,
-        "yaw": 1.36,
         "depleted": true,
         "depletedRaw": null,
         "stage": "soon"
@@ -249,13 +249,13 @@
   },
   "dynamicVeinStats": {
     "total": 20,
-    "active": 9,
-    "depleted": 11,
-    "soon": 7,
+    "active": 12,
+    "depleted": 8,
+    "soon": 5,
     "tunnelsCovered": 2,
     "byStage": {
-      "bare": 4,
-      "soon": 7
+      "bare": 3,
+      "soon": 5
     }
   },
   "structureSummary": {
@@ -672,13 +672,13 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 71,
-    "sailing": 4,
+    "anchored": 73,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
         "total": 51,
-        "anchored": 49,
-        "sailing": 2,
+        "anchored": 50,
+        "sailing": 1,
         "byType": {
           "vesper": 18,
           "tenma": 25,
@@ -698,8 +698,8 @@
       },
       "laiquahresta": {
         "total": 1,
-        "anchored": 0,
-        "sailing": 1,
+        "anchored": 1,
+        "sailing": 0,
         "byType": {
           "vesper": 1
         }
@@ -36543,7 +36543,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798625400,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152965",
@@ -36586,7 +36591,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798625400,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152965",

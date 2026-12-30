@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798639803417,
-  "serverNow": 1798639803.416886,
+  "syncedAt": 1798640165150,
+  "serverNow": 1798640165.1497636,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": -2.19,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "helkanore-t3-vp10",
@@ -132,7 +132,8 @@
     "tunnelsCovered": 1,
     "byStage": {
       "soon": 1,
-      "fresh": 8
+      "bare": 1,
+      "fresh": 7
     }
   },
   "structureSummary": {
@@ -549,54 +550,45 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 67,
-    "sailing": 8,
+    "anchored": 68,
+    "sailing": 7,
     "byIsland": {
       "aldanore": {
         "total": 49,
         "anchored": 43,
         "sailing": 6,
         "byType": {
-          "vesper": 18,
-          "tenma": 23,
+          "vesper": 19,
+          "tenma": 22,
           "bette": 7,
           "serein": 1
         }
       },
-      "narondo": {
-        "total": 4,
-        "anchored": 3,
-        "sailing": 1,
-        "byType": {
-          "tenma": 3,
-          "vesper": 1
-        }
-      },
       "anarnore": {
-        "total": 12,
-        "anchored": 12,
+        "total": 13,
+        "anchored": 13,
         "sailing": 0,
         "byType": {
-          "tenma": 9,
+          "tenma": 10,
           "vesper": 2,
           "bette": 1
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 1,
         "anchored": 1,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "vesper": 2
+          "vesper": 1
         }
       },
       "helkanore": {
-        "total": 6,
+        "total": 7,
         "anchored": 6,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
           "vesper": 1,
-          "tenma": 5
+          "tenma": 6
         }
       },
       "ehtele": {
@@ -613,6 +605,15 @@
         "sailing": 0,
         "byType": {
           "tenma": 1
+        }
+      },
+      "narondo": {
+        "total": 3,
+        "anchored": 3,
+        "sailing": 0,
+        "byType": {
+          "tenma": 2,
+          "vesper": 1
         }
       }
     }
@@ -36429,7 +36430,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798640220,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152974",
@@ -36472,7 +36478,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798640220,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152974",

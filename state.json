@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798635801866,
-  "serverNow": 1798635801.8657212,
+  "syncedAt": 1798636165383,
+  "serverNow": 1798636165.3827066,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -22,117 +22,230 @@
   ],
   "ore": {},
   "dynamicVeins": {
-    "helkanore-t3": [
+    "helkanore-t2": [
       {
-        "id": "helkanore-t3-vp0",
-        "tunnelId": "helkanore-t3",
-        "x": -4846.56,
-        "y": 21.27,
-        "z": -1602.5,
-        "yaw": -2.44,
+        "id": "helkanore-t2-vp0",
+        "tunnelId": "helkanore-t2",
+        "x": -4241.31,
+        "y": 134.49,
+        "z": -1746.67,
+        "yaw": -1,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "helkanore-t2-vp6",
+        "tunnelId": "helkanore-t2",
+        "x": -4252.44,
+        "y": 134.39,
+        "z": -1768.38,
+        "yaw": -1.21,
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
       },
       {
-        "id": "helkanore-t3-vp4",
-        "tunnelId": "helkanore-t3",
-        "x": -4828.37,
-        "y": 20.17,
-        "z": -1617.15,
+        "id": "helkanore-t2-vp10",
+        "tunnelId": "helkanore-t2",
+        "x": -4255.4,
+        "y": 133.26,
+        "z": -1784.63,
+        "yaw": -1.47,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "helkanore-t2-vp15",
+        "tunnelId": "helkanore-t2",
+        "x": -4255.71,
+        "y": 132.96,
+        "z": -1805.14,
+        "yaw": -1.76,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "helkanore-t2-vp20",
+        "tunnelId": "helkanore-t2",
+        "x": -4248.57,
+        "y": 133.01,
+        "z": -1824.4,
+        "yaw": -2.08,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "helkanore-t2-vp23",
+        "tunnelId": "helkanore-t2",
+        "x": -4241.57,
+        "y": 132.35,
+        "z": -1834.58,
         "yaw": -2.25,
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
       },
       {
-        "id": "helkanore-t3-vp6",
-        "tunnelId": "helkanore-t3",
-        "x": -4822.13,
-        "y": 20.46,
-        "z": -1622.81,
-        "yaw": -2.46,
+        "id": "helkanore-t2-vp24",
+        "tunnelId": "helkanore-t2",
+        "x": -4235.64,
+        "y": 132.57,
+        "z": -1834.94,
+        "yaw": 0.89,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "helkanore-t2-vp33",
+        "tunnelId": "helkanore-t2",
+        "x": -4218.7,
+        "y": 131.47,
+        "z": -1866.8,
+        "yaw": -2.05,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "helkanore-t2-vp36",
+        "tunnelId": "helkanore-t2",
+        "x": -4212.88,
+        "y": 131.42,
+        "z": -1877.42,
+        "yaw": -2.1,
         "depleted": true,
         "depletedRaw": null,
         "stage": "soon"
+      }
+    ],
+    "helkanore-t4": [
+      {
+        "id": "helkanore-t4-vp0",
+        "tunnelId": "helkanore-t4",
+        "x": -4290.26,
+        "y": 24.56,
+        "z": -1538.16,
+        "yaw": -1.67,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
       },
       {
-        "id": "helkanore-t3-vp18",
-        "tunnelId": "helkanore-t3",
-        "x": -4798.02,
-        "y": 18.82,
-        "z": -1674.39,
-        "yaw": -1.83,
+        "id": "helkanore-t4-vp5",
+        "tunnelId": "helkanore-t4",
+        "x": -4280.12,
+        "y": 23.87,
+        "z": -1556.2,
+        "yaw": 1.21,
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
       },
       {
-        "id": "helkanore-t3-vp21",
-        "tunnelId": "helkanore-t3",
-        "x": -4794.89,
-        "y": 18.58,
-        "z": -1685.99,
-        "yaw": -1.84,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "helkanore-t3-vp22",
-        "tunnelId": "helkanore-t3",
-        "x": -4789.44,
-        "y": 18.65,
-        "z": -1688.33,
-        "yaw": 1.17,
+        "id": "helkanore-t4-vp6",
+        "tunnelId": "helkanore-t4",
+        "x": -4282.85,
+        "y": 23.29,
+        "z": -1561.48,
+        "yaw": -1.93,
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
       },
       {
-        "id": "helkanore-t3-vp24",
-        "tunnelId": "helkanore-t3",
-        "x": -4786.55,
-        "y": 18.43,
-        "z": -1696.17,
-        "yaw": 1.34,
+        "id": "helkanore-t4-vp14",
+        "tunnelId": "helkanore-t4",
+        "x": -4265.03,
+        "y": 22.65,
+        "z": -1593.62,
+        "yaw": -2.43,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "helkanore-t4-vp19",
+        "tunnelId": "helkanore-t4",
+        "x": -4248.52,
+        "y": 22.35,
+        "z": -1610.8,
+        "yaw": -2.39,
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
       },
       {
-        "id": "helkanore-t3-vp30",
-        "tunnelId": "helkanore-t3",
-        "x": -4787.93,
-        "y": 16.95,
-        "z": -1728.59,
-        "yaw": 1.8,
+        "id": "helkanore-t4-vp26",
+        "tunnelId": "helkanore-t4",
+        "x": -4222.21,
+        "y": 21.53,
+        "z": -1629.9,
+        "yaw": 0.91,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "soon"
+        "stage": "bare"
       },
       {
-        "id": "helkanore-t3-vp31",
-        "tunnelId": "helkanore-t3",
-        "x": -4793.12,
-        "y": 17.37,
-        "z": -1731.5,
-        "yaw": -1.35,
+        "id": "helkanore-t4-vp28",
+        "tunnelId": "helkanore-t4",
+        "x": -4216.6,
+        "y": 20.75,
+        "z": -1645.19,
+        "yaw": -2.03,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
+      },
+      {
+        "id": "helkanore-t4-vp31",
+        "tunnelId": "helkanore-t4",
+        "x": -4206.08,
+        "y": 20.32,
+        "z": -1657.73,
+        "yaw": 1.08,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "helkanore-t4-vp33",
+        "tunnelId": "helkanore-t4",
+        "x": -4202.2,
+        "y": 20.56,
+        "z": -1664.28,
+        "yaw": 0.91,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "helkanore-t4-vp34",
+        "tunnelId": "helkanore-t4",
+        "x": -4203.21,
+        "y": 20.31,
+        "z": -1670.14,
+        "yaw": -2.23,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
       }
     ]
   },
   "dynamicVeinStats": {
-    "total": 9,
+    "total": 19,
     "active": 0,
-    "depleted": 9,
+    "depleted": 19,
     "soon": 3,
-    "tunnelsCovered": 1,
+    "tunnelsCovered": 2,
     "byStage": {
-      "fresh": 6,
-      "soon": 3
+      "soon": 3,
+      "fresh": 8,
+      "bare": 8
     }
   },
   "structureSummary": {
@@ -549,13 +662,13 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 74,
-    "sailing": 1,
+    "anchored": 72,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
         "total": 51,
-        "anchored": 50,
-        "sailing": 1,
+        "anchored": 49,
+        "sailing": 2,
         "byType": {
           "vesper": 19,
           "tenma": 24,
@@ -592,8 +705,8 @@
       },
       "narondo": {
         "total": 6,
-        "anchored": 6,
-        "sailing": 0,
+        "anchored": 5,
+        "sailing": 1,
         "byType": {
           "tenma": 4,
           "vesper": 2

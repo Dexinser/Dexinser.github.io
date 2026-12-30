@@ -1,8 +1,8 @@
 {
-  "syncedAt": 1798612536673,
-  "serverNow": 1798612536.673173,
+  "syncedAt": 1798612886223,
+  "serverNow": 1798612886.223456,
   "mineMode": "dynamic-v0126",
-  "mineCount": 0,
+  "mineCount": 6,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -133,18 +133,130 @@
         "depletedRaw": null,
         "stage": "bare"
       }
+    ],
+    "anarnore-t2": [
+      {
+        "id": "anarnore-t2-vp1",
+        "tunnelId": "anarnore-t2",
+        "x": 3053.85,
+        "y": 18.84,
+        "z": 2315.01,
+        "yaw": -2.72,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp8",
+        "tunnelId": "anarnore-t2",
+        "x": 3029.97,
+        "y": 17.9,
+        "z": 2337.03,
+        "yaw": 0.65,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "anarnore-t2-vp19",
+        "tunnelId": "anarnore-t2",
+        "x": 2995.6,
+        "y": 16.73,
+        "z": 2363.76,
+        "yaw": -2.55,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp26",
+        "tunnelId": "anarnore-t2",
+        "x": 2969.45,
+        "y": 15.92,
+        "z": 2381.19,
+        "yaw": -2.77,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "anarnore-t2-vp27",
+        "tunnelId": "anarnore-t2",
+        "x": 2967.3,
+        "y": 16.1,
+        "z": 2386.73,
+        "yaw": 0.37,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp28",
+        "tunnelId": "anarnore-t2",
+        "x": 2963.22,
+        "y": 15.78,
+        "z": 2388.01,
+        "yaw": 0.24,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
+        "id": "anarnore-t2-vp29",
+        "tunnelId": "anarnore-t2",
+        "x": 2958.29,
+        "y": 15.94,
+        "z": 2384.68,
+        "yaw": -2.9,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "anarnore-t2-vp31",
+        "tunnelId": "anarnore-t2",
+        "x": 2950.56,
+        "y": 15.7,
+        "z": 2386.29,
+        "yaw": -2.95,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "anarnore-t2-vp35",
+        "tunnelId": "anarnore-t2",
+        "x": 2929.5,
+        "y": 14.79,
+        "z": 2399.58,
+        "yaw": 0.3,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
+        "id": "anarnore-t2-vp37",
+        "tunnelId": "anarnore-t2",
+        "x": 2920.55,
+        "y": 14.83,
+        "z": 2398.2,
+        "yaw": -2.77,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      }
     ]
   },
   "dynamicVeinStats": {
-    "total": 10,
-    "active": 0,
-    "depleted": 10,
-    "soon": 4,
-    "tunnelsCovered": 1,
+    "total": 20,
+    "active": 2,
+    "depleted": 18,
+    "soon": 8,
+    "tunnelsCovered": 2,
     "byStage": {
-      "soon": 4,
-      "bare": 3,
-      "fresh": 3
+      "soon": 8,
+      "bare": 4,
+      "fresh": 6
     }
   },
   "structureSummary": {
@@ -154,7 +266,15 @@
     "hearths": 0,
     "byIsland": {}
   },
-  "gold": {},
+  "gold": {
+    "anarnore-t2": {
+      "id": "anarnore-t2-vg23",
+      "x": 2950.43,
+      "y": 15.41,
+      "z": 2390.8,
+      "yaw": 0.1949
+    }
+  },
   "goldHistory": [
     {
       "id": "aldanore-t4",
@@ -195,6 +315,14 @@
       "z": 2160.7,
       "seenAt": 1798612160074,
       "clearedAt": 1798612536673
+    },
+    {
+      "id": "anarnore-t2",
+      "tunnelId": "anarnore-t2",
+      "x": 2950.4,
+      "z": 2390.8,
+      "seenAt": 1798612886223,
+      "clearedAt": null
     }
   ],
   "heatHistory": {
@@ -552,38 +680,37 @@
     }
   },
   "boatSummary": {
-    "total": 74,
-    "anchored": 72,
+    "total": 75,
+    "anchored": 73,
     "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 48,
+        "total": 50,
         "anchored": 48,
-        "sailing": 0,
+        "sailing": 2,
         "byType": {
-          "vesper": 16,
-          "tenma": 24,
+          "vesper": 17,
+          "tenma": 25,
           "bette": 7,
           "serein": 1
         }
       },
       "anarnore": {
-        "total": 10,
+        "total": 9,
         "anchored": 9,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
           "tenma": 6,
-          "vesper": 3,
+          "vesper": 2,
           "bette": 1
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 1,
         "anchored": 1,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "vesper": 1,
-          "tenma": 1
+          "vesper": 1
         }
       },
       "ehtele": {
@@ -604,12 +731,12 @@
         }
       },
       "narondo": {
-        "total": 7,
-        "anchored": 7,
+        "total": 8,
+        "anchored": 8,
         "sailing": 0,
         "byType": {
           "vesper": 3,
-          "tenma": 4
+          "tenma": 5
         }
       }
     }
@@ -36426,7 +36553,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798612920,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152957",
@@ -36469,7 +36601,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798612920,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152957",

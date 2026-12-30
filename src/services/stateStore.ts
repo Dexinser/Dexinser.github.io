@@ -14,11 +14,13 @@ import type {
   StructureSummary,
   SyncMeta,
   TunnelHeatStat,
+  OfficialStageKind,
   Vein,
   VeinRuntimeEntry,
   VeinStatus,
   WorldServices
 } from "../types/world";
+import { classifyDynamicVein, uncoveredDynamicStatus } from "./dynamicStageCore.mjs";
 import { classifyVeinStatus, shouldOverwriteVeinEntry } from "./freshnessCore.mjs";
 import { playDepartAlert, playPreAimAlert } from "./sound";
 import { parseWorldStateInput } from "./stateParser";
@@ -101,8 +103,21 @@ export interface ComputedVeinState {
   remainingMs: number;
   staleReason: string;
   statusDetail: string;
+  officialLabel: string;
+  stageKind: OfficialStageKind | null;
   entry: VeinRuntimeEntry | null;
 }
+
+const LEGACY_STATUS_LABELS: Record<VeinStatus, string> = {
+  ready: "可开采",
+  imminent: "即将刷新",
+  cooling: "冷却中",
+  stale: "待核实",
+  depleted: "已枯竭",
+  fresh: "新矿痕",
+  bare: "裸岩",
+  unknown: "未记录"
+};
 
 export interface RemoteSnapshotPayload {
   syncedAt?: number;
@@ -120,15 +135,6 @@ export interface RemoteSnapshotPayload {
   worldServices?: WorldServices | null;
   lotMarket?: LotMarketData | null;
   [key: string]: unknown;
-}
-
-function formatDynamicStage(stage: string | number | null): string {
-  if (stage === null || stage === undefined || String(stage).trim() === "") return "";
-  const lower = String(stage).trim().toLowerCase();
-  if (lower === "soon") return "即将复原 (soon)";
-  if (lower === "bare") return "裸岩枯竭 (bare)";
-  if (lower === "fresh") return "新矿痕 (fresh)";
-  return `阶段 ${stage}`;
 }
 
 function normalizeGoldMap(rawGold: unknown): GoldVeinEntry[] {
@@ -384,8 +390,8 @@ class StateStore {
         lastSource: appliedCount > 0 ? source : this.meta.lastSource,
         lastSummary: isDynamicV0126 && !hasValidOreReport
           ? dvs && dvs.total > 0
-            ? `0.126.15 动态矿脉 · 可采 ${dvs.active}${dvs.soon ? ` / 即将 ${dvs.soon}` : ""} / 枯竭 ${dvs.depleted - (dvs.soon ?? 0)}`
-            : "0.126.15 动态矿脉模式 · 已同步停船/渡船/飞艇/商行"
+            ? `动态矿脉 · 可采 ${dvs.active} / 即将复原 ${dvs.soon ?? 0} / 新矿痕 ${dvs.byStage?.fresh ?? 0} / 裸岩 ${dvs.byStage?.bare ?? 0}`
+            : "动态矿脉模式 · 已同步停船/渡船/飞艇/商行"
           : `冷却 ${report.coolingCount} · 可挖 ${report.readyExplicitCount + report.readyInferredCount}`,
         extraSections: report.extraSections
       };
@@ -698,49 +704,34 @@ class StateStore {
     const dv = this.dynamicVeinById.get(veinId);
     const hasNewerManual =
       Boolean(entry && entry.source === "manual" && entry.updatedAt > (this.meta.lastSyncAt ?? 0));
+    const isDynamicMode = this.telemetry.mineMode === "dynamic-v0126";
 
     if (dv && !hasNewerManual) {
-      if (dv.depleted) {
-        if (String(dv.stage ?? "").toLowerCase() === "soon") {
-          return {
-            status: "imminent",
-            readyAt: null,
-            remainingMs: 0,
-            staleReason: "",
-            statusDetail: "即将复原 (soon)",
-            entry
-          };
-        }
-        return {
-          status: "depleted",
-          readyAt: null,
-          remainingMs: 0,
-          staleReason: "",
-          statusDetail: formatDynamicStage(dv.stage) || "已枯竭（空壳）",
-          entry
-        };
-      }
-      const lastSyncAt = this.meta.lastSyncAt;
-      const maxFreshMs = 8 * 60 * 1000;
-      if (lastSyncAt && now - lastSyncAt > maxFreshMs) {
-        const ageMin = Math.floor((now - lastSyncAt) / 60000);
-        return {
-          status: "stale",
-          readyAt: null,
-          remainingMs: 0,
-          staleReason: `快照已过 ${ageMin}m，待核实`,
-          statusDetail: dv.stage !== null ? `stage ${dv.stage}` : "",
-          entry
-        };
-      }
-      return {
-        status: "ready",
-        readyAt: null,
-        remainingMs: 0,
-        staleReason: "",
-        statusDetail: dv.stage !== null ? `可采 (${dv.stage})` : "动态可开采",
-        entry
+      const classified = classifyDynamicVein(dv) as {
+        status: VeinStatus;
+        readyAt: number | null;
+        remainingMs: number;
+        staleReason: string;
+        statusDetail: string;
+        officialLabel: string;
+        stageKind: OfficialStageKind;
       };
+      return { ...classified, entry };
+    }
+
+    // In official stage mode, never fall back to legacy countdown entries for
+    // uncovered tunnels or stale localStorage ore records.
+    if (isDynamicMode && !hasNewerManual) {
+      const uncovered = uncoveredDynamicStatus() as {
+        status: VeinStatus;
+        readyAt: number | null;
+        remainingMs: number;
+        staleReason: string;
+        statusDetail: string;
+        officialLabel: string;
+        stageKind: OfficialStageKind;
+      };
+      return { ...uncovered, entry };
     }
 
     const classified = classifyVeinStatus({
@@ -761,6 +752,8 @@ class StateStore {
       remainingMs: classified.remainingMs,
       staleReason: classified.staleReason,
       statusDetail: classified.statusDetail,
+      officialLabel: LEGACY_STATUS_LABELS[classified.status],
+      stageKind: null,
       entry
     };
   }

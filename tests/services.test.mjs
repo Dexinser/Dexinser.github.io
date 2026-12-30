@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { parseWorldStateInput } from "../src/services/parserCore.mjs";
 import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/freshnessCore.mjs";
+import { classifyDynamicVein, countOfficialStages, uncoveredDynamicStatus } from "../src/services/dynamicStageCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 import {
   buildTunnelHeat,
@@ -213,6 +214,21 @@ test("parserCore handles real V2EX depletedAt/respawnAt/now payload and sanitize
   for (const forbidden of ["PB3_SESSION", "cf_clearance", "A2O", "A2="]) {
     assert.ok(!pubRaw.includes(forbidden), `Sensitive key ${forbidden} must never appear in public/state.json`);
   }
+});
+
+test("classifyDynamicVein maps official WORLD stages to 可采/即将复原/新矿痕/裸岩", () => {
+  assert.equal(classifyDynamicVein({ depleted: false, stage: null }).officialLabel, "可采");
+  assert.equal(classifyDynamicVein({ depleted: false, stage: 0 }).status, "ready");
+  assert.equal(classifyDynamicVein({ depleted: true, stage: "soon" }).officialLabel, "即将复原");
+  assert.equal(classifyDynamicVein({ depleted: true, stage: "fresh" }).officialLabel, "新矿痕");
+  assert.equal(classifyDynamicVein({ depleted: true, stage: "bare" }).officialLabel, "裸岩");
+  assert.equal(classifyDynamicVein({ depleted: true, stage: "bare" }).status, "bare");
+  assert.equal(classifyDynamicVein({ depleted: true, stage: null }).officialLabel, "裸岩");
+  assert.equal(uncoveredDynamicStatus().officialLabel, "未同步");
+  assert.deepEqual(
+    countOfficialStages({ active: 1, soon: 3, byStage: { soon: 3, fresh: 5, bare: 1 } }),
+    { ready: 1, soon: 3, fresh: 5, bare: 1 }
+  );
 });
 
 test("classifyVeinStatus transitions old snapshots to stale strictly after 60s/8m", () => {

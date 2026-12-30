@@ -39,6 +39,7 @@ export const oreTrackerModule: AtlasModule = {
     let searchQuery = "";
     let sortMode: "soonest" | "tunnel" | "depth" = "soonest";
     let lastStatusSignature = "";
+    let didAutoFocusCovered = false;
 
     // Top scope & snapshot freshness bar
     const scopePill = el("span", { className: "badge badge-accent", textContent: "当前视角：树之地" });
@@ -101,18 +102,23 @@ export const oreTrackerModule: AtlasModule = {
 
     // Telemetry Strip (scoped to selected island / tunnel!)
     const telemetry = el("div", { className: "telemetry-strip" });
+    const kpiReadyLabel = el("div", { className: "metric-label", textContent: "确认可挖" });
     const kpiReady = el("div", { className: "metric-val ready", textContent: "0" });
     const kpiReadySub = el("div", { className: "metric-sub", textContent: "" });
+    const kpiImminentLabel = el("div", { className: "metric-label", textContent: "即将刷新 (≤5m)" });
     const kpiImminent = el("div", { className: "metric-val imminent", textContent: "0" });
+    const kpiImminentSub = el("div", { className: "metric-sub", textContent: "-90s 出发 · -15s 预瞄" });
+    const kpiCoolingLabel = el("div", { className: "metric-label", textContent: "冷却中" });
     const kpiCooling = el("div", { className: "metric-val cooling", textContent: "0" });
     const kpiStaleSub = el("div", { className: "metric-sub", textContent: "" });
+    const kpiNextLabel = el("div", { className: "metric-label", textContent: "下一块刷新" });
     const kpiNext = el("div", { className: "metric-val", style: "font-size:17px;margin-top:3px;", textContent: "--:--" });
     const kpiNextSub = el("div", { className: "metric-sub", textContent: "暂无倒计时" });
 
-    telemetry.appendChild(el("div", { className: "metric-card" }, el("div", { className: "metric-label", textContent: "确认可挖" }), kpiReady, kpiReadySub));
-    telemetry.appendChild(el("div", { className: "metric-card" }, el("div", { className: "metric-label", textContent: "即将刷新 (≤5m)" }), kpiImminent, el("div", { className: "metric-sub", textContent: "-90s 出发 · -15s 预瞄" })));
-    telemetry.appendChild(el("div", { className: "metric-card" }, el("div", { className: "metric-label", textContent: "冷却中" }), kpiCooling, kpiStaleSub));
-    telemetry.appendChild(el("div", { className: "metric-card" }, el("div", { className: "metric-label", textContent: "下一块刷新" }), kpiNext, kpiNextSub));
+    telemetry.appendChild(el("div", { className: "metric-card" }, kpiReadyLabel, kpiReady, kpiReadySub));
+    telemetry.appendChild(el("div", { className: "metric-card" }, kpiImminentLabel, kpiImminent, kpiImminentSub));
+    telemetry.appendChild(el("div", { className: "metric-card" }, kpiCoolingLabel, kpiCooling, kpiStaleSub));
+    telemetry.appendChild(el("div", { className: "metric-card" }, kpiNextLabel, kpiNext, kpiNextSub));
     root.appendChild(telemetry);
 
     // Data Freshness Banner (shown when stale veins exist or snapshot > 10m old)
@@ -184,14 +190,16 @@ export const oreTrackerModule: AtlasModule = {
     const statusSelect = el("select", { className: "input", "aria-label": "按状态筛选" },
       el("option", { value: "all", textContent: "全部状态" }),
       el("option", { value: "watched", textContent: "★ 仅已盯防" }),
-      el("option", { value: "soon10", textContent: "10 分钟内刷新" }),
-      el("option", { value: "ready", textContent: "仅确认可挖" }),
-      el("option", { value: "imminent", textContent: "仅即将刷新 (≤5m)" }),
+      el("option", { value: "soon10", textContent: "即将复原 / 10 分钟内刷新" }),
+      el("option", { value: "ready", textContent: "仅可采" }),
+      el("option", { value: "imminent", textContent: "仅即将复原" }),
+      el("option", { value: "fresh", textContent: "仅新矿痕" }),
+      el("option", { value: "bare", textContent: "仅裸岩" }),
       el("option", { value: "cooling", textContent: "仅冷却中" }),
       el("option", { value: "stale", textContent: "仅待核实 (偏旧)" }),
       el("option", { value: "depleted", textContent: "仅已枯竭" }),
       el("option", { value: "tracked", textContent: "仅已追踪" }),
-      el("option", { value: "unknown", textContent: "仅未记录" })
+      el("option", { value: "unknown", textContent: "仅未同步 / 未记录" })
     );
     statusSelect.addEventListener("change", () => {
       statusFilter = statusSelect.value as typeof statusFilter;
@@ -229,8 +237,9 @@ export const oreTrackerModule: AtlasModule = {
 
     // Upcoming Queue Card
     const queueCard = el("div", { className: "card" });
+    const queueTitle = el("h2", { className: "card-title", textContent: "当前视角即将刷新" });
     queueCard.appendChild(el("div", { className: "card-header" },
-      el("h2", { className: "card-title", textContent: "当前视角即将刷新" }),
+      queueTitle,
       el("span", { className: "small muted", textContent: "点击卡片在海图定位" })
     ));
     const queueGrid = el("div", { className: "queue-grid" });
@@ -240,13 +249,13 @@ export const oreTrackerModule: AtlasModule = {
     // Main Table
     const tableWrap = el("div", { tabindex: "0", role: "region", "aria-labelledby": "ore-table-caption", className: "table-wrapper" });
     const tableEl = el("table", null,
-      el("caption", { id: "ore-table-caption", textContent: "矿脉冷却 / 复原明细（点「挖走」可立刻本地记满 60m 且不会被旧快照覆盖）" }),
+      el("caption", { id: "ore-table-caption", textContent: "矿脉官方阶段明细：可采、即将复原、新矿痕、裸岩" }),
       el("thead", null,
         el("tr", null,
           el("th", { textContent: "矿脉" }),
           el("th", { textContent: "位置 / 洞深" }),
           el("th", { textContent: "状态" }),
-          el("th", { textContent: "剩余 / 复原时刻" }),
+          el("th", { textContent: "阶段 / 复原" }),
           el("th", { textContent: "来源" }),
           el("th", { textContent: "操作" })
         )
@@ -313,6 +322,28 @@ export const oreTrackerModule: AtlasModule = {
       return list;
     }
 
+    function maybeFocusCoveredScope(): void {
+      if (didAutoFocusCovered) return;
+      if (stateStore.getMineMode() !== "dynamic-v0126") return;
+      const dyn = stateStore.getDynamicVeins();
+      const covered = Object.keys(dyn).filter((tid) => Array.isArray(dyn[tid]) && dyn[tid].length > 0);
+      if (covered.length === 0) return;
+      const scopedHasLive = getScopedVeins().some((v) => Boolean(stateStore.getDynamicVeinById(v.id)));
+      if (scopedHasLive) {
+        didAutoFocusCovered = true;
+        return;
+      }
+      const first = covered[0];
+      const tunnel = worldData.byTunnelId.get(first);
+      if (tunnel) {
+        chartSel.islandSlug = tunnel.islandSlug;
+        chartSel.tunnelId = first;
+        chartSel.zoom = "tunnel";
+        chartSel.selectedVeinId = null;
+      }
+      didAutoFocusCovered = true;
+    }
+
     function computeStatusSignature(now: number): string {
       return stateStore.getAllEffectiveVeins().map((v) => stateStore.computeStatus(v.id, now).status[0]).join("");
     }
@@ -372,9 +403,9 @@ export const oreTrackerModule: AtlasModule = {
             const st = stateStore.computeStatus(v.id, now).status;
             if (st === "ready") ready++;
             else if (st === "imminent") imm++;
-            else if (st === "depleted") dep++;
+            else if (st === "fresh" || st === "bare" || st === "depleted") dep++;
           }
-          const suffix = ready > 0 ? ` · ${ready}可` : imm > 0 ? ` · ${imm}近` : dep > 0 ? ` · ${dep}枯` : ` · ${tVeins.length}脉`;
+          const suffix = ready > 0 ? ` · ${ready}采` : imm > 0 ? ` · ${imm}复` : dep > 0 ? ` · ${dep}岩` : ` · ${tVeins.length}脉`;
           tunnelBtnsRow.appendChild(
             el("button", {
               type: "button",
@@ -404,6 +435,9 @@ export const oreTrackerModule: AtlasModule = {
       let coolingCount = 0;
       let staleCount = 0;
       let depletedCount = 0;
+      let freshCount = 0;
+      let bareCount = 0;
+      let uncoveredCount = 0;
       const coolingList: Array<{ id: string; label: string; tunnelId: string; islandSlug: string; readyAt: number; remainingMs: number; status: VeinStatus }> = [];
       const soonStageList: Array<{ id: string; label: string; tunnelId: string; islandSlug: string; statusDetail: string }> = [];
 
@@ -411,14 +445,17 @@ export const oreTrackerModule: AtlasModule = {
         const st = stateStore.computeStatus(v.id, now);
         if (st.status === "ready") readyCount++;
         else if (st.status === "stale") staleCount++;
+        else if (st.status === "fresh") freshCount++;
+        else if (st.status === "bare") bareCount++;
         else if (st.status === "depleted") depletedCount++;
+        else if (st.stageKind === "uncovered") uncoveredCount++;
         else if (st.status === "imminent") {
           imminentCount++;
           if (st.readyAt) {
             coolingCount++;
             coolingList.push({ id: v.id, label: v.label, tunnelId: v.tunnelId, islandSlug: v.islandSlug, readyAt: st.readyAt, remainingMs: st.remainingMs, status: st.status });
           } else {
-            soonStageList.push({ id: v.id, label: v.label, tunnelId: v.tunnelId, islandSlug: v.islandSlug, statusDetail: st.statusDetail || "即将复原 (soon)" });
+            soonStageList.push({ id: v.id, label: v.label, tunnelId: v.tunnelId, islandSlug: v.islandSlug, statusDetail: st.officialLabel || "即将复原" });
           }
         } else if (st.status === "cooling") {
           coolingCount++;
@@ -427,11 +464,46 @@ export const oreTrackerModule: AtlasModule = {
       }
       coolingList.sort((a, b) => a.remainingMs - b.remainingMs);
 
-      kpiReady.textContent = String(readyCount);
-      kpiReadySub.textContent = depletedCount > 0 ? `视角共 ${scoped.length} 脉 · 已枯竭 ${depletedCount}` : `视角共 ${scoped.length} 条矿脉`;
-      kpiImminent.textContent = String(imminentCount);
-      kpiCooling.textContent = String(coolingCount);
-      kpiStaleSub.textContent = staleCount > 0 ? `待核实(偏旧) ${staleCount} 条` : depletedCount > 0 ? `枯竭空壳 ${depletedCount} 条` : "状态均在有效期内";
+      const isDynamicModeEarly = stateStore.getMineMode() === "dynamic-v0126";
+      if (isDynamicModeEarly) {
+        kpiReadyLabel.textContent = "可采";
+        kpiImminentLabel.textContent = "即将复原";
+        kpiCoolingLabel.textContent = "新矿痕";
+        kpiNextLabel.textContent = "裸岩";
+        kpiReady.className = "metric-val ready";
+        kpiImminent.className = "metric-val imminent";
+        kpiCooling.className = "metric-val fresh";
+        kpiNext.className = "metric-val bare";
+        kpiNext.style.fontSize = "";
+        kpiNext.style.marginTop = "";
+        kpiReady.textContent = String(readyCount);
+        kpiReadySub.textContent = uncoveredCount > 0 ? `视角共 ${scoped.length} 脉 · 未同步 ${uncoveredCount}` : `视角共 ${scoped.length} 条矿脉`;
+        kpiImminent.textContent = String(imminentCount);
+        kpiImminentSub.textContent = "官方阶段 soon";
+        kpiCooling.textContent = String(freshCount);
+        kpiStaleSub.textContent = "官方阶段 fresh";
+        kpiNext.textContent = String(bareCount);
+        kpiNextSub.textContent = "官方阶段 bare";
+        queueTitle.textContent = "当前视角即将复原";
+      } else {
+        kpiReadyLabel.textContent = "确认可挖";
+        kpiImminentLabel.textContent = "即将刷新 (≤5m)";
+        kpiCoolingLabel.textContent = "冷却中";
+        kpiNextLabel.textContent = "下一块刷新";
+        kpiReady.className = "metric-val ready";
+        kpiImminent.className = "metric-val imminent";
+        kpiCooling.className = "metric-val cooling";
+        kpiNext.className = "metric-val";
+        kpiNext.style.fontSize = "17px";
+        kpiNext.style.marginTop = "3px";
+        kpiReady.textContent = String(readyCount);
+        kpiReadySub.textContent = depletedCount > 0 ? `视角共 ${scoped.length} 脉 · 已枯竭 ${depletedCount}` : `视角共 ${scoped.length} 条矿脉`;
+        kpiImminent.textContent = String(imminentCount);
+        kpiImminentSub.textContent = "-90s 出发 · -15s 预瞄";
+        kpiCooling.textContent = String(coolingCount);
+        kpiStaleSub.textContent = staleCount > 0 ? `待核实(偏旧) ${staleCount} 条` : depletedCount > 0 ? `枯竭空壳 ${depletedCount} 条` : "状态均在有效期内";
+        queueTitle.textContent = "当前视角即将刷新";
+      }
 
       const meta = stateStore.getMeta();
       const isDynamicMode = stateStore.getMineMode() === "dynamic-v0126";
@@ -442,14 +514,15 @@ export const oreTrackerModule: AtlasModule = {
         const ss = stateStore.getStructureSummary();
         if (dvs && dvs.total > 0) {
           const soon = dvs.soon ?? 0;
-          const otherDepleted = Math.max(0, dvs.depleted - soon);
           dynamicBanner.className = "banner ok";
-          dynamicBannerTitle.textContent = "已实时接入 WORLD 0.126.15 动态 veins 矿脉表";
-          dynamicBannerText.textContent = "已直接读取官方 /world/state 的 veins 字段，实时区分「可开采」「即将复原(soon)」「裸岩枯竭(bare)/新矿痕(fresh)」。";
+          const fresh = dvs.byStage?.fresh ?? 0;
+          const bare = dvs.byStage?.bare ?? 0;
+          dynamicBannerTitle.textContent = "已接入官方矿脉阶段：可采 / 即将复原 / 新矿痕 / 裸岩";
+          dynamicBannerText.textContent = "WORLD 0.126.16 起不再公布精确复原时刻，页面按官方 veins 阶段显示。未覆盖矿道标为「未同步」，不再沿用旧倒计时。";
           dynamicStatsRow.appendChild(
             el("span", {
               className: "badge badge-ready mono",
-              textContent: `全服 ${dvs.total} 脉 · 可采 ${dvs.active}${soon > 0 ? ` · 即将复原 ${soon}` : ""} · 枯竭 ${otherDepleted} · 覆盖 ${dvs.tunnelsCovered} 洞`
+              textContent: `全服 ${dvs.total} 脉 · 可采 ${dvs.active} · 即将复原 ${soon} · 新矿痕 ${fresh} · 裸岩 ${bare} · 覆盖 ${dvs.tunnelsCovered} 洞`
             })
           );
         } else {
@@ -571,7 +644,18 @@ export const oreTrackerModule: AtlasModule = {
         freshnessPill.textContent = `数据偏旧 ${fmtClock(meta.lastSyncAt)} · ${fmtRelativeAgo(meta.lastSyncAt, now)}`;
       }
 
-      if (staleCount > 0 || ageMs > 10 * 60 * 1000) {
+      if (isDynamicMode) {
+        if (ageMs > 10 * 60 * 1000) {
+          freshnessBanner.hidden = false;
+          freshnessTitle.textContent = meta.lastSyncAt
+            ? `快照停留在 ${fmtClock(meta.lastSyncAt)}（${fmtRelativeAgo(meta.lastSyncAt, now)}）`
+            : "尚未同步官方阶段";
+          freshnessText.textContent =
+            "页面继续显示最近一次同步到的官方阶段（可采 / 即将复原 / 新矿痕 / 裸岩）。快照偏旧时，洞内实际状态可能已经变化。";
+        } else {
+          freshnessBanner.hidden = true;
+        }
+      } else if (staleCount > 0 || ageMs > 10 * 60 * 1000) {
         freshnessBanner.hidden = false;
         freshnessTitle.textContent = meta.lastSyncAt
           ? `快照停留在 ${fmtClock(meta.lastSyncAt)}（${fmtRelativeAgo(meta.lastSyncAt, now)}），当前视角有 ${staleCount} 条待核实`
@@ -582,22 +666,27 @@ export const oreTrackerModule: AtlasModule = {
         freshnessBanner.hidden = true;
       }
 
-      if (coolingList.length > 0) {
-        const nxt = coolingList[0];
-        const shortCn = ISLAND_SHORT_CN[nxt.islandSlug] ?? "";
-        kpiNext.textContent = fmtRemaining(nxt.remainingMs);
-        kpiNextSub.textContent = `${shortCn} · ${nxt.label} (${fmtClock(nxt.readyAt)})`;
-      } else if (imminentCount > 0) {
-        kpiNext.textContent = "快好";
-        kpiNextSub.textContent = `有 ${imminentCount} 条即将复原 (soon)`;
-      } else {
-        kpiNext.textContent = readyCount > 0 ? "就绪" : "--:--";
-        kpiNextSub.textContent = readyCount > 0 ? `有 ${readyCount} 条确认可挖` : "暂无倒计时";
+      if (!isDynamicMode) {
+        if (coolingList.length > 0) {
+          const nxt = coolingList[0];
+          const shortCn = ISLAND_SHORT_CN[nxt.islandSlug] ?? "";
+          kpiNext.textContent = fmtRemaining(nxt.remainingMs);
+          kpiNextSub.textContent = `${shortCn} · ${nxt.label} (${fmtClock(nxt.readyAt)})`;
+        } else if (imminentCount > 0) {
+          kpiNext.textContent = "快好";
+          kpiNextSub.textContent = `有 ${imminentCount} 条即将复原`;
+        } else {
+          kpiNext.textContent = readyCount > 0 ? "就绪" : "--:--";
+          kpiNextSub.textContent = readyCount > 0 ? `有 ${readyCount} 条确认可挖` : "暂无倒计时";
+        }
       }
 
       // Phase-shift anti-stalker recommendation (scoped)
       adviceBanner.className = "banner";
-      if (coolingList.length >= 2) {
+      if (isDynamicMode) {
+        adviceTitle.textContent = "官方阶段说明";
+        adviceText.textContent = "当前版本只提供可采、即将复原、新矿痕、裸岩四种提示，不再给出精确倒计时。优先查看「即将复原」和「可采」矿脉。";
+      } else if (coolingList.length >= 2) {
         const a = coolingList[0];
         const b = coolingList[1];
         const diffSec = Math.round((b.remainingMs - a.remainingMs) / 1000);
@@ -705,6 +794,8 @@ export const oreTrackerModule: AtlasModule = {
         let cooling = 0;
         let stale = 0;
         let depleted = 0;
+        let fresh = 0;
+        let bare = 0;
         let unknown = 0;
         let soonest: { label: string; remainingMs: number } | null = null;
         for (const v of veins) {
@@ -712,11 +803,13 @@ export const oreTrackerModule: AtlasModule = {
           if (st.status === "ready") ready++;
           else if (st.status === "imminent") {
             imminent++;
-            if (!soonest || st.remainingMs < soonest.remainingMs) soonest = { label: v.label, remainingMs: st.remainingMs };
+            if (st.readyAt && (!soonest || st.remainingMs < soonest.remainingMs)) soonest = { label: v.label, remainingMs: st.remainingMs };
           } else if (st.status === "cooling") {
             cooling++;
-            if (!soonest || st.remainingMs < soonest.remainingMs) soonest = { label: v.label, remainingMs: st.remainingMs };
+            if (st.readyAt && (!soonest || st.remainingMs < soonest.remainingMs)) soonest = { label: v.label, remainingMs: st.remainingMs };
           } else if (st.status === "stale") stale++;
+          else if (st.status === "fresh") fresh++;
+          else if (st.status === "bare") bare++;
           else if (st.status === "depleted") depleted++;
           else unknown++;
         }
@@ -724,14 +817,17 @@ export const oreTrackerModule: AtlasModule = {
         const allWatched = veins.length > 0 && veins.every((v) => stateStore.isWatched(v.id));
         const coordText = `${Math.round(t.mouth.x)}, ${Math.round(t.mouth.z)}`;
         const isActive = chartSel.tunnelId === t.id;
+        const isDynamicMode = stateStore.getMineMode() === "dynamic-v0126";
 
         const heatBar = el("div", { className: "heat-bar", "aria-label": `${t.short} 状态分布` },
-          ready > 0 ? el("span", { className: "heat-seg ready", style: `width:${(ready / total) * 100}%`, title: `可挖 ${ready}` }) : null,
-          imminent > 0 ? el("span", { className: "heat-seg imminent", style: `width:${(imminent / total) * 100}%`, title: `即将 ${imminent}` }) : null,
+          ready > 0 ? el("span", { className: "heat-seg ready", style: `width:${(ready / total) * 100}%`, title: `可采 ${ready}` }) : null,
+          imminent > 0 ? el("span", { className: "heat-seg imminent", style: `width:${(imminent / total) * 100}%`, title: `即将复原 ${imminent}` }) : null,
           cooling > 0 ? el("span", { className: "heat-seg cooling", style: `width:${(cooling / total) * 100}%`, title: `冷却 ${cooling}` }) : null,
           stale > 0 ? el("span", { className: "heat-seg stale", style: `width:${(stale / total) * 100}%`, title: `待核实 ${stale}` }) : null,
+          fresh > 0 ? el("span", { className: "heat-seg fresh", style: `width:${(fresh / total) * 100}%`, title: `新矿痕 ${fresh}` }) : null,
+          bare > 0 ? el("span", { className: "heat-seg bare", style: `width:${(bare / total) * 100}%`, title: `裸岩 ${bare}` }) : null,
           depleted > 0 ? el("span", { className: "heat-seg depleted", style: `width:${(depleted / total) * 100}%`, title: `已枯竭 ${depleted}` }) : null,
-          unknown > 0 ? el("span", { className: "heat-seg unknown", style: `width:${(unknown / total) * 100}%`, title: `未记录 ${unknown}` }) : null
+          unknown > 0 ? el("span", { className: "heat-seg unknown", style: `width:${(unknown / total) * 100}%`, title: `${isDynamicMode ? "未同步" : "未记录"} ${unknown}` }) : null
         );
 
         const nextEl = el("div", {
@@ -740,10 +836,14 @@ export const oreTrackerModule: AtlasModule = {
           textContent: soonest
             ? `最快 ${soonest.label}: ${fmtRemaining(soonest.remainingMs)}`
             : imminent > 0
-              ? `当前 ${imminent} 脉即将复原 (soon)`
+              ? `当前 ${imminent} 脉即将复原`
               : ready > 0
-                ? `当前 ${ready} 脉确认可挖`
-                : "暂无冷却倒计时"
+                ? `当前 ${ready} 脉可采`
+                : fresh > 0 || bare > 0
+                  ? `新矿痕 ${fresh} · 裸岩 ${bare}`
+                  : unknown > 0 && isDynamicMode
+                    ? "本次快照未覆盖"
+                    : "暂无冷却倒计时"
         });
 
         const heatStat = stateStore.getTunnelHeat(t.id);
@@ -815,7 +915,7 @@ export const oreTrackerModule: AtlasModule = {
           el("div", { className: "small muted mono", textContent: `洞口 (${coordText}) · 长 ${t.length}m` }),
           heatBadge ? el("div", null, heatBadge) : null,
           heatBar,
-          el("div", { className: "small muted mono", textContent: `可${ready} 近${imminent} 冷${cooling}${depleted > 0 ? ` 枯${depleted}` : ""}${stale > 0 ? ` 旧${stale}` : ""}` }),
+          el("div", { className: "small muted mono", textContent: isDynamicMode ? `采${ready} 复${imminent} 痕${fresh} 岩${bare}${unknown > 0 ? ` 未${unknown}` : ""}` : `可${ready} 近${imminent} 冷${cooling}${depleted > 0 ? ` 枯${depleted}` : ""}${stale > 0 ? ` 旧${stale}` : ""}` }),
           nextEl
         );
         tunnelStrip.appendChild(card);
@@ -889,6 +989,7 @@ export const oreTrackerModule: AtlasModule = {
     }
 
     function renderStructure(now = Date.now()): void {
+      maybeFocusCoveredScope();
       lastStatusSignature = computeStatusSignature(now);
       renderFilterButtons(now);
       renderTunnelStrip(now);
@@ -901,7 +1002,7 @@ export const oreTrackerModule: AtlasModule = {
       queueGrid.replaceChildren();
       if (coolingList.length === 0 && soonStageList.length === 0) {
         queueGrid.appendChild(
-          el("div", { className: "small muted", textContent: "当前视角暂无冷却中的矿脉。点「手动粘贴最新」或在表格点「挖走」即可开始计时。" })
+          el("div", { className: "small muted", textContent: stateStore.getMineMode() === "dynamic-v0126" ? "当前视角暂无「即将复原」矿脉。" : "当前视角暂无冷却中的矿脉。点「手动粘贴最新」或在表格点「挖走」即可开始计时。" })
         );
       } else if (coolingList.length === 0 && soonStageList.length > 0) {
         for (const item of soonStageList.slice(0, 6)) {
@@ -913,10 +1014,10 @@ export const oreTrackerModule: AtlasModule = {
             },
               el("div", { className: "queue-top" },
                 el("strong", { className: "mono", textContent: `${shortCn} · ${item.label}` }),
-                el("span", { className: "badge badge-imminent", textContent: "即将" })
+                el("span", { className: "badge badge-imminent", textContent: "即将复原" })
               ),
               el("div", { className: "mono", style: "font-size:17px;font-weight:700;", textContent: "即将复原" }),
-              el("div", { className: "small muted mono", textContent: "stage: soon" })
+              el("div", { className: "small muted mono", textContent: item.statusDetail || "官方阶段 soon" })
             )
           );
         }
@@ -967,7 +1068,7 @@ export const oreTrackerModule: AtlasModule = {
       }
 
       if (sortMode === "soonest") {
-        const rank: Record<VeinStatus, number> = { imminent: 0, ready: 1, cooling: 2, stale: 3, unknown: 4, depleted: 5 };
+        const rank: Record<VeinStatus, number> = { imminent: 0, ready: 1, fresh: 2, cooling: 3, stale: 4, unknown: 5, bare: 6, depleted: 7 };
         rows.sort((a, b) => {
           if (rank[a.st.status] !== rank[b.st.status]) return rank[a.st.status] - rank[b.st.status];
           if (a.st.remainingMs !== b.st.remainingMs) return a.st.remainingMs - b.st.remainingMs;
@@ -988,35 +1089,29 @@ export const oreTrackerModule: AtlasModule = {
         for (const { v, st } of rows) {
           const shortCn = ISLAND_SHORT_CN[v.islandSlug] ?? "";
           const rowCls = [
-            st.status === "ready" ? "row-ready" : st.status === "imminent" ? "row-imminent" : st.status === "stale" ? "row-stale" : st.status === "depleted" ? "row-depleted" : "",
+            st.status === "ready" ? "row-ready" : st.status === "imminent" ? "row-imminent" : st.status === "stale" ? "row-stale" : st.status === "fresh" ? "row-fresh" : st.status === "bare" || st.status === "depleted" ? "row-depleted" : "",
             chartSel.selectedVeinId === v.id ? "selected" : ""
           ].filter(Boolean).join(" ");
 
-          const badge =
-            st.status === "ready"
-              ? el("span", { className: "badge badge-ready", textContent: "可开采" })
-              : st.status === "imminent"
-                ? el("span", { className: "badge badge-imminent", textContent: "即将刷新" })
-                : st.status === "cooling"
-                  ? el("span", { className: "badge badge-cooling", textContent: "冷却中" })
-                  : st.status === "stale"
-                    ? el("span", { className: "badge badge-stale", textContent: "待核实" })
-                    : st.status === "depleted"
-                      ? el("span", { className: "badge badge-depleted", textContent: "已枯竭" })
-                      : el("span", { className: "badge badge-unknown", textContent: "未记录" });
+          const badge = el("span", {
+            className: `badge badge-${st.status === "unknown" ? "unknown" : st.status}`,
+            textContent: st.officialLabel || "未记录"
+          });
 
           const timeText =
-            st.status === "ready"
-              ? (st.statusDetail || "可立即挖")
-              : st.status === "depleted"
-                ? (st.statusDetail || "已枯竭（空壳）")
-                : st.status === "imminent" && !st.readyAt
-                  ? (st.statusDetail || "即将复原 (soon)")
-                  : st.status === "stale"
-                    ? (st.staleReason || "快照偏旧，待重新同步")
-                    : st.status === "unknown" || !st.readyAt
-                      ? "--:--"
-                      : `${fmtRemaining(st.remainingMs)} (${fmtClock(st.readyAt)})`;
+            st.stageKind
+              ? (st.statusDetail || st.officialLabel)
+              : st.status === "ready"
+                ? (st.statusDetail || "可立即挖")
+                : st.status === "depleted"
+                  ? (st.statusDetail || "已枯竭（空壳）")
+                  : st.status === "imminent" && !st.readyAt
+                    ? (st.statusDetail || "即将复原")
+                    : st.status === "stale"
+                      ? (st.staleReason || "快照偏旧，待重新同步")
+                      : st.status === "unknown" || !st.readyAt
+                        ? "--:--"
+                        : `${fmtRemaining(st.remainingMs)} (${fmtClock(st.readyAt)})`;
 
           const srcText = st.entry ? SOURCE_LABELS[st.entry.source] : (stateStore.getDynamicVeinById(v.id) ? "动态 veins" : "—");
 
@@ -1106,6 +1201,9 @@ export const oreTrackerModule: AtlasModule = {
         if (!tid) continue;
         let ready = 0;
         let imminent = 0;
+        let fresh = 0;
+        let bare = 0;
+        let unknown = 0;
         let soonest: { label: string; remainingMs: number } | null = null;
         for (const v of stateStore.getEffectiveVeinsForTunnel(tid)) {
           const st = stateStore.computeStatus(v.id, now);
@@ -1117,15 +1215,21 @@ export const oreTrackerModule: AtlasModule = {
             }
           } else if (st.status === "cooling" && st.readyAt && (!soonest || st.remainingMs < soonest.remainingMs)) {
             soonest = { label: v.label, remainingMs: st.remainingMs };
-          }
+          } else if (st.status === "fresh") fresh++;
+          else if (st.status === "bare") bare++;
+          else if (st.status === "unknown") unknown++;
         }
         n.textContent = soonest
           ? `最快 ${soonest.label}: ${fmtRemaining(soonest.remainingMs)}`
           : imminent > 0
-            ? `当前 ${imminent} 脉即将复原 (soon)`
+            ? `当前 ${imminent} 脉即将复原`
             : ready > 0
-              ? `当前 ${ready} 脉确认可挖`
-              : "暂无冷却倒计时";
+              ? `当前 ${ready} 脉可采`
+              : fresh > 0 || bare > 0
+                ? `新矿痕 ${fresh} · 裸岩 ${bare}`
+                : unknown > 0 && stateStore.getMineMode() === "dynamic-v0126"
+                  ? "本次快照未覆盖"
+                  : "暂无冷却倒计时";
       }
 
       const qNodes = queueGrid.querySelectorAll<HTMLElement>("[data-queue-time]");
@@ -1141,9 +1245,10 @@ export const oreTrackerModule: AtlasModule = {
         const vid = n.dataset.veinTime;
         if (!vid) continue;
         const st = stateStore.computeStatus(vid, now);
-        if (st.status === "ready") n.textContent = st.statusDetail || "可立即挖";
+        if (st.stageKind) n.textContent = st.statusDetail || st.officialLabel;
+        else if (st.status === "ready") n.textContent = st.statusDetail || "可立即挖";
         else if (st.status === "depleted") n.textContent = st.statusDetail || "已枯竭（空壳）";
-        else if (st.status === "imminent" && !st.readyAt) n.textContent = st.statusDetail || "即将复原 (soon)";
+        else if (st.status === "imminent" && !st.readyAt) n.textContent = st.statusDetail || "即将复原";
         else if (st.status === "stale") n.textContent = st.staleReason || "快照偏旧，待重新同步";
         else if (st.status === "unknown" || !st.readyAt) n.textContent = "--:--";
         else n.textContent = `${fmtRemaining(st.remainingMs)} (${fmtClock(st.readyAt)})`;

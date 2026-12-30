@@ -130,7 +130,7 @@ class RemotePoller {
         (data.mineMode === "dynamic-v0126" || stateStore.getMineMode() === "dynamic-v0126") &&
         (!result.report || result.report.entries.length === 0);
       if (isDynamicEmpty && result.updated) {
-        msg = `已拉取 ${timeLabel} 快照（0.126.15 动态矿脉模式 · 渡船/飞艇/商行/停船已更新）`;
+        msg = `已拉取 ${timeLabel} 快照（官方阶段：可采 / 即将复原 / 新矿痕 / 裸岩）`;
       } else if (resetLocal && result.updated && result.report) {
         msg = `已重置为云端快照（${timeLabel}）：冷却 ${result.report.coolingCount} · 可挖 ${result.report.readyExplicitCount + result.report.readyInferredCount}`;
       } else if (result.updated && result.report) {

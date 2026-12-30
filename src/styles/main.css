@@ -21,6 +21,10 @@
   --stale-soft-light: #f3ece0;
   --depleted-light: #6b7280;
   --depleted-soft-light: #eceff3;
+  --fresh-light: #0e7490;
+  --fresh-soft-light: #cffafe;
+  --bare-light: #6b7280;
+  --bare-soft-light: #eceff3;
   --danger-light: #be123c;
   --danger-soft-light: #ffe4e6;
   --sea-light: #dfebf5;
@@ -52,6 +56,10 @@
   --stale-soft-dark: #2c2419;
   --depleted-dark: #94a3b8;
   --depleted-soft-dark: #1d2633;
+  --fresh-dark: #22d3ee;
+  --fresh-soft-dark: #12343c;
+  --bare-dark: #94a3b8;
+  --bare-soft-dark: #1d2633;
   --danger-dark: #fb7185;
   --danger-soft-dark: #3b1724;
   --sea-dark: #08101a;
@@ -84,6 +92,10 @@
   --stale-soft: var(--stale-soft-light);
   --depleted: var(--depleted-light);
   --depleted-soft: var(--depleted-soft-light);
+  --fresh: var(--fresh-light);
+  --fresh-soft: var(--fresh-soft-light);
+  --bare: var(--bare-light);
+  --bare-soft: var(--bare-soft-light);
   --danger: var(--danger-light);
   --danger-soft: var(--danger-soft-light);
   --sea: var(--sea-light);
@@ -123,6 +135,10 @@
     --stale-soft: var(--stale-soft-dark);
     --depleted: var(--depleted-dark);
     --depleted-soft: var(--depleted-soft-dark);
+    --fresh: var(--fresh-dark);
+    --fresh-soft: var(--fresh-soft-dark);
+    --bare: var(--bare-dark);
+    --bare-soft: var(--bare-soft-dark);
     --danger: var(--danger-dark);
     --danger-soft: var(--danger-soft-dark);
     --sea: var(--sea-dark);
@@ -157,6 +173,10 @@
     --stale-soft: light-dark(var(--stale-soft-light), var(--stale-soft-dark));
     --depleted: light-dark(var(--depleted-light), var(--depleted-dark));
     --depleted-soft: light-dark(var(--depleted-soft-light), var(--depleted-soft-dark));
+    --fresh: light-dark(var(--fresh-light), var(--fresh-dark));
+    --fresh-soft: light-dark(var(--fresh-soft-light), var(--fresh-soft-dark));
+    --bare: light-dark(var(--bare-light), var(--bare-dark));
+    --bare-soft: light-dark(var(--bare-soft-light), var(--bare-soft-dark));
     --danger: light-dark(var(--danger-light), var(--danger-dark));
     --danger-soft: light-dark(var(--danger-soft-light), var(--danger-soft-dark));
     --sea: light-dark(var(--sea-light), var(--sea-dark));
@@ -464,6 +484,8 @@ textarea.input {
 .metric-val.ready { color: var(--ready); }
 .metric-val.imminent { color: var(--imminent); }
 .metric-val.cooling { color: var(--cooling); }
+.metric-val.fresh { color: var(--fresh); }
+.metric-val.bare { color: var(--bare); }
 
 .metric-sub {
   font-size: 12px;
@@ -797,6 +819,8 @@ textarea.input {
 .badge-cooling { background: var(--cooling-soft); color: var(--cooling); }
 .badge-stale { background: var(--stale-soft); color: var(--stale); border: 1px dashed var(--stale); }
 .badge-depleted { background: var(--depleted-soft); color: var(--depleted); border: 1px dashed var(--depleted); }
+.badge-fresh { background: var(--fresh-soft); color: var(--fresh); }
+.badge-bare { background: var(--bare-soft); color: var(--bare); border: 1px dashed var(--bare); }
 .badge-new-vein { background: rgba(6, 182, 212, 0.16); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.55); font-size: 11px; padding: 1px 6px; }
 .badge-unknown { background: var(--surface-2); color: var(--muted); }
 .badge-accent { background: var(--accent-soft); color: var(--accent); }
@@ -965,9 +989,16 @@ tbody tr.row-stale th {
 }
 
 tbody tr.row-depleted,
-tbody tr.row-depleted th {
+tbody tr.row-depleted th,
+tbody tr.row-bare,
+tbody tr.row-bare th {
   background: var(--depleted-soft);
   opacity: 0.78;
+}
+
+tbody tr.row-fresh,
+tbody tr.row-fresh th {
+  background: var(--fresh-soft);
 }
 
 tbody tr {
@@ -1202,6 +1233,8 @@ pre.code-block {
 .chart-tooltip-time.imminent { color: var(--imminent); }
 .chart-tooltip-time.cooling { color: var(--cooling); }
 .chart-tooltip-time.stale { color: var(--stale); }
+.chart-tooltip-time.fresh { color: var(--fresh); }
+.chart-tooltip-time.bare { color: var(--bare); }
 
 .chart-tooltip-meta {
   color: var(--muted);
@@ -1279,6 +1312,8 @@ pre.code-block {
 .heat-seg.cooling { background: var(--cooling); }
 .heat-seg.stale { background: var(--stale); }
 .heat-seg.depleted { background: var(--depleted); opacity: 0.65; }
+.heat-seg.fresh { background: var(--fresh); }
+.heat-seg.bare { background: var(--bare); opacity: 0.65; }
 .heat-seg.unknown { background: var(--muted); opacity: 0.45; }
 
 /* Watchlist bar & active star button */

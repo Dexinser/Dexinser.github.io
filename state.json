@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798646724782,
-  "serverNow": 1798646724.7824407,
+  "syncedAt": 1798647078144,
+  "serverNow": 1798647078.143701,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": 1.26,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp8",
@@ -54,7 +54,7 @@
         "yaw": 1.29,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp15",
@@ -84,20 +84,26 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 1,
+    "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
       "bare": 3,
-      "fresh": 1,
-      "soon": 1
+      "soon": 2
     }
   },
   "structureSummary": {
     "signs": 0,
     "tents": 0,
     "billboards": 0,
-    "hearths": 0,
-    "byIsland": {}
+    "hearths": 1,
+    "byIsland": {
+      "open-sea": {
+        "signs": 0,
+        "tents": 0,
+        "billboards": 0,
+        "hearths": 1
+      }
+    }
   },
   "gold": {},
   "goldHistory": [

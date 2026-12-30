@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798604524379,
-  "serverNow": 1798604524.3790534,
+  "syncedAt": 1798604889055,
+  "serverNow": 1798604889.0549486,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -33,6 +33,17 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "soon"
+      },
+      {
+        "id": "anarnore-t1-vp13",
+        "tunnelId": "anarnore-t1",
+        "x": 2840.77,
+        "y": 11.2,
+        "z": 2125.28,
+        "yaw": -1.44,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
       },
       {
         "id": "anarnore-t1-vp16",
@@ -68,6 +79,17 @@
         "stage": "fresh"
       },
       {
+        "id": "anarnore-t1-vp23",
+        "tunnelId": "anarnore-t1",
+        "x": 2848.05,
+        "y": 10.22,
+        "z": 2168.86,
+        "yaw": 1.52,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
         "id": "anarnore-t1-vp24",
         "tunnelId": "anarnore-t1",
         "x": 2847.85,
@@ -90,15 +112,15 @@
         "stage": "bare"
       },
       {
-        "id": "anarnore-t1-vp34",
+        "id": "anarnore-t1-vp28",
         "tunnelId": "anarnore-t1",
-        "x": 2839.64,
-        "y": 9.66,
-        "z": 2212.46,
-        "yaw": 1.24,
+        "x": 2845.43,
+        "y": 9.97,
+        "z": 2188.64,
+        "yaw": 1.5,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "soon"
+        "stage": "fresh"
       },
       {
         "id": "anarnore-t1-vp35",
@@ -109,29 +131,7 @@
         "yaw": -1.96,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
-      },
-      {
-        "id": "anarnore-t1-vp38",
-        "tunnelId": "anarnore-t1",
-        "x": 2831.67,
-        "y": 8.57,
-        "z": 2231.33,
-        "yaw": 1.01,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "anarnore-t1-vp42",
-        "tunnelId": "anarnore-t1",
-        "x": 2819.68,
-        "y": 8,
-        "z": 2247.48,
-        "yaw": 0.94,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
+        "stage": "bare"
       }
     ],
     "anarnore-t2": [
@@ -199,7 +199,7 @@
         "yaw": 0.67,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp28",
@@ -210,7 +210,7 @@
         "yaw": 0.24,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp32",
@@ -232,7 +232,7 @@
         "yaw": -2.84,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp36",
@@ -251,12 +251,12 @@
     "total": 20,
     "active": 0,
     "depleted": 20,
-    "soon": 4,
+    "soon": 2,
     "tunnelsCovered": 2,
     "byStage": {
-      "soon": 4,
-      "bare": 9,
-      "fresh": 7
+      "soon": 2,
+      "fresh": 7,
+      "bare": 11
     }
   },
   "structureSummary": {
@@ -657,16 +657,16 @@
   },
   "boatSummary": {
     "total": 74,
-    "anchored": 73,
-    "sailing": 1,
+    "anchored": 72,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
-        "total": 47,
-        "anchored": 47,
-        "sailing": 0,
+        "total": 48,
+        "anchored": 46,
+        "sailing": 2,
         "byType": {
           "vesper": 17,
-          "tenma": 21,
+          "tenma": 22,
           "bette": 8,
           "serein": 1
         }
@@ -697,15 +697,6 @@
           "vesper": 2
         }
       },
-      "open-sea": {
-        "total": 2,
-        "anchored": 1,
-        "sailing": 1,
-        "byType": {
-          "tenma": 1,
-          "vesper": 1
-        }
-      },
       "helkanore": {
         "total": 7,
         "anchored": 7,
@@ -713,6 +704,14 @@
         "byType": {
           "vesper": 2,
           "tenma": 5
+        }
+      },
+      "open-sea": {
+        "total": 1,
+        "anchored": 1,
+        "sailing": 0,
+        "byType": {
+          "vesper": 1
         }
       }
     }

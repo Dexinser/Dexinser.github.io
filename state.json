@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798605253372,
-  "serverNow": 1798605253.3718638,
+  "syncedAt": 1798605618520,
+  "serverNow": 1798605618.5202365,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -23,17 +23,6 @@
   "ore": {},
   "dynamicVeins": {
     "anarnore-t1": [
-      {
-        "id": "anarnore-t1-vp11",
-        "tunnelId": "anarnore-t1",
-        "x": 2840.03,
-        "y": 11.78,
-        "z": 2116.97,
-        "yaw": -1.61,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
       {
         "id": "anarnore-t1-vp13",
         "tunnelId": "anarnore-t1",
@@ -109,7 +98,7 @@
         "yaw": -1.81,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp28",
@@ -121,6 +110,17 @@
         "depleted": true,
         "depletedRaw": null,
         "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t1-vp30",
+        "tunnelId": "anarnore-t1",
+        "x": 2839.53,
+        "y": 9.61,
+        "z": 2195.79,
+        "yaw": -1.81,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
       },
       {
         "id": "anarnore-t1-vp35",
@@ -166,7 +166,7 @@
         "yaw": -2.32,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp17",
@@ -177,7 +177,7 @@
         "yaw": -2.4,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp22",
@@ -188,7 +188,7 @@
         "yaw": -2.54,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp23",
@@ -243,20 +243,20 @@
         "yaw": -2.77,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 20,
-    "active": 0,
-    "depleted": 20,
-    "soon": 3,
+    "active": 1,
+    "depleted": 19,
+    "soon": 7,
     "tunnelsCovered": 2,
     "byStage": {
-      "soon": 3,
       "fresh": 4,
-      "bare": 13
+      "bare": 8,
+      "soon": 7
     }
   },
   "structureSummary": {
@@ -657,13 +657,13 @@
   },
   "boatSummary": {
     "total": 74,
-    "anchored": 73,
-    "sailing": 1,
+    "anchored": 71,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
         "total": 48,
-        "anchored": 47,
-        "sailing": 1,
+        "anchored": 45,
+        "sailing": 3,
         "byType": {
           "vesper": 17,
           "tenma": 22,
@@ -36648,10 +36648,10 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 55,
-    "available": 627,
+    "claimed": 57,
+    "available": 625,
     "uniqueOwners": 36,
-    "maxLotsPerOwner": 7,
+    "maxLotsPerOwner": 9,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
@@ -36673,10 +36673,10 @@
       },
       "anarnore": {
         "total": 158,
-        "claimed": 9,
-        "available": 149,
+        "claimed": 11,
+        "available": 147,
         "minAvailablePrice": 5000,
-        "avgAvailablePrice": 7744,
+        "avgAvailablePrice": 7703,
         "maxAvailablePrice": 12300
       },
       "ehtele": {
@@ -39781,7 +39781,7 @@
         "id": "1613"
       },
       "3704,1966": {
-        "claimed": false,
+        "claimed": true,
         "price": 9900,
         "id": "1614"
       },
@@ -39791,7 +39791,7 @@
         "id": "1615"
       },
       "3694,1999": {
-        "claimed": false,
+        "claimed": true,
         "price": 11600,
         "id": "1616"
       },

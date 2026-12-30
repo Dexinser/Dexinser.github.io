@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798672516640,
-  "serverNow": 1798672516.639647,
+  "syncedAt": 1798672878446,
+  "serverNow": 1798672878.4460714,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -76,7 +76,7 @@
         "yaw": -1.38,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       }
     ]
   },
@@ -84,10 +84,11 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 0,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 5
+      "bare": 4,
+      "soon": 1
     }
   },
   "structureSummary": {
@@ -36384,7 +36385,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "anarnore",
+            "depart": 1798672980,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152995",
@@ -36427,7 +36433,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "aldanore",
+            "depart": 1798672980,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152995",

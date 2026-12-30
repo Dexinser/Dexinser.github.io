@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798656163967,
-  "serverNow": 1798656163.9666903,
+  "syncedAt": 1798656528524,
+  "serverNow": 1798656528.5235913,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.58,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp10",
@@ -87,9 +87,9 @@
     "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 2,
+      "bare": 2,
       "soon": 1,
-      "bare": 1
+      "fresh": 1
     }
   },
   "structureSummary": {
@@ -506,8 +506,8 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 73,
-    "sailing": 3,
+    "anchored": 74,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
         "total": 46,
@@ -521,11 +521,11 @@
         }
       },
       "helkanore": {
-        "total": 8,
-        "anchored": 8,
+        "total": 9,
+        "anchored": 9,
         "sailing": 0,
         "byType": {
-          "tenma": 7,
+          "tenma": 8,
           "vesper": 1
         }
       },
@@ -540,12 +540,11 @@
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 1,
         "anchored": 1,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "vesper": 1,
-          "tenma": 1
+          "vesper": 1
         }
       },
       "ehtele": {
@@ -36387,7 +36386,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798656600,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152985",
@@ -36430,7 +36434,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798656600,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152985",

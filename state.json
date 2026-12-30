@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798664521207,
-  "serverNow": 1798664521.2067907,
+  "syncedAt": 1798664884609,
+  "serverNow": 1798664884.6086104,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -35,17 +35,6 @@
         "stage": "fresh"
       },
       {
-        "id": "aldanore-t4-vp4",
-        "tunnelId": "aldanore-t4",
-        "x": 371.56,
-        "y": 12.9,
-        "z": 829.83,
-        "yaw": -1.69,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "aldanore-t4-vp7",
         "tunnelId": "aldanore-t4",
         "x": 374.23,
@@ -65,7 +54,18 @@
         "yaw": 1.43,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
+      },
+      {
+        "id": "aldanore-t4-vp14",
+        "tunnelId": "aldanore-t4",
+        "x": 379.31,
+        "y": 12.21,
+        "z": 786.73,
+        "yaw": -1.68,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
       },
       {
         "id": "aldanore-t4-vp15",
@@ -76,20 +76,20 @@
         "yaw": 1.38,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 0,
-    "depleted": 5,
-    "soon": 1,
+    "active": 1,
+    "depleted": 4,
+    "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
       "fresh": 1,
-      "soon": 1,
-      "bare": 3
+      "bare": 1,
+      "soon": 2
     }
   },
   "structureSummary": {
@@ -510,13 +510,13 @@
     "sailing": 1,
     "byIsland": {
       "aldanore": {
-        "total": 43,
-        "anchored": 42,
+        "total": 42,
+        "anchored": 41,
         "sailing": 1,
         "byType": {
           "vesper": 18,
           "bette": 7,
-          "tenma": 17,
+          "tenma": 16,
           "serein": 1
         }
       },
@@ -556,11 +556,11 @@
         }
       },
       "narondo": {
-        "total": 7,
-        "anchored": 7,
+        "total": 8,
+        "anchored": 8,
         "sailing": 0,
         "byType": {
-          "tenma": 5,
+          "tenma": 6,
           "vesper": 2
         }
       },

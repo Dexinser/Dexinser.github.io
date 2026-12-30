@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798671428303,
-  "serverNow": 1798671428.3030794,
+  "syncedAt": 1798671791474,
+  "serverNow": 1798671791.4738274,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": -1.58,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp10",
@@ -87,8 +87,8 @@
     "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 4,
-      "bare": 1
+      "fresh": 3,
+      "bare": 2
     }
   },
   "structureSummary": {

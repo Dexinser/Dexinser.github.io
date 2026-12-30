@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798674697785,
-  "serverNow": 1798674697.7854166,
+  "syncedAt": 1798675059298,
+  "serverNow": 1798675059.2977772,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -24,17 +24,6 @@
   "dynamicVeins": {
     "aldanore-t4": [
       {
-        "id": "aldanore-t4-vp0",
-        "tunnelId": "aldanore-t4",
-        "x": 370.34,
-        "y": 13.92,
-        "z": 849.79,
-        "yaw": -1.68,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "aldanore-t4-vp1",
         "tunnelId": "aldanore-t4",
         "x": 375.44,
@@ -46,6 +35,28 @@
         "stage": "bare"
       },
       {
+        "id": "aldanore-t4-vp6",
+        "tunnelId": "aldanore-t4",
+        "x": 377.19,
+        "y": 13.15,
+        "z": 822.92,
+        "yaw": 1.26,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
+        "id": "aldanore-t4-vp11",
+        "tunnelId": "aldanore-t4",
+        "x": 378.23,
+        "y": 12.07,
+        "z": 798.79,
+        "yaw": -1.64,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
         "id": "aldanore-t4-vp15",
         "tunnelId": "aldanore-t4",
         "x": 384.26,
@@ -54,18 +65,7 @@
         "yaw": 1.38,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
-      },
-      {
-        "id": "aldanore-t4-vp17",
-        "tunnelId": "aldanore-t4",
-        "x": 385.39,
-        "y": 11.52,
-        "z": 775.1,
-        "yaw": 1.59,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp20",
@@ -74,9 +74,9 @@
         "y": 11.26,
         "z": 755.66,
         "yaw": -1.38,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       }
     ]
   },
@@ -84,12 +84,11 @@
     "total": 5,
     "active": 1,
     "depleted": 4,
-    "soon": 2,
+    "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 2,
-      "bare": 1,
-      "fresh": 1
+      "bare": 2,
+      "fresh": 2
     }
   },
   "structureSummary": {
@@ -506,17 +505,17 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 74,
-    "sailing": 2,
+    "anchored": 73,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 44,
+        "total": 45,
         "anchored": 43,
-        "sailing": 1,
+        "sailing": 2,
         "byType": {
           "vesper": 19,
           "bette": 7,
-          "tenma": 17,
+          "tenma": 18,
           "serein": 1
         }
       },
@@ -530,11 +529,11 @@
         }
       },
       "anarnore": {
-        "total": 16,
-        "anchored": 15,
+        "total": 15,
+        "anchored": 14,
         "sailing": 1,
         "byType": {
-          "tenma": 12,
+          "tenma": 11,
           "vesper": 2,
           "bette": 2
         }

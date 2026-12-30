@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798648897123,
-  "serverNow": 1798648897.1225262,
+  "syncedAt": 1798649271892,
+  "serverNow": 1798649271.892153,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -54,7 +54,7 @@
         "yaw": -1.68,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp18",
@@ -88,8 +88,8 @@
     "tunnelsCovered": 1,
     "byStage": {
       "soon": 2,
-      "bare": 1,
-      "fresh": 2
+      "bare": 2,
+      "fresh": 1
     }
   },
   "structureSummary": {
@@ -506,26 +506,26 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 74,
-    "sailing": 1,
+    "anchored": 72,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 46,
-        "anchored": 45,
-        "sailing": 1,
+        "total": 47,
+        "anchored": 44,
+        "sailing": 3,
         "byType": {
           "vesper": 19,
           "bette": 7,
-          "tenma": 19,
+          "tenma": 20,
           "serein": 1
         }
       },
       "helkanore": {
-        "total": 7,
-        "anchored": 7,
+        "total": 6,
+        "anchored": 6,
         "sailing": 0,
         "byType": {
-          "tenma": 7
+          "tenma": 6
         }
       },
       "anarnore": {
@@ -36479,8 +36479,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798634649,
-          "newestSoldAt": 1798634673,
+          "oldestSoldAt": 1798649049,
+          "newestSoldAt": 1798649070,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

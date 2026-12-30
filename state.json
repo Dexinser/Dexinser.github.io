@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798641991103,
-  "serverNow": 1798641991.1029396,
+  "syncedAt": 1798642367353,
+  "serverNow": 1798642367.3529847,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -87,7 +87,7 @@
         "yaw": 1.67,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "helkanore-t1-vp21",
@@ -128,12 +128,11 @@
     "total": 9,
     "active": 0,
     "depleted": 9,
-    "soon": 3,
+    "soon": 4,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 3,
-      "fresh": 5,
-      "bare": 1
+      "soon": 4,
+      "fresh": 5
     }
   },
   "structureSummary": {
@@ -550,36 +549,37 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 69,
-    "sailing": 6,
+    "anchored": 72,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 47,
-        "anchored": 43,
-        "sailing": 4,
+        "total": 44,
+        "anchored": 44,
+        "sailing": 0,
         "byType": {
-          "vesper": 18,
-          "tenma": 21,
+          "vesper": 16,
+          "tenma": 20,
           "bette": 7,
           "serein": 1
         }
       },
       "anarnore": {
-        "total": 13,
-        "anchored": 13,
-        "sailing": 0,
+        "total": 15,
+        "anchored": 14,
+        "sailing": 1,
         "byType": {
           "tenma": 10,
-          "vesper": 2,
+          "vesper": 4,
           "bette": 1
         }
       },
       "open-sea": {
-        "total": 2,
+        "total": 3,
         "anchored": 1,
-        "sailing": 1,
+        "sailing": 2,
         "byType": {
-          "vesper": 2
+          "vesper": 2,
+          "tenma": 1
         }
       },
       "helkanore": {
@@ -601,8 +601,8 @@
       },
       "narondo": {
         "total": 5,
-        "anchored": 4,
-        "sailing": 1,
+        "anchored": 5,
+        "sailing": 0,
         "byType": {
           "tenma": 4,
           "vesper": 1

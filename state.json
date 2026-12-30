@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798591442139,
-  "serverNow": 1798591442.139307,
+  "syncedAt": 1798591808068,
+  "serverNow": 1798591808.0680506,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -34,8 +34,15 @@
     "signs": 0,
     "tents": 0,
     "billboards": 0,
-    "hearths": 0,
-    "byIsland": {}
+    "hearths": 1,
+    "byIsland": {
+      "open-sea": {
+        "signs": 0,
+        "tents": 0,
+        "billboards": 0,
+        "hearths": 1
+      }
+    }
   },
   "gold": {},
   "goldHistory": [
@@ -428,8 +435,8 @@
   },
   "boatSummary": {
     "total": 73,
-    "anchored": 73,
-    "sailing": 0,
+    "anchored": 71,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
         "total": 51,
@@ -461,8 +468,8 @@
       },
       "narondo": {
         "total": 6,
-        "anchored": 6,
-        "sailing": 0,
+        "anchored": 5,
+        "sailing": 1,
         "byType": {
           "tenma": 3,
           "bette": 1,
@@ -471,8 +478,8 @@
       },
       "helkanore": {
         "total": 6,
-        "anchored": 6,
-        "sailing": 0,
+        "anchored": 5,
+        "sailing": 1,
         "byType": {
           "tenma": 3,
           "vesper": 3
@@ -36404,8 +36411,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798577049,
-          "newestSoldAt": 1798577065,
+          "oldestSoldAt": 1798591449,
+          "newestSoldAt": 1798591459,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

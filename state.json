@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798650001432,
-  "serverNow": 1798650001.4321136,
+  "syncedAt": 1798650358750,
+  "serverNow": 1798650358.7504406,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": -1.85,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp14",
@@ -84,11 +84,12 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 0,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
       "fresh": 2,
-      "bare": 3
+      "soon": 1,
+      "bare": 2
     }
   },
   "structureSummary": {
@@ -505,15 +506,15 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 74,
-    "sailing": 2,
+    "anchored": 73,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 48,
-        "anchored": 46,
+        "total": 47,
+        "anchored": 45,
         "sailing": 2,
         "byType": {
-          "vesper": 19,
+          "vesper": 18,
           "bette": 8,
           "tenma": 20,
           "serein": 1
@@ -538,11 +539,11 @@
         }
       },
       "open-sea": {
-        "total": 1,
+        "total": 2,
         "anchored": 1,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "vesper": 1
+          "vesper": 2
         }
       },
       "ehtele": {
@@ -36384,7 +36385,12 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-1",
+            "to": "anarnore",
+            "depart": 1798650360,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152981",
@@ -36427,7 +36433,12 @@
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": null,
+          "boarding": {
+            "ship": "air-2",
+            "to": "aldanore",
+            "depart": 1798650360,
+            "grounded": false
+          },
           "departures": [
             {
               "k": "1152981",

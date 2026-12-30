@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798637257598,
-  "serverNow": 1798637257.5980515,
+  "syncedAt": 1798637626862,
+  "serverNow": 1798637626.8622556,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.21,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "helkanore-t2-vp9",
@@ -41,9 +41,9 @@
         "y": 133.85,
         "z": -1781.09,
         "yaw": 1.67,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "helkanore-t2-vp15",
@@ -54,7 +54,7 @@
         "yaw": -1.76,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "helkanore-t2-vp20",
@@ -76,7 +76,7 @@
         "yaw": -2.25,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "helkanore-t2-vp24",
@@ -96,9 +96,9 @@
         "y": 132.14,
         "z": -1838.16,
         "yaw": 0.93,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "helkanore-t2-vp26",
@@ -107,9 +107,9 @@
         "y": 131.91,
         "z": -1841.36,
         "yaw": 0.93,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "helkanore-t2-vp33",
@@ -177,7 +177,7 @@
         "yaw": -2.39,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "helkanore-t4-vp26",
@@ -188,7 +188,7 @@
         "yaw": 0.91,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "helkanore-t4-vp28",
@@ -238,14 +238,14 @@
   },
   "dynamicVeinStats": {
     "total": 19,
-    "active": 3,
-    "depleted": 16,
-    "soon": 4,
+    "active": 0,
+    "depleted": 19,
+    "soon": 8,
     "tunnelsCovered": 2,
     "byStage": {
-      "bare": 11,
-      "fresh": 1,
-      "soon": 4
+      "soon": 8,
+      "fresh": 3,
+      "bare": 8
     }
   },
   "structureSummary": {
@@ -662,8 +662,8 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 71,
-    "sailing": 4,
+    "anchored": 72,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
         "total": 49,
@@ -676,12 +676,13 @@
           "serein": 1
         }
       },
-      "laiquahresta": {
+      "open-sea": {
         "total": 2,
         "anchored": 1,
         "sailing": 1,
         "byType": {
-          "tenma": 2
+          "tenma": 1,
+          "vesper": 1
         }
       },
       "anarnore": {
@@ -692,14 +693,6 @@
           "tenma": 8,
           "vesper": 3,
           "bette": 1
-        }
-      },
-      "open-sea": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
-        "byType": {
-          "vesper": 1
         }
       },
       "helkanore": {
@@ -717,6 +710,14 @@
         "sailing": 0,
         "byType": {
           "vesper": 1
+        }
+      },
+      "laiquahresta": {
+        "total": 1,
+        "anchored": 1,
+        "sailing": 0,
+        "byType": {
+          "tenma": 1
         }
       },
       "narondo": {

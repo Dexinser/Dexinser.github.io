@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798644911041,
-  "serverNow": 1798644911.0407841,
+  "syncedAt": 1798645263911,
+  "serverNow": 1798645263.9112105,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -444,18 +444,27 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 66,
-    "sailing": 9,
+    "anchored": 67,
+    "sailing": 8,
     "byIsland": {
       "aldanore": {
         "total": 44,
-        "anchored": 41,
-        "sailing": 3,
+        "anchored": 42,
+        "sailing": 2,
         "byType": {
-          "vesper": 19,
-          "tenma": 17,
+          "vesper": 20,
           "bette": 7,
+          "tenma": 16,
           "serein": 1
+        }
+      },
+      "open-sea": {
+        "total": 2,
+        "anchored": 1,
+        "sailing": 1,
+        "byType": {
+          "tenma": 1,
+          "vesper": 1
         }
       },
       "anarnore": {
@@ -468,14 +477,6 @@
           "bette": 1
         }
       },
-      "open-sea": {
-        "total": 1,
-        "anchored": 1,
-        "sailing": 0,
-        "byType": {
-          "vesper": 1
-        }
-      },
       "ehtele": {
         "total": 1,
         "anchored": 1,
@@ -486,36 +487,35 @@
       },
       "narondo": {
         "total": 7,
-        "anchored": 6,
-        "sailing": 1,
+        "anchored": 5,
+        "sailing": 2,
         "byType": {
           "tenma": 6,
           "vesper": 1
         }
       },
       "tol-lome": {
-        "total": 2,
+        "total": 1,
         "anchored": 0,
-        "sailing": 2,
+        "sailing": 1,
         "byType": {
-          "tenma": 1,
-          "vesper": 1
+          "tenma": 1
         }
       },
       "laiquahresta": {
-        "total": 2,
+        "total": 1,
         "anchored": 1,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "tenma": 2
+          "tenma": 1
         }
       },
       "helkanore": {
-        "total": 5,
-        "anchored": 3,
+        "total": 6,
+        "anchored": 4,
         "sailing": 2,
         "byType": {
-          "tenma": 5
+          "tenma": 6
         }
       }
     }

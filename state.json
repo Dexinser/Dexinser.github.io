@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798663794944,
-  "serverNow": 1798663794.9441063,
+  "syncedAt": 1798664158645,
+  "serverNow": 1798664158.6453743,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -76,7 +76,7 @@
         "yaw": 1.38,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       }
     ]
   },
@@ -88,8 +88,8 @@
     "tunnelsCovered": 1,
     "byStage": {
       "soon": 2,
-      "fresh": 2,
-      "bare": 1
+      "fresh": 1,
+      "bare": 2
     }
   },
   "structureSummary": {
@@ -506,13 +506,13 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 76,
-    "sailing": 0,
+    "anchored": 74,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
         "total": 44,
-        "anchored": 44,
-        "sailing": 0,
+        "anchored": 42,
+        "sailing": 2,
         "byType": {
           "vesper": 19,
           "bette": 7,

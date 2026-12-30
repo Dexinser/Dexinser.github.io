@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798657271546,
-  "serverNow": 1798657271.5459595,
+  "syncedAt": 1798657634405,
+  "serverNow": 1798657634.4047377,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -43,7 +43,7 @@
         "yaw": -1.64,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp12",
@@ -74,21 +74,22 @@
         "y": 11.43,
         "z": 759.59,
         "yaw": -1.38,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 1,
-    "depleted": 4,
-    "soon": 0,
+    "active": 0,
+    "depleted": 5,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 3,
-      "fresh": 1
+      "bare": 2,
+      "soon": 1,
+      "fresh": 2
     }
   },
   "structureSummary": {
@@ -505,13 +506,13 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 76,
-    "sailing": 0,
+    "anchored": 74,
+    "sailing": 2,
     "byIsland": {
       "aldanore": {
         "total": 44,
-        "anchored": 44,
-        "sailing": 0,
+        "anchored": 43,
+        "sailing": 1,
         "byType": {
           "vesper": 19,
           "bette": 7,
@@ -520,11 +521,11 @@
         }
       },
       "helkanore": {
-        "total": 9,
-        "anchored": 9,
+        "total": 8,
+        "anchored": 8,
         "sailing": 0,
         "byType": {
-          "tenma": 8,
+          "tenma": 7,
           "vesper": 1
         }
       },
@@ -539,11 +540,12 @@
         }
       },
       "open-sea": {
-        "total": 1,
+        "total": 2,
         "anchored": 1,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "vesper": 1
+          "vesper": 1,
+          "tenma": 1
         }
       },
       "ehtele": {
@@ -36385,22 +36387,8 @@
         "aldanore": {
           "island": "aldanore",
           "fare": 30,
-          "boarding": {
-            "ship": "air-2",
-            "to": "anarnore",
-            "depart": 1798657380,
-            "grounded": false
-          },
+          "boarding": null,
           "departures": [
-            {
-              "k": "1152985",
-              "depart": 1798657380,
-              "arrive": 1798657980,
-              "to": "anarnore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "aldanore"
-            },
             {
               "k": "1152986",
               "depart": 1798658160,
@@ -36427,28 +36415,23 @@
               "ship": "air-1",
               "grounded": true,
               "island": "aldanore"
+            },
+            {
+              "k": "1152987",
+              "depart": 1798660500,
+              "arrive": 1798661100,
+              "to": "anarnore",
+              "ship": "air-2",
+              "grounded": true,
+              "island": "aldanore"
             }
           ]
         },
         "anarnore": {
           "island": "anarnore",
           "fare": 30,
-          "boarding": {
-            "ship": "air-1",
-            "to": "aldanore",
-            "depart": 1798657380,
-            "grounded": false
-          },
+          "boarding": null,
           "departures": [
-            {
-              "k": "1152985",
-              "depart": 1798657380,
-              "arrive": 1798657980,
-              "to": "aldanore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "anarnore"
-            },
             {
               "k": "1152986",
               "depart": 1798658160,
@@ -36473,6 +36456,15 @@
               "arrive": 1798660320,
               "to": "aldanore",
               "ship": "air-2",
+              "grounded": true,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152987",
+              "depart": 1798660500,
+              "arrive": 1798661100,
+              "to": "aldanore",
+              "ship": "air-1",
               "grounded": true,
               "island": "anarnore"
             }

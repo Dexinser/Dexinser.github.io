@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798590354279,
-  "serverNow": 1798590354.2791233,
+  "syncedAt": 1798590718039,
+  "serverNow": 1798590718.0391293,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -30,9 +30,9 @@
         "y": 36.87,
         "z": 346.17,
         "yaw": -1.67,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t3-vp1",
@@ -41,9 +41,9 @@
         "y": 36.83,
         "z": 338.95,
         "yaw": 1.37,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t3-vp5",
@@ -63,9 +63,9 @@
         "y": 36.07,
         "z": 311.36,
         "yaw": 1.4,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t3-vp10",
@@ -74,9 +74,9 @@
         "y": 35.89,
         "z": 295.12,
         "yaw": -1.62,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t3-vp20",
@@ -85,9 +85,9 @@
         "y": 34.92,
         "z": 248.37,
         "yaw": 1.25,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t3-vp24",
@@ -104,11 +104,12 @@
   },
   "dynamicVeinStats": {
     "total": 7,
-    "active": 5,
-    "depleted": 2,
+    "active": 0,
+    "depleted": 7,
     "soon": 0,
     "tunnelsCovered": 1,
     "byStage": {
+      "fresh": 5,
       "bare": 2
     }
   },
@@ -514,13 +515,13 @@
     "sailing": 1,
     "byIsland": {
       "aldanore": {
-        "total": 50,
+        "total": 51,
         "anchored": 50,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
           "vesper": 18,
           "bette": 7,
-          "tenma": 24,
+          "tenma": 25,
           "serein": 1
         }
       },
@@ -564,14 +565,6 @@
         "total": 1,
         "anchored": 1,
         "sailing": 0,
-        "byType": {
-          "tenma": 1
-        }
-      },
-      "laiquahresta": {
-        "total": 1,
-        "anchored": 0,
-        "sailing": 1,
         "byType": {
           "tenma": 1
         }

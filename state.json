@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798628170445,
-  "serverNow": 1798628170.4450452,
+  "syncedAt": 1798628533719,
+  "serverNow": 1798628533.718883,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -21,14 +21,97 @@
     "helkanore-t4"
   ],
   "ore": {},
-  "dynamicVeins": {},
+  "dynamicVeins": {
+    "aldanore-t3": [
+      {
+        "id": "aldanore-t3-vp0",
+        "tunnelId": "aldanore-t3",
+        "x": -667.19,
+        "y": 36.87,
+        "z": 346.17,
+        "yaw": -1.67,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "aldanore-t3-vp10",
+        "tunnelId": "aldanore-t3",
+        "x": -658.48,
+        "y": 35.89,
+        "z": 295.12,
+        "yaw": -1.62,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t3-vp11",
+        "tunnelId": "aldanore-t3",
+        "x": -653.9,
+        "y": 36.08,
+        "z": 291.34,
+        "yaw": 1.52,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t3-vp12",
+        "tunnelId": "aldanore-t3",
+        "x": -658.11,
+        "y": 35.93,
+        "z": 283.2,
+        "yaw": -1.59,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t3-vp14",
+        "tunnelId": "aldanore-t3",
+        "x": -658.44,
+        "y": 35.71,
+        "z": 275.38,
+        "yaw": -1.51,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "aldanore-t3-vp16",
+        "tunnelId": "aldanore-t3",
+        "x": -658.27,
+        "y": 35.19,
+        "z": 263.12,
+        "yaw": -1.63,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t3-vp21",
+        "tunnelId": "aldanore-t3",
+        "x": -653.72,
+        "y": 34.86,
+        "z": 243.18,
+        "yaw": -1.89,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      }
+    ]
+  },
   "dynamicVeinStats": {
-    "total": 0,
+    "total": 7,
     "active": 0,
-    "depleted": 0,
+    "depleted": 7,
     "soon": 0,
-    "tunnelsCovered": 0,
-    "byStage": {}
+    "tunnelsCovered": 1,
+    "byStage": {
+      "fresh": 3,
+      "bare": 4
+    }
   },
   "structureSummary": {
     "signs": 0,
@@ -36320,15 +36403,6 @@
           "departures": [
             {
               "k": "1152967",
-              "depart": 1798628520,
-              "arrive": 1798629120,
-              "to": "anarnore",
-              "ship": "air-1",
-              "grounded": false,
-              "island": "aldanore"
-            },
-            {
-              "k": "1152967",
               "depart": 1798629300,
               "arrive": 1798629900,
               "to": "anarnore",
@@ -36351,6 +36425,15 @@
               "arrive": 1798631460,
               "to": "anarnore",
               "ship": "air-2",
+              "grounded": false,
+              "island": "aldanore"
+            },
+            {
+              "k": "1152969",
+              "depart": 1798631640,
+              "arrive": 1798632240,
+              "to": "anarnore",
+              "ship": "air-1",
               "grounded": false,
               "island": "aldanore"
             }
@@ -36363,15 +36446,6 @@
           "departures": [
             {
               "k": "1152967",
-              "depart": 1798628520,
-              "arrive": 1798629120,
-              "to": "aldanore",
-              "ship": "air-2",
-              "grounded": false,
-              "island": "anarnore"
-            },
-            {
-              "k": "1152967",
               "depart": 1798629300,
               "arrive": 1798629900,
               "to": "aldanore",
@@ -36394,6 +36468,15 @@
               "arrive": 1798631460,
               "to": "aldanore",
               "ship": "air-1",
+              "grounded": false,
+              "island": "anarnore"
+            },
+            {
+              "k": "1152969",
+              "depart": 1798631640,
+              "arrive": 1798632240,
+              "to": "aldanore",
+              "ship": "air-2",
               "grounded": false,
               "island": "anarnore"
             }

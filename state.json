@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798620161409,
-  "serverNow": 1798620161.4092755,
+  "syncedAt": 1798620524651,
+  "serverNow": 1798620524.650938,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": 0.21,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp4",
@@ -54,7 +54,7 @@
         "yaw": -2.58,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp13",
@@ -87,7 +87,7 @@
         "yaw": 0.6,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp22",
@@ -131,7 +131,7 @@
         "yaw": 0.4,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       }
     ]
   },
@@ -139,12 +139,12 @@
     "total": 10,
     "active": 0,
     "depleted": 10,
-    "soon": 1,
+    "soon": 3,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 5,
       "bare": 4,
-      "soon": 1
+      "fresh": 3,
+      "soon": 3
     }
   },
   "structureSummary": {
@@ -566,8 +566,8 @@
     "byIsland": {
       "aldanore": {
         "total": 47,
-        "anchored": 45,
-        "sailing": 2,
+        "anchored": 46,
+        "sailing": 1,
         "byType": {
           "vesper": 17,
           "tenma": 22,
@@ -603,8 +603,8 @@
       },
       "narondo": {
         "total": 10,
-        "anchored": 10,
-        "sailing": 0,
+        "anchored": 9,
+        "sailing": 1,
         "byType": {
           "tenma": 7,
           "vesper": 3
@@ -36526,8 +36526,8 @@
       "shops": {
         "oceanside-store": {
           "soldCount": 56,
-          "oldestSoldAt": 1798605849,
-          "newestSoldAt": 1798605861,
+          "oldestSoldAt": 1798620249,
+          "newestSoldAt": 1798620265,
           "shelfGroups": {
             "e1": 3,
             "e2": 3,

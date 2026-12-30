@@ -1,3 +1,9 @@
+import {
+  getLandmarkById,
+  getLandmarksForIsland,
+  type IslandLandmark,
+  type LandmarkCategory
+} from "../data/landmarks";
 import type { Island, VeinStatus } from "../types/world";
 import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
@@ -18,6 +24,7 @@ export interface TunnelChartCallbacks {
   onSelectVein: (veinId: string) => void;
   onBackWorld: () => void;
   onBackIsland: () => void;
+  onCopyLandmark?: (lm: IslandLandmark) => void;
 }
 
 export const ISLAND_CN: Record<string, string> = {
@@ -58,8 +65,22 @@ const STATUS_LABELS: Record<VeinStatus, string> = {
   unknown: "未记录"
 };
 
+const LANDMARK_COLORS: Record<LandmarkCategory, string> = {
+  shop: "#ec4899",
+  work: "#14b8a6",
+  port: "#3b82f6",
+  land: "#8b5cf6"
+};
+
+const LANDMARK_CAT_LABELS: Record<LandmarkCategory, string> = {
+  shop: "商行/NPC",
+  work: "工坊/设施",
+  port: "飞艇/交通",
+  land: "靠岸泊位"
+};
+
 interface TooltipTarget {
-  kind: "vein" | "tunnel";
+  kind: "vein" | "tunnel" | "landmark";
   id: string;
 }
 
@@ -79,6 +100,7 @@ interface CameraState {
 const tooltipStates = new WeakMap<HTMLElement, HostTooltipState>();
 const cameraStore = new WeakMap<HTMLElement, CameraState>();
 const panAbortStore = new WeakMap<HTMLElement, AbortController>();
+const landmarkVisibleStore = new WeakMap<HTMLElement, boolean>();
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 8;
@@ -124,6 +146,32 @@ function fmtClockShort(ts: number): string {
 
 function populateTooltip(tip: HTMLElement, target: TooltipTarget, now: number): void {
   tip.replaceChildren();
+
+  if (target.kind === "landmark") {
+    const lm = getLandmarkById(target.id);
+    if (!lm) return;
+    const isl = worldData.byIslandSlug.get(lm.islandSlug);
+    const cn = isl ? ISLAND_CN[isl.slug] ?? isl.name : lm.islandSlug;
+    tip.appendChild(
+      el("div", { className: "chart-tooltip-head" },
+        el("strong", { textContent: lm.name }),
+        el("span", {
+          className: "badge badge-accent",
+          style: `border-color:${LANDMARK_COLORS[lm.cat]};color:${LANDMARK_COLORS[lm.cat]};background:var(--surface-2);`,
+          textContent: LANDMARK_CAT_LABELS[lm.cat]
+        })
+      )
+    );
+    tip.appendChild(
+      el("div", {
+        className: "chart-tooltip-meta mono",
+        textContent: `${cn} · 坐标 (${Math.round(lm.x)}, ${Math.round(lm.z)})`
+      })
+    );
+    tip.appendChild(el("div", { className: "small", textContent: lm.desc }));
+    tip.appendChild(el("div", { className: "chart-tooltip-hint", textContent: "点击复制坐标" }));
+    return;
+  }
 
   if (target.kind === "vein") {
     const v = stateStore.getEffectiveVeinById(target.id);
@@ -476,6 +524,22 @@ export function renderTunnelChart(
     }
   }
 
+  if (selection.zoom === "island" && selection.islandSlug !== "all") {
+    const showLm = landmarkVisibleStore.get(host) ?? true;
+    crumb.appendChild(
+      el("button", {
+        type: "button",
+        className: `btn sm${showLm ? " active" : ""}`,
+        textContent: showLm ? "地标：开" : "地标：关",
+        title: "显示或隐藏岛屿重要设施、商行、咖啡馆与靠岸点",
+        onclick: () => {
+          landmarkVisibleStore.set(host, !showLm);
+          renderTunnelChart(host, selection, callbacks, Date.now());
+        }
+      })
+    );
+  }
+
   header.appendChild(el("h2", { className: "card-title", textContent: "实测坐标矿脉海图" }));
   header.appendChild(crumb);
   host.appendChild(header);
@@ -492,7 +556,8 @@ export function renderTunnelChart(
   if (selection.zoom === "tunnel" && selection.tunnelId !== "all") {
     svg = buildTunnelSvg(selection.tunnelId, selection.selectedVeinId, callbacks, tipState, now, W, H);
   } else if (selection.zoom === "island" && selection.islandSlug !== "all") {
-    svg = buildIslandSvg(selection.islandSlug, selection.selectedVeinId, callbacks, tipState, now, W, H);
+    const showLm = landmarkVisibleStore.get(host) ?? true;
+    svg = buildIslandSvg(selection.islandSlug, selection.selectedVeinId, callbacks, tipState, now, W, H, showLm);
   } else {
     svg = buildWorldSvg(callbacks, now, W, H);
   }
@@ -703,6 +768,7 @@ export function renderTunnelChart(
       el("span", null, el("span", { className: "legend-dot", style: "background:transparent;border:1.5px dashed var(--depleted);" }), "已枯竭(空壳)"),
       el("span", null, el("span", { className: "legend-dot", style: "background:transparent;border:1.5px solid #06b6d4;" }), "动态池点位"),
       el("span", null, el("span", { className: "legend-dot", style: "background:var(--muted);" }), "未记录"),
+      el("span", null, el("span", { style: "color:#ec4899;margin-right:3px;font-weight:700;" }, "◆"), "重要地标（悬停看说明 · 点击复制坐标）"),
       el("span", { className: "muted", textContent: "滚轮缩放 · 拖拽平移 · 悬停查看倒计时 · 点击 T1/T2 放大矿道" })
     )
   );
@@ -978,7 +1044,8 @@ function buildIslandSvg(
   tipState: HostTooltipState,
   now: number,
   W: number,
-  H: number
+  H: number,
+  showLandmarks = true
 ): SVGSVGElement {
   const isl = worldData.byIslandSlug.get(islandSlug);
   const svg = svgEl("svg", {
@@ -993,12 +1060,17 @@ function buildIslandSvg(
   if (!isl) return svg;
 
   const tunnels = worldData.tunnelsByIsland.get(islandSlug) ?? [];
+  const landmarks = showLandmarks ? getLandmarksForIsland(islandSlug) : [];
   let minX = isl.harbour.x, maxX = isl.harbour.x, minZ = isl.harbour.z, maxZ = isl.harbour.z;
   for (const t of tunnels) {
     for (const p of t.path) {
       minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]);
       minZ = Math.min(minZ, p[2]); maxZ = Math.max(maxZ, p[2]);
     }
+  }
+  for (const lm of landmarks) {
+    minX = Math.min(minX, lm.x); maxX = Math.max(maxX, lm.x);
+    minZ = Math.min(minZ, lm.z); maxZ = Math.max(maxZ, lm.z);
   }
   const padX = Math.max(120, (maxX - minX) * 0.2);
   const padZ = Math.max(120, (maxZ - minZ) * 0.2);
@@ -1021,10 +1093,16 @@ function buildIslandSvg(
   );
 
   // Island title corner chip
+  const displayCn =
+    isl.slug === "anarnore"
+      ? "日之地（太阳岛）"
+      : isl.slug === "aldanore"
+        ? "树之地（主岛）"
+        : (ISLAND_CN[isl.slug] ?? isl.name);
   svg.appendChild(
     svgEl("text", {
       x: 28, y: 38, fill: "var(--muted)", "font-size": 12, "font-weight": "700"
-    }, `${ISLAND_CN[isl.slug] ?? isl.name} · ${isl.name}（点击 T 编号放大单洞）`)
+    }, `${displayCn} · ${isl.name}（点击 T 编号放大单洞）`)
   );
 
   const hx = sx(isl.harbour.x);
@@ -1263,9 +1341,77 @@ function buildIslandSvg(
     );
   }
 
+  // Layer 3.7: Key landmarks (shops, coffee, roaster, garden, airfield, landing spots)
+  const landmarkLayer = svgEl("g", { class: "landmark-layer" });
+  if (landmarks.length > 0) {
+    const lmBoxes: Array<{
+      lm: IslandLandmark;
+      px: number;
+      py: number;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    }> = landmarks.map((lm) => {
+      const px = sx(lm.x);
+      const py = sy(lm.z);
+      const w = Math.max(66, lm.short.length * 8.2 + 12);
+      const h = 17;
+      return { lm, px, py, x: px, y: py - 18, w, h };
+    });
+
+    resolveBoxCollisions(lmBoxes, W, H);
+
+    for (const item of lmBoxes) {
+      const { lm, px, py, x, y } = item;
+      const lmColor = LANDMARK_COLORS[lm.cat];
+      const g = svgEl("g", {
+        class: "vein-node",
+        tabindex: "0",
+        role: "button",
+        "aria-label": `${lm.name}，坐标 ${Math.round(lm.x)}, ${Math.round(lm.z)}`
+      });
+      bindTooltipHandlers(g, { kind: "landmark", id: lm.id }, tipState);
+      const onActivate = () => callbacks.onCopyLandmark?.(lm);
+      g.addEventListener("click", onActivate);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate();
+        }
+      });
+
+      g.appendChild(
+        svgEl("line", {
+          x1: px, y1: py, x2: x, y2: y,
+          stroke: lmColor, "stroke-width": 1, "stroke-opacity": "0.55", "stroke-dasharray": "2 2"
+        })
+      );
+      g.appendChild(svgEl("circle", { cx: px, cy: py, r: 10, fill: "transparent" }));
+      g.appendChild(
+        svgEl("polygon", {
+          points: `${px},${py - 5.2} ${px + 5.2},${py} ${px},${py + 5.2} ${px - 5.2},${py}`,
+          fill: lmColor, stroke: "var(--surface)", "stroke-width": 1.3
+        })
+      );
+      g.appendChild(
+        svgEl("text", {
+          x, y: y + 3.5,
+          "text-anchor": "middle",
+          fill: "var(--ink)",
+          "font-size": 9.8,
+          "font-weight": "700",
+          class: "zoom-detail-label"
+        }, lm.short)
+      );
+      landmarkLayer.appendChild(g);
+    }
+  }
+
   svg.appendChild(corridorLayer);
   svg.appendChild(veinLayer);
   svg.appendChild(zoomDetailLayer);
+  svg.appendChild(landmarkLayer);
   svg.appendChild(badgeLayer);
   return svg;
 }

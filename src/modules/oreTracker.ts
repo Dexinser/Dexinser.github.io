@@ -298,6 +298,11 @@ export const oreTrackerModule: AtlasModule = {
           chartSel.zoom = "world";
         }
         renderStructure();
+      },
+      async onCopyLandmark(lm: { name: string; x: number; z: number }) {
+        const coordText = `${Math.round(lm.x)}, ${Math.round(lm.z)}`;
+        const ok = await copyToClipboard(coordText);
+        ctx.showToast(ok ? `已复制 ${lm.name} 坐标：${coordText}` : coordText, ok ? "ok" : "warn");
       }
     };
 

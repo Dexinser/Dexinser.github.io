@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798593624681,
-  "serverNow": 1798593624.680513,
+  "syncedAt": 1798593990674,
+  "serverNow": 1798593990.6738536,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": 1.26,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp10",
@@ -74,19 +74,20 @@
         "y": 11.26,
         "z": 755.66,
         "yaw": -1.38,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 1,
-    "depleted": 4,
+    "active": 0,
+    "depleted": 5,
     "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
+      "bare": 1,
       "fresh": 2,
       "soon": 2
     }
@@ -489,13 +490,13 @@
   },
   "boatSummary": {
     "total": 73,
-    "anchored": 71,
-    "sailing": 2,
+    "anchored": 70,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
         "total": 52,
-        "anchored": 51,
-        "sailing": 1,
+        "anchored": 50,
+        "sailing": 2,
         "byType": {
           "vesper": 18,
           "bette": 7,

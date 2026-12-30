@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798627079462,
-  "serverNow": 1798627079.4620016,
+  "syncedAt": 1798627444018,
+  "serverNow": 1798627444.0180924,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -21,14 +21,76 @@
     "helkanore-t4"
   ],
   "ore": {},
-  "dynamicVeins": {},
+  "dynamicVeins": {
+    "aldanore-t4": [
+      {
+        "id": "aldanore-t4-vp0",
+        "tunnelId": "aldanore-t4",
+        "x": 370.34,
+        "y": 13.92,
+        "z": 849.79,
+        "yaw": -1.68,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t4-vp5",
+        "tunnelId": "aldanore-t4",
+        "x": 372.05,
+        "y": 13.28,
+        "z": 825.86,
+        "yaw": -1.69,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "aldanore-t4-vp6",
+        "tunnelId": "aldanore-t4",
+        "x": 377.19,
+        "y": 13.15,
+        "z": 822.92,
+        "yaw": 1.26,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "aldanore-t4-vp15",
+        "tunnelId": "aldanore-t4",
+        "x": 384.26,
+        "y": 11.72,
+        "z": 783.45,
+        "yaw": 1.38,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "aldanore-t4-vp16",
+        "tunnelId": "aldanore-t4",
+        "x": 380.69,
+        "y": 11.67,
+        "z": 778.69,
+        "yaw": -1.76,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      }
+    ]
+  },
   "dynamicVeinStats": {
-    "total": 0,
+    "total": 5,
     "active": 0,
-    "depleted": 0,
-    "soon": 0,
-    "tunnelsCovered": 0,
-    "byStage": {}
+    "depleted": 5,
+    "soon": 2,
+    "tunnelsCovered": 1,
+    "byStage": {
+      "bare": 2,
+      "fresh": 1,
+      "soon": 2
+    }
   },
   "structureSummary": {
     "signs": 0,
@@ -444,13 +506,13 @@
   },
   "boatSummary": {
     "total": 75,
-    "anchored": 73,
-    "sailing": 2,
+    "anchored": 74,
+    "sailing": 1,
     "byIsland": {
       "aldanore": {
         "total": 52,
-        "anchored": 50,
-        "sailing": 2,
+        "anchored": 51,
+        "sailing": 1,
         "byType": {
           "vesper": 19,
           "tenma": 25,
@@ -36435,19 +36497,19 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 58,
-    "available": 624,
-    "uniqueOwners": 37,
+    "claimed": 59,
+    "available": 623,
+    "uniqueOwners": 38,
     "maxLotsPerOwner": 9,
     "multiLotOwners": 9,
     "ruleLimit": null,
     "byIsland": {
       "aldanore": {
         "total": 486,
-        "claimed": 39,
-        "available": 447,
+        "claimed": 40,
+        "available": 446,
         "minAvailablePrice": 6000,
-        "avgAvailablePrice": 10993,
+        "avgAvailablePrice": 11004,
         "maxAvailablePrice": 27500
       },
       "laiquahresta": {
@@ -37118,7 +37180,7 @@
         "id": "1123"
       },
       "168,-811": {
-        "claimed": false,
+        "claimed": true,
         "price": 6200,
         "id": "1124"
       },

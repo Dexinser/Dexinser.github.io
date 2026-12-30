@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798611433778,
-  "serverNow": 1798611433.7783637,
+  "syncedAt": 1798611812080,
+  "serverNow": 1798611812.080399,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": 1.79,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp2",
@@ -65,7 +65,7 @@
         "yaw": -1.7,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp12",
@@ -90,15 +90,15 @@
         "stage": "fresh"
       },
       {
-        "id": "anarnore-t1-vp17",
+        "id": "anarnore-t1-vp22",
         "tunnelId": "anarnore-t1",
-        "x": 2845.95,
-        "y": 11.15,
-        "z": 2140.94,
-        "yaw": 1.58,
-        "depleted": true,
+        "x": 2843.82,
+        "y": 10.39,
+        "z": 2164.68,
+        "yaw": -1.6,
+        "depleted": false,
         "depletedRaw": null,
-        "stage": "soon"
+        "stage": null
       },
       {
         "id": "anarnore-t1-vp33",
@@ -120,7 +120,7 @@
         "yaw": 0.87,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t1-vp42",
@@ -221,7 +221,7 @@
         "yaw": -2.95,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp37",
@@ -232,7 +232,7 @@
         "yaw": -2.77,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp41",
@@ -249,14 +249,14 @@
   },
   "dynamicVeinStats": {
     "total": 20,
-    "active": 2,
-    "depleted": 18,
-    "soon": 6,
+    "active": 3,
+    "depleted": 17,
+    "soon": 7,
     "tunnelsCovered": 2,
     "byStage": {
-      "bare": 8,
-      "soon": 6,
-      "fresh": 4
+      "soon": 7,
+      "bare": 9,
+      "fresh": 1
     }
   },
   "structureSummary": {

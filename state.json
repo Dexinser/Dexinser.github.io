@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798680867305,
-  "serverNow": 1798680867.3045712,
+  "syncedAt": 1798681229495,
+  "serverNow": 1798681229.4945736,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.68,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t4-vp2",
@@ -84,10 +84,11 @@
     "total": 5,
     "active": 0,
     "depleted": 5,
-    "soon": 0,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 3,
+      "soon": 1,
+      "bare": 2,
       "fresh": 2
     }
   },
@@ -505,8 +506,8 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 73,
-    "sailing": 3,
+    "anchored": 72,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 48,
@@ -556,8 +557,8 @@
       },
       "narondo": {
         "total": 5,
-        "anchored": 5,
-        "sailing": 0,
+        "anchored": 4,
+        "sailing": 1,
         "byType": {
           "tenma": 3,
           "vesper": 2

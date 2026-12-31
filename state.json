@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798686322189,
-  "serverNow": 1798686322.1890342,
+  "syncedAt": 1798686682954,
+  "serverNow": 1798686682.95385,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -131,21 +131,10 @@
         "yaw": 0.87,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       }
     ],
     "anarnore-t2": [
-      {
-        "id": "anarnore-t2-vp0",
-        "tunnelId": "anarnore-t2",
-        "x": 3062.64,
-        "y": 19.09,
-        "z": 2316.3,
-        "yaw": 0.21,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
       {
         "id": "anarnore-t2-vp3",
         "tunnelId": "anarnore-t2",
@@ -155,7 +144,7 @@
         "yaw": -2.6,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp6",
@@ -166,7 +155,7 @@
         "yaw": 0.56,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t2-vp11",
@@ -213,6 +202,17 @@
         "stage": "fresh"
       },
       {
+        "id": "anarnore-t2-vp31",
+        "tunnelId": "anarnore-t2",
+        "x": 2950.56,
+        "y": 15.7,
+        "z": 2386.29,
+        "yaw": -2.95,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "anarnore-t2-vp32",
         "tunnelId": "anarnore-t2",
         "x": 2938.86,
@@ -249,13 +249,14 @@
   },
   "dynamicVeinStats": {
     "total": 20,
-    "active": 0,
-    "depleted": 20,
-    "soon": 2,
+    "active": 1,
+    "depleted": 19,
+    "soon": 1,
     "tunnelsCovered": 2,
     "byStage": {
-      "fresh": 18,
-      "soon": 2
+      "fresh": 15,
+      "soon": 1,
+      "bare": 3
     }
   },
   "structureSummary": {
@@ -697,11 +698,11 @@
         }
       },
       "open-sea": {
-        "total": 1,
+        "total": 2,
         "anchored": 1,
-        "sailing": 0,
+        "sailing": 1,
         "byType": {
-          "vesper": 1
+          "vesper": 2
         }
       },
       "ehtele": {
@@ -722,13 +723,12 @@
         }
       },
       "narondo": {
-        "total": 6,
+        "total": 5,
         "anchored": 5,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
           "tenma": 4,
-          "bette": 1,
-          "vesper": 1
+          "bette": 1
         }
       }
     }

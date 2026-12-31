@@ -1,8 +1,8 @@
 {
-  "syncedAt": 1798689590098,
-  "serverNow": 1798689590.0983436,
+  "syncedAt": 1798689952107,
+  "serverNow": 1798689952.1067111,
   "mineMode": "dynamic-v0126",
-  "mineCount": 0,
+  "mineCount": 8,
   "coveredTunnels": [
     "aldanore-t1",
     "aldanore-t2",
@@ -35,28 +35,6 @@
         "stage": null
       },
       {
-        "id": "anarnore-t1-vp3",
-        "tunnelId": "anarnore-t1",
-        "x": 2844.15,
-        "y": 12.73,
-        "z": 2080.82,
-        "yaw": 1.78,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "anarnore-t1-vp4",
-        "tunnelId": "anarnore-t1",
-        "x": 2844.97,
-        "y": 12.53,
-        "z": 2084.74,
-        "yaw": 1.78,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "anarnore-t1-vp6",
         "tunnelId": "anarnore-t1",
         "x": 2845.89,
@@ -68,15 +46,37 @@
         "stage": "fresh"
       },
       {
-        "id": "anarnore-t1-vp8",
+        "id": "anarnore-t1-vp7",
         "tunnelId": "anarnore-t1",
-        "x": 2845.74,
-        "y": 12.14,
-        "z": 2101.23,
-        "yaw": 1.52,
-        "depleted": true,
+        "x": 2841.55,
+        "y": 12.51,
+        "z": 2097,
+        "yaw": -1.62,
+        "depleted": false,
         "depletedRaw": null,
-        "stage": "soon"
+        "stage": null
+      },
+      {
+        "id": "anarnore-t1-vp14",
+        "tunnelId": "anarnore-t1",
+        "x": 2845.54,
+        "y": 11.79,
+        "z": 2128.83,
+        "yaw": 1.63,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
+        "id": "anarnore-t1-vp18",
+        "tunnelId": "anarnore-t1",
+        "x": 2841.99,
+        "y": 11.11,
+        "z": 2145.34,
+        "yaw": -1.38,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
       },
       {
         "id": "anarnore-t1-vp24",
@@ -90,26 +90,15 @@
         "stage": "soon"
       },
       {
-        "id": "anarnore-t1-vp26",
+        "id": "anarnore-t1-vp29",
         "tunnelId": "anarnore-t1",
-        "x": 2846.26,
-        "y": 9.89,
-        "z": 2181.09,
+        "x": 2844.76,
+        "y": 10.09,
+        "z": 2192.96,
         "yaw": 1.33,
-        "depleted": true,
+        "depleted": false,
         "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
-        "id": "anarnore-t1-vp31",
-        "tunnelId": "anarnore-t1",
-        "x": 2842.91,
-        "y": 9.27,
-        "z": 2200.68,
-        "yaw": 1.36,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
+        "stage": null
       },
       {
         "id": "anarnore-t1-vp33",
@@ -123,6 +112,17 @@
         "stage": "fresh"
       },
       {
+        "id": "anarnore-t1-vp38",
+        "tunnelId": "anarnore-t1",
+        "x": 2831.67,
+        "y": 8.57,
+        "z": 2231.33,
+        "yaw": 1.01,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
         "id": "anarnore-t1-vp39",
         "tunnelId": "anarnore-t1",
         "x": 2825.82,
@@ -133,17 +133,130 @@
         "depletedRaw": null,
         "stage": "fresh"
       }
+    ],
+    "anarnore-t2": [
+      {
+        "id": "anarnore-t2-vp4",
+        "tunnelId": "anarnore-t2",
+        "x": 3043.13,
+        "y": 18.9,
+        "z": 2327.64,
+        "yaw": 0.74,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp8",
+        "tunnelId": "anarnore-t2",
+        "x": 3029.97,
+        "y": 17.9,
+        "z": 2337.03,
+        "yaw": 0.65,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp10",
+        "tunnelId": "anarnore-t2",
+        "x": 3021.26,
+        "y": 17.99,
+        "z": 2339.2,
+        "yaw": -2.35,
+        "depleted": false,
+        "depletedRaw": null,
+        "stage": null
+      },
+      {
+        "id": "anarnore-t2-vp15",
+        "tunnelId": "anarnore-t2",
+        "x": 3007.4,
+        "y": 17.28,
+        "z": 2353.43,
+        "yaw": -2.41,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp21",
+        "tunnelId": "anarnore-t2",
+        "x": 2991.44,
+        "y": 17.29,
+        "z": 2371.87,
+        "yaw": 0.6,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp22",
+        "tunnelId": "anarnore-t2",
+        "x": 2985.65,
+        "y": 16.55,
+        "z": 2370.49,
+        "yaw": -2.54,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "soon"
+      },
+      {
+        "id": "anarnore-t2-vp23",
+        "tunnelId": "anarnore-t2",
+        "x": 2981.88,
+        "y": 16.63,
+        "z": 2378.87,
+        "yaw": 0.67,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp24",
+        "tunnelId": "anarnore-t2",
+        "x": 2976.1,
+        "y": 16.23,
+        "z": 2377.53,
+        "yaw": -2.6,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "bare"
+      },
+      {
+        "id": "anarnore-t2-vp25",
+        "tunnelId": "anarnore-t2",
+        "x": 2974.96,
+        "y": 16.54,
+        "z": 2383.37,
+        "yaw": 0.54,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
+        "id": "anarnore-t2-vp37",
+        "tunnelId": "anarnore-t2",
+        "x": 2920.55,
+        "y": 14.83,
+        "z": 2398.2,
+        "yaw": -2.77,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      }
     ]
   },
   "dynamicVeinStats": {
-    "total": 10,
-    "active": 1,
-    "depleted": 9,
-    "soon": 6,
-    "tunnelsCovered": 1,
+    "total": 20,
+    "active": 7,
+    "depleted": 13,
+    "soon": 2,
+    "tunnelsCovered": 2,
     "byStage": {
-      "soon": 6,
-      "fresh": 3
+      "fresh": 10,
+      "soon": 2,
+      "bare": 1
     }
   },
   "structureSummary": {

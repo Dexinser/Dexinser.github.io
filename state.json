@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798701216228,
-  "serverNow": 1798701216.2275438,
+  "syncedAt": 1798701582473,
+  "serverNow": 1798701582.4730575,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -76,7 +76,7 @@
         "yaw": 1.29,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t3-vp21",
@@ -87,7 +87,7 @@
         "yaw": -1.89,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t3-vp23",
@@ -106,11 +106,12 @@
     "total": 7,
     "active": 0,
     "depleted": 7,
-    "soon": 0,
+    "soon": 1,
     "tunnelsCovered": 1,
     "byStage": {
       "bare": 5,
-      "fresh": 2
+      "fresh": 1,
+      "soon": 1
     }
   },
   "structureSummary": {
@@ -541,23 +542,33 @@
           "serein": 1
         }
       },
-      "open-sea": {
-        "total": 3,
-        "anchored": 2,
-        "sailing": 1,
+      "helkanore": {
+        "total": 9,
+        "anchored": 9,
+        "sailing": 0,
         "byType": {
-          "tenma": 2,
+          "tenma": 7,
+          "bette": 1,
           "vesper": 1
         }
       },
       "anarnore": {
         "total": 11,
-        "anchored": 11,
-        "sailing": 0,
+        "anchored": 10,
+        "sailing": 1,
         "byType": {
           "tenma": 9,
           "vesper": 1,
           "bette": 1
+        }
+      },
+      "open-sea": {
+        "total": 2,
+        "anchored": 2,
+        "sailing": 0,
+        "byType": {
+          "vesper": 1,
+          "tenma": 1
         }
       },
       "ehtele": {
@@ -567,16 +578,6 @@
         "byType": {
           "vesper": 2,
           "tenma": 1
-        }
-      },
-      "helkanore": {
-        "total": 8,
-        "anchored": 8,
-        "sailing": 0,
-        "byType": {
-          "tenma": 6,
-          "bette": 1,
-          "vesper": 1
         }
       },
       "narondo": {

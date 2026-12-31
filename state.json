@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798706667557,
-  "serverNow": 1798706667.5565975,
+  "syncedAt": 1798707033549,
+  "serverNow": 1798707033.5488102,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -35,17 +35,6 @@
         "stage": "soon"
       },
       {
-        "id": "aldanore-t3-vp6",
-        "tunnelId": "aldanore-t3",
-        "x": -656.77,
-        "y": 36.07,
-        "z": 311.36,
-        "yaw": 1.4,
-        "depleted": true,
-        "depletedRaw": null,
-        "stage": "soon"
-      },
-      {
         "id": "aldanore-t3-vp7",
         "tunnelId": "aldanore-t3",
         "x": -660.43,
@@ -68,6 +57,17 @@
         "stage": "bare"
       },
       {
+        "id": "aldanore-t3-vp12",
+        "tunnelId": "aldanore-t3",
+        "x": -658.11,
+        "y": 35.93,
+        "z": 283.2,
+        "yaw": -1.59,
+        "depleted": true,
+        "depletedRaw": null,
+        "stage": "fresh"
+      },
+      {
         "id": "aldanore-t3-vp13",
         "tunnelId": "aldanore-t3",
         "x": -653.8,
@@ -87,7 +87,7 @@
         "yaw": -1.51,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t3-vp20",
@@ -110,7 +110,8 @@
     "tunnelsCovered": 1,
     "byStage": {
       "soon": 4,
-      "bare": 3
+      "bare": 2,
+      "fresh": 1
     }
   },
   "structureSummary": {
@@ -527,13 +528,13 @@
   },
   "boatSummary": {
     "total": 77,
-    "anchored": 73,
-    "sailing": 4,
+    "anchored": 70,
+    "sailing": 7,
     "byIsland": {
       "aldanore": {
         "total": 51,
-        "anchored": 48,
-        "sailing": 3,
+        "anchored": 46,
+        "sailing": 5,
         "byType": {
           "vesper": 18,
           "tenma": 24,
@@ -552,21 +553,29 @@
         }
       },
       "open-sea": {
-        "total": 3,
+        "total": 2,
         "anchored": 2,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "vesper": 2,
+          "vesper": 1,
           "tenma": 1
         }
       },
       "ehtele": {
         "total": 7,
-        "anchored": 7,
-        "sailing": 0,
+        "anchored": 6,
+        "sailing": 1,
         "byType": {
           "vesper": 3,
           "tenma": 4
+        }
+      },
+      "tol-lome": {
+        "total": 1,
+        "anchored": 0,
+        "sailing": 1,
+        "byType": {
+          "vesper": 1
         }
       },
       "narondo": {

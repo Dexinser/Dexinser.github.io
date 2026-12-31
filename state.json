@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798695788925,
-  "serverNow": 1798695788.9248836,
+  "syncedAt": 1798696131989,
+  "serverNow": 1798696131.988985,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -65,7 +65,7 @@
         "yaw": -1.6,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp31",
@@ -76,7 +76,7 @@
         "yaw": 1.36,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "anarnore-t1-vp32",
@@ -87,7 +87,7 @@
         "yaw": -1.79,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t1-vp35",
@@ -139,12 +139,11 @@
     "total": 10,
     "active": 0,
     "depleted": 10,
-    "soon": 2,
+    "soon": 4,
     "tunnelsCovered": 1,
     "byStage": {
-      "soon": 2,
-      "bare": 7,
-      "fresh": 1
+      "soon": 4,
+      "bare": 6
     }
   },
   "structureSummary": {
@@ -36564,9 +36563,9 @@
   },
   "lotMarket": {
     "total": 682,
-    "claimed": 62,
-    "available": 620,
-    "uniqueOwners": 39,
+    "claimed": 63,
+    "available": 619,
+    "uniqueOwners": 40,
     "maxLotsPerOwner": 9,
     "multiLotOwners": 10,
     "ruleLimit": null,
@@ -36589,10 +36588,10 @@
       },
       "anarnore": {
         "total": 158,
-        "claimed": 11,
-        "available": 147,
+        "claimed": 12,
+        "available": 146,
         "minAvailablePrice": 5000,
-        "avgAvailablePrice": 7703,
+        "avgAvailablePrice": 7722,
         "maxAvailablePrice": 12300
       },
       "ehtele": {
@@ -39622,7 +39621,7 @@
         "id": "1598"
       },
       "3647,2952": {
-        "claimed": false,
+        "claimed": true,
         "price": 5000,
         "id": "1599"
       },

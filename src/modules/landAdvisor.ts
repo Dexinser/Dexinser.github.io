@@ -24,7 +24,7 @@ const ISLAND_LAND_META: IslandMeta[] = [
   { slug: "aldanore", tax: "9%", avgPrice: "约 1 金 09 银", minPrice: "约 60 银", facilities: "艾达商行 · Pelendur 仓库 · 4 大工作台 · 造船厂 · 苍火墓窟 · 响堂剧院 · 飞艇场 · 5 洞", verdict: "综合第一首选", tone: "badge-ready" },
   { slug: "anarnore", tax: "6%", avgPrice: "约 77 银", minPrice: "约 50 银", facilities: "Mareta 镇 · 劳夫咖啡馆 · 飞艇场（配重场）· 2 洞 20 脉", verdict: "性价比入门", tone: "badge-accent" },
   { slug: "narondo", tax: "3%", avgPrice: "约 2 金 58 银", minPrice: "约 2 金 20 银", facilities: "4 洞 32 脉（无固定艾达 / 仓库 NPC）", verdict: "矿业中转站", tone: "badge-imminent" },
-  { slug: "ehtele", tax: "3%", avgPrice: "约 3 金 99 银", minPrice: "约 3 金 62 银", facilities: "泉水小岛 · 无矿道（仅 8 块地）", verdict: "稀缺海景收藏", tone: "badge-unknown" },
+  { slug: "ehtele", tax: "3%", avgPrice: "约 3 金 99 银", minPrice: "约 3 金 62 银", facilities: "泉水小岛 · 泻湖南岸橡胶林割胶（0.132.11）· 无矿道（仅 8 块地）", verdict: "稀缺海景收藏", tone: "badge-unknown" },
   { slug: "laiquahresta", tax: "3%", avgPrice: "约 3 金 98 银", minPrice: "约 3 金 56 银", facilities: "绿之岸 · 无矿道（仅 6 块地）", verdict: "稀缺度假收藏", tone: "badge-unknown" },
   { slug: "helkanore", tax: "3%", avgPrice: "约 4 金 95 银", minPrice: "约 4 金 85 银", facilities: "冰岩火山 · 4 洞 37 脉全图最肥（无艾达/仓库）", verdict: "顶级矿业地标", tone: "badge-danger" },
   { slug: "tol-lome", tax: "3%", avgPrice: "已售罄", minPrice: "已售罄", facilities: "暮之岛 · 无矿道（全图仅 2 块绝版地）", verdict: "全服绝版藏品", tone: "badge-danger" }
@@ -119,6 +119,41 @@ export const landAdvisorModule: AtlasModule = {
     // Ownership limit & live multiplicity FAQ card
     const limitCard = el("div", { className: "card", style: "display:grid;gap:8px;" });
     root.appendChild(limitCard);
+
+    // 0.132 Land New Gameplay: Guestbook & Mystery Gift Parcel
+    root.appendChild(
+      el("div", { className: "card", style: "display:grid;gap:8px;" },
+        el("div", { className: "card-header", style: "margin-bottom:0;" },
+          el("div", { className: "btn-group" },
+            el("h2", { className: "card-title", textContent: "📖 0.132 地块新玩法：留言簿与神秘礼物包裹" }),
+            el("span", { className: "badge badge-ready", textContent: "每块地可立 1 座" })
+          ),
+          el("span", { className: "small muted", textContent: "任意工作台制作 · 搬迁保留记录" })
+        ),
+        el("div", { className: "telemetry-strip" },
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "放置与细节" }),
+            el("strong", { className: "small", textContent: "每块地 1 座 · 搬迁保留" }),
+            el("div", { className: "metric-sub", textContent: "任意工作台制作立于自家地块；下雨自动合门、黄昏提灯自动亮起" })
+          ),
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "访客免费留言" }),
+            el("strong", { className: "small", textContent: "专属手写笔迹签名" }),
+            el("div", { className: "metric-sub", textContent: "路过访客可免费留下手写体签名与问候" })
+          ),
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "神秘礼物包裹" }),
+            el("strong", { className: "small", textContent: "可附 1 件背包物品" }),
+            el("div", { className: "metric-sub", textContent: "打包放上小架子；未拆前可收回，划掉或满 30 天未拆自动退回" })
+          ),
+          el("div", { className: "metric-card" },
+            el("div", { className: "metric-label", textContent: "双端新消息提醒" }),
+            el("strong", { className: "small", textContent: "游戏聊天栏 + V2EX 站内" }),
+            el("div", { className: "metric-sub", textContent: "收到新留言或新包裹时会同时触发游戏聊天栏与 V2EX 站内提醒" })
+          )
+        )
+      )
+    );
 
     // 7-Island comparison table
     const islTableWrap = el("div", { className: "table-wrapper", tabindex: "0", role: "region", "aria-label": "七岛地块与设施对比" });

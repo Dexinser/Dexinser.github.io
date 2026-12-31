@@ -9,7 +9,8 @@ const SHOP_NAMES: Record<string, string> = {
 
 const SHOP_ITEM_NAMES: Record<string, string> = {
   hemp_seed: "亚麻种子（造船刚需）",
-  coffee_seed: "咖啡生种子"
+  coffee_seed: "咖啡生种子",
+  rubber: "生胶"
 };
 
 const CUSTOM_PRICES_KEY = "v2ex_world_atlas_custom_prices_v1";
@@ -56,7 +57,7 @@ const TAG_META = {
 export const moneyGuideModule: AtlasModule = {
   id: "money-guide",
   title: "赚钱攻略",
-  description: "艾达收购价目表、最快赚钱路线与加工收益速算器",
+  description: "WORLD 0.132.11 艾达每日浮动行情、最快赚钱路线与加工收益速算器",
   mount(ctx) {
     const root = el("div", { className: "module-stack" });
     ctx.container.replaceChildren(root);
@@ -71,17 +72,17 @@ export const moneyGuideModule: AtlasModule = {
       el("div", { className: "banner ok" },
         el("div", { className: "toolbar" },
           el("div", null,
-            el("div", { className: "banner-title", textContent: "结论先行：目前最快最稳怎么赚？" }),
+            el("div", { className: "banner-title", textContent: "结论先行：WORLD 0.132.11 怎么赚最快最稳？" }),
             el("div", {
               className: "small muted",
-              textContent: "平时稳赚首选「森林岛伐木→锯板→烧炭」（180~250 铜/h，无视矿洞脚本）；错峰或有大船 Vesper 再走「冰岛+火岛三角挖矿炼铁」（峰值 500~1,000 铜/h）。参考社区 0.90.4 实测数据，价目支持自行补充修正。"
+              textContent: "日常必摸「苍火墓窟双宝箱每 8 小时」（每人独立约 200~350 铜或胆魄）+ 城中 12 株野生麻零成本采集；搬砖稳赚首选「森林岛烧炭」（180~250 铜/h）或「清泉岛割胶卖生胶」，大船错峰走「冰岛+火岛三角挖矿」（峰值 500~1,000 铜/h）。自 0.132.11 起海滨商行全量陈列且收购价随游戏日夜每日浮动，以现场为准。"
             })
           ),
           el("div", { className: "btn-group" },
             el("button", {
               type: "button",
               className: "btn sm",
-              textContent: "查看墓窟与 Boss / 宝箱攻略",
+              textContent: "查看墓窟与双宝箱 8h 倒计时",
               onclick: () => ctx.onNavigateModule("catacomb-guide")
             }),
             el("button", {
@@ -95,10 +96,17 @@ export const moneyGuideModule: AtlasModule = {
       )
     );
 
-    // 3 Top Route Cards
+    // Top Route Cards
     const routeGrid = el("div", { className: "cards-grid" });
     for (const r of MONEY_ROUTES) {
-      const toneClass = r.tone === "ok" ? "badge-ready" : r.tone === "accent" ? "badge-accent" : "badge-imminent";
+      const toneClass =
+        r.tone === "ok"
+          ? "badge-ready"
+          : r.tone === "accent"
+            ? "badge-accent"
+            : r.tone === "danger"
+              ? "badge-danger"
+              : "badge-imminent";
       const stepList = el("ol", { className: "small", style: "margin:4px 0 0;padding-inline-start:18px;display:grid;gap:3px;" },
         ...r.steps.map((s) => el("li", { textContent: s }))
       );
@@ -312,7 +320,7 @@ export const moneyGuideModule: AtlasModule = {
       { id: "all", label: "全部" },
       { id: "wood", label: "林木/燃料" },
       { id: "ore", label: "矿产/金属" },
-      { id: "farm", label: "种植/咖啡" },
+      { id: "farm", label: "种植/采集" },
       { id: "craft", label: "造船/加工" }
     ];
 
@@ -350,7 +358,7 @@ export const moneyGuideModule: AtlasModule = {
     const tableEl = el("table", null,
       el("caption", {
         id: "ada-table-caption",
-        textContent: "艾达（Ada）收购价与加工增值表（参考社区 0.90.4 实测；点「改价」可记录本地最新动态价）"
+        textContent: "艾达（Ada）海滨商行收购价与加工增值表（0.132.11 起全量陈列且收购价随游戏日夜每日浮动，以现场价目为准；点「改价」可记录本地当日实价）"
       }),
       el("thead", null,
         el("tr", null,

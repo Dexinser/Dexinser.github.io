@@ -546,6 +546,42 @@ export const sailingNavModule: AtlasModule = {
       )
     );
 
+    // Card 5: Aldanórë Penny-Farthing Bicycle Rental (0.132.11)
+    const bikeModels = [
+      { name: "赤轮", style: "轻快迅捷", price: "15 铜 / 15 分钟", cargo: "1 行载货", tone: "badge-danger" },
+      { name: "绳编", style: "编织车架", price: "14 铜 / 15 分钟", cargo: "2 行载货", tone: "badge-accent" },
+      { name: "红帆", style: "张开红翼", price: "12 铜 / 15 分钟", cargo: "1 行载货", tone: "badge-imminent" },
+      { name: "飞鸿", style: "黑色旅行款", price: "10 铜 / 15 分钟", cargo: "2 行载货", tone: "badge-ready" }
+    ];
+    root.appendChild(
+      el("div", { className: "card", style: "display:grid;gap:10px;" },
+        el("div", { className: "card-header", style: "margin-bottom:0;" },
+          el("div", { className: "btn-group" },
+            el("h2", { className: "card-title", textContent: "🚲 Aldanórë 高轮自行车租赁（0.132.11）" }),
+            el("span", { className: "badge badge-ready", textContent: "主岛 12 辆 · 4 款各 3 辆" })
+          ),
+          el("span", { className: "small muted", textContent: "15 分钟 / 次 · 城内跑腿与巡采野生麻利器" })
+        ),
+        el("div", { className: "telemetry-strip" },
+          ...bikeModels.map((b) =>
+            el("div", { className: "metric-card" },
+              el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:6px;" },
+                el("strong", { className: "small", textContent: `${b.name}（${b.style}）` }),
+                el("span", { className: `badge ${b.tone} mono`, textContent: b.cargo })
+              ),
+              el("div", { className: "mono", style: "font-size:13.5px;font-weight:700;margin-top:2px;", textContent: b.price }),
+              el("div", { className: "metric-sub", textContent: "主岛租赁点共配 3 辆" })
+            )
+          )
+        ),
+        el("ul", { className: "small muted", style: "margin:0;padding-left:18px;display:grid;gap:4px;" },
+          el("li", null, "骑行与储物：按 E 骑行，按 Tab（手柄 X）打开随车储物格；下坡自动轻刹控速，遇墙、码头或崖边自动稳停。"),
+          el("li", null, "无感续租：租期最后 2 分钟内长按 E（手柄 Y）可原地无感续租，无需回租赁点。"),
+          el("li", null, "到期保留：到期后原地为你专属保留 2 分钟；若不续租，随车货物自动退回背包（背包装不下则打成包袱留在原租赁点）。")
+        )
+      )
+    );
+
     renderAirship();
     renderFerry();
     updateDayClock();

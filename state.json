@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798701943505,
-  "serverNow": 1798701943.5045598,
+  "syncedAt": 1798702309468,
+  "serverNow": 1798702309.4680233,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": 1.37,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t3-vp2",
@@ -65,7 +65,7 @@
         "yaw": -1.85,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "aldanore-t3-vp19",
@@ -106,12 +106,12 @@
     "total": 7,
     "active": 0,
     "depleted": 7,
-    "soon": 1,
+    "soon": 3,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 5,
+      "soon": 3,
       "fresh": 1,
-      "soon": 1
+      "bare": 3
     }
   },
   "structureSummary": {
@@ -528,28 +528,27 @@
   },
   "boatSummary": {
     "total": 77,
-    "anchored": 71,
-    "sailing": 6,
+    "anchored": 70,
+    "sailing": 7,
     "byIsland": {
       "aldanore": {
         "total": 48,
-        "anchored": 44,
-        "sailing": 4,
+        "anchored": 45,
+        "sailing": 3,
         "byType": {
-          "vesper": 19,
+          "vesper": 18,
           "bette": 7,
-          "tenma": 21,
+          "tenma": 22,
           "serein": 1
         }
       },
-      "helkanore": {
-        "total": 9,
-        "anchored": 8,
-        "sailing": 1,
+      "open-sea": {
+        "total": 5,
+        "anchored": 2,
+        "sailing": 3,
         "byType": {
-          "tenma": 7,
-          "bette": 1,
-          "vesper": 1
+          "tenma": 3,
+          "vesper": 2
         }
       },
       "anarnore": {
@@ -562,15 +561,6 @@
           "bette": 1
         }
       },
-      "open-sea": {
-        "total": 2,
-        "anchored": 2,
-        "sailing": 0,
-        "byType": {
-          "vesper": 1,
-          "tenma": 1
-        }
-      },
       "ehtele": {
         "total": 3,
         "anchored": 3,
@@ -580,14 +570,24 @@
           "tenma": 1
         }
       },
-      "narondo": {
-        "total": 5,
-        "anchored": 4,
+      "helkanore": {
+        "total": 7,
+        "anchored": 6,
         "sailing": 1,
+        "byType": {
+          "tenma": 5,
+          "bette": 1,
+          "vesper": 1
+        }
+      },
+      "narondo": {
+        "total": 4,
+        "anchored": 4,
+        "sailing": 0,
         "byType": {
           "vesper": 1,
           "bette": 1,
-          "tenma": 3
+          "tenma": 2
         }
       }
     }

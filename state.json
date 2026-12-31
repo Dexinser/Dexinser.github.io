@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798676149306,
-  "serverNow": 1798676149.30594,
+  "syncedAt": 1798676527920,
+  "serverNow": 1798676527.9196148,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -444,13 +444,13 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 71,
-    "sailing": 5,
+    "anchored": 72,
+    "sailing": 4,
     "byIsland": {
       "aldanore": {
         "total": 47,
-        "anchored": 43,
-        "sailing": 4,
+        "anchored": 44,
+        "sailing": 3,
         "byType": {
           "vesper": 18,
           "tenma": 21,

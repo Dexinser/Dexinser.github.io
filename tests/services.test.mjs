@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { parseWorldStateInput } from "../src/services/parserCore.mjs";
 import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/freshnessCore.mjs";
 import { classifyDynamicVein, countOfficialStages, uncoveredDynamicStatus } from "../src/services/dynamicStageCore.mjs";
+import { collectNearbyPlaces, focusBoundsAroundLot, lotHalfSize } from "../src/services/lotMapCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 import {
   buildTunnelHeat,
@@ -630,4 +631,32 @@ test("fetch-live-state sanitizeLotsData handles canonical claims map, numeric by
   assert.equal(numeric.byCoord["2401,-2991"].claimed, false);
   assert.equal(numeric.byCoord["2401,-2991"].price, 48900);
   assert.ok(!JSON.stringify(numeric).includes("owner_777"), "numeric lots leaked owner_id");
+});
+
+test("lot map helpers size 28m plots and rank nearby landmarks", () => {
+  assert.equal(lotHalfSize(784), 14);
+  assert.equal(lotHalfSize(null), 14);
+
+  const nearby = collectNearbyPlaces({
+    lot: { x: 14, z: 794.9 },
+    landmarks: [
+      { id: "edda", name: "海滨商行（艾达）", short: "艾达商行", x: -104, z: 1051 },
+      { id: "store", name: "升石货栈", short: "货栈仓库", x: 224, z: 989 }
+    ],
+    harbour: { x: -106.69, z: 1235.67 },
+    tunnels: [{ id: "aldanore-t4", short: "T4", mouth: { x: 372, z: 864 } }],
+    city: { x: 75.63, z: 1008.95, name: "主城" }
+  });
+
+  assert.ok(nearby.length >= 5);
+  assert.equal(nearby[0].id, "city");
+  assert.ok(nearby[0].dist < nearby[1].dist);
+  assert.ok(nearby.some((p) => p.id === "city"));
+  assert.ok(nearby.some((p) => p.id === "harbour"));
+
+  const focus = focusBoundsAroundLot({ x: 14, z: 794.9, area: 784 }, nearby);
+  assert.ok(focus.minX < 14 && focus.maxX > 14);
+  assert.ok(focus.minZ < 794.9 && focus.maxZ > 794.9);
+  assert.ok(focus.maxX - focus.minX >= 420);
+  assert.ok(focus.maxZ - focus.minZ >= 420);
 });

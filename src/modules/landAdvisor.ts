@@ -1,4 +1,5 @@
 import lotsSnapshotRaw from "../data/lotsSnapshot.json";
+import { renderLotMap } from "../components/lotMap";
 import { ISLAND_CN } from "../components/tunnelChart";
 import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
@@ -67,6 +68,7 @@ export const landAdvisorModule: AtlasModule = {
     let claimFilter: "available" | "all" | "claimed" = "available";
     let sortBy: "hub" | "price-asc" | "price-desc" | "catacomb" | "mine" | "airfield" | "elevation" = "hub";
     let query = "";
+    let selectedLotView: { islandSlug: string; lot: LotEntry; title?: string } | null = null;
 
     const alda = worldData.byIslandSlug.get("aldanore");
     const cityX = worldData.snapshot.city?.area.x ?? 75.6;
@@ -118,6 +120,26 @@ export const landAdvisorModule: AtlasModule = {
     const recHeading = el("h2", { className: "card-title", style: "padding-inline:2px;", textContent: "动态推荐（仅挑选实时未认领地块）" });
     const recGrid = el("div", { className: "cards-grid" });
     root.appendChild(el("div", { style: "display:grid;gap:8px;" }, recHeading, recGrid));
+
+    const lotMapCard = el("div", { className: "card lot-map-card", hidden: true });
+    root.appendChild(lotMapCard);
+
+    function islandLots(slug: string): LotEntry[] {
+      return lotsSnapshot.islands[slug] ?? [];
+    }
+
+    function closeLotMap(): void {
+      selectedLotView = null;
+      lotMapCard.hidden = true;
+      lotMapCard.replaceChildren();
+      renderAll();
+    }
+
+    function openLotMap(islandSlug: string, lot: LotEntry, title?: string): void {
+      selectedLotView = { islandSlug, lot, title };
+      renderAll();
+      lotMapCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 
     // Interactive 682-Lot Explorer
     const islandSel = el("select", { className: "input", "aria-label": "筛选岛屿" },
@@ -488,8 +510,13 @@ export const landAdvisorModule: AtlasModule = {
         }
         const lot = r.lot;
         const coordText = `${lot.x}, ${lot.z}`;
+        const viewing = selectedLotView?.lot.id === lot.id;
         recGrid.appendChild(
-          el("div", { className: "card", style: "display:grid;gap:6px;align-content:start;" },
+          el("div", {
+            className: `card${viewing ? " lot-card-active" : ""}`,
+            dataset: { lotId: lot.id },
+            style: "display:grid;gap:6px;align-content:start;"
+          },
             el("div", { className: "card-header", style: "margin-bottom:0;" },
               el("span", { className: `badge ${r.tierCls}`, textContent: r.tier }),
               el("span", {
@@ -502,18 +529,48 @@ export const landAdvisorModule: AtlasModule = {
             el("div", { className: "small muted", textContent: r.why }),
             el("div", { className: "toolbar", style: "margin-top:4px;" },
               el("span", { className: "small mono muted", textContent: `(${coordText})` }),
-              el("button", {
-                type: "button",
-                className: "btn sm primary",
-                textContent: "复制坐标",
-                onclick: async () => {
-                  const ok = await copyToClipboard(coordText);
-                  ctx.showToast(ok ? `已复制 ${lot.id} 坐标：${coordText}` : coordText, ok ? "ok" : "warn");
-                }
-              })
+              el("div", { className: "btn-group" },
+                el("button", {
+                  type: "button",
+                  className: `btn sm${viewing ? " active" : ""}`,
+                  textContent: viewing ? "正在地图中查看" : "在地图中查看",
+                  onclick: () => openLotMap(r.islandSlug, lot, r.title)
+                }),
+                el("button", {
+                  type: "button",
+                  className: "btn sm primary",
+                  textContent: "复制坐标",
+                  onclick: async () => {
+                    const ok = await copyToClipboard(coordText);
+                    ctx.showToast(ok ? `已复制 ${lot.id} 坐标：${coordText}` : coordText, ok ? "ok" : "warn");
+                  }
+                })
+              )
             )
           )
         );
+      }
+
+      if (selectedLotView) {
+        const latest = islandLots(selectedLotView.islandSlug).find((l) => l.id === selectedLotView?.lot.id) ?? selectedLotView.lot;
+        selectedLotView = { ...selectedLotView, lot: latest };
+        lotMapCard.hidden = false;
+        renderLotMap(lotMapCard, {
+          islandSlug: selectedLotView.islandSlug,
+          lot: latest,
+          lots: islandLots(selectedLotView.islandSlug),
+          title: selectedLotView.title,
+          claimed: stateStore.isLotClaimed(latest),
+          priceLabel: `参考/实时价：${formatCopperPrice(stateStore.getLotPrice(latest))}`
+        }, {
+          onClose: closeLotMap,
+          onCopy: async (coordText) => {
+            const ok = await copyToClipboard(coordText);
+            ctx.showToast(ok ? `已复制 ${latest.id} 坐标：${coordText}` : coordText, ok ? "ok" : "warn");
+          }
+        });
+      } else {
+        lotMapCard.hidden = true;
       }
 
       renderLots();
@@ -588,15 +645,23 @@ export const landAdvisorModule: AtlasModule = {
             el("td", { dataset: { label: "距港口" }, className: "mono small", textContent: `${hDist}m` }),
             el("td", { dataset: { label: "距矿洞 / 墓窟" }, className: "mono small", textContent: `矿 ${mDist} · 窟 ${pfDist}` }),
             el("td", { dataset: { label: "操作" } },
-              el("button", {
-                type: "button",
-                className: "btn sm",
-                textContent: "复制坐标",
-                onclick: async () => {
-                  const ok = await copyToClipboard(coordText);
-                  ctx.showToast(ok ? `已复制 ${l.id} 坐标：${coordText}` : coordText, ok ? "ok" : "warn");
-                }
-              })
+              el("div", { className: "btn-group" },
+                el("button", {
+                  type: "button",
+                  className: `btn sm${selectedLotView?.lot.id === l.id ? " active" : ""}`,
+                  textContent: selectedLotView?.lot.id === l.id ? "查看中" : "在地图中查看",
+                  onclick: () => openLotMap(l.islandSlug, l)
+                }),
+                el("button", {
+                  type: "button",
+                  className: "btn sm",
+                  textContent: "复制坐标",
+                  onclick: async () => {
+                    const ok = await copyToClipboard(coordText);
+                    ctx.showToast(ok ? `已复制 ${l.id} 坐标：${coordText}` : coordText, ok ? "ok" : "warn");
+                  }
+                })
+              )
             )
           )
         );

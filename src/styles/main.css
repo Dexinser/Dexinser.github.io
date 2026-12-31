@@ -1047,6 +1047,49 @@ tbody tr {
   gap: 12px;
 }
 
+.lot-card-active {
+  border-color: var(--imminent);
+  box-shadow: 0 0 0 1px var(--imminent);
+}
+
+.lot-map-card {
+  display: grid;
+  gap: 10px;
+}
+
+.lot-map-card[hidden] {
+  display: none;
+}
+
+.lot-map-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.lot-legend-selected {
+  background: #f59e0b;
+  border-radius: 2px;
+}
+
+.lot-nearby-list {
+  display: grid;
+  gap: 6px;
+}
+
+.lot-nearby-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow-wrap: break-word;
+}
+
 .stat-row {
   display: flex;
   flex-wrap: wrap;

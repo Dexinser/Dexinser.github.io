@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798679413947,
-  "serverNow": 1798679413.9471111,
+  "syncedAt": 1798679779981,
+  "serverNow": 1798679779.980543,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": -1.68,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp2",
@@ -41,9 +41,9 @@
         "y": 13.51,
         "z": 838.06,
         "yaw": -1.58,
-        "depleted": false,
+        "depleted": true,
         "depletedRaw": null,
-        "stage": null
+        "stage": "fresh"
       },
       {
         "id": "aldanore-t4-vp8",
@@ -65,7 +65,7 @@
         "yaw": -1.64,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "fresh"
+        "stage": "bare"
       },
       {
         "id": "aldanore-t4-vp18",
@@ -76,20 +76,20 @@
         "yaw": 1.6,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       }
     ]
   },
   "dynamicVeinStats": {
     "total": 5,
-    "active": 1,
-    "depleted": 4,
-    "soon": 1,
+    "active": 0,
+    "depleted": 5,
+    "soon": 2,
     "tunnelsCovered": 1,
     "byStage": {
-      "fresh": 2,
-      "soon": 1,
-      "bare": 1
+      "bare": 2,
+      "fresh": 1,
+      "soon": 2
     }
   },
   "structureSummary": {
@@ -506,26 +506,26 @@
   },
   "boatSummary": {
     "total": 76,
-    "anchored": 74,
-    "sailing": 2,
+    "anchored": 73,
+    "sailing": 3,
     "byIsland": {
       "aldanore": {
-        "total": 47,
-        "anchored": 47,
-        "sailing": 0,
+        "total": 48,
+        "anchored": 46,
+        "sailing": 2,
         "byType": {
           "vesper": 18,
-          "tenma": 21,
+          "tenma": 22,
           "bette": 7,
           "serein": 1
         }
       },
       "anarnore": {
-        "total": 15,
+        "total": 14,
         "anchored": 14,
-        "sailing": 1,
+        "sailing": 0,
         "byType": {
-          "tenma": 11,
+          "tenma": 10,
           "vesper": 2,
           "bette": 2
         }

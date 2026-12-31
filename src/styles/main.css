@@ -1106,6 +1106,10 @@ tbody tr {
   margin-block-start: 8px;
 }
 
+.dist-pills .badge {
+  overflow-wrap: break-word;
+}
+
 /* Dialog */
 dialog.modal {
   padding: 0;

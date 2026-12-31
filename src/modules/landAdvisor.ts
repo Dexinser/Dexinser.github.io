@@ -1,6 +1,8 @@
 import lotsSnapshotRaw from "../data/lotsSnapshot.json";
+import { getLandmarkById } from "../data/landmarks";
 import { renderLotMap } from "../components/lotMap";
 import { ISLAND_CN } from "../components/tunnelChart";
+import { buildLandRecommendations } from "../services/landRecommendCore.mjs";
 import { stateStore } from "../services/stateStore";
 import { worldData } from "../services/worldData";
 import type { AtlasModule, LotEntry, LotsSnapshot } from "../types/world";
@@ -19,13 +21,13 @@ interface IslandMeta {
 }
 
 const ISLAND_LAND_META: IslandMeta[] = [
-  { slug: "aldanore", tax: "9%", avgPrice: "约 1 金 19 银", minPrice: "约 56 银", facilities: "艾达商行 · Pelendur 仓库 · 4 大工作台 · 造船厂 · 苍火墓窟 · 响堂剧院 · 飞艇场 · 5 洞", verdict: "综合第一首选", tone: "badge-ready" },
-  { slug: "anarnore", tax: "6%", avgPrice: "约 78.6 银", minPrice: "约 50 银", facilities: "Mareta 镇 · 劳夫咖啡馆 · 飞艇场（配重场）· 2 洞 20 脉", verdict: "性价比入门", tone: "badge-accent" },
-  { slug: "narondo", tax: "3%", avgPrice: "约 2 金 61 银", minPrice: "—", facilities: "4 洞 32 脉（无固定艾达 / 仓库 NPC）", verdict: "矿业中转站", tone: "badge-imminent" },
-  { slug: "ehtele", tax: "3%", avgPrice: "约 3 金 93 银", minPrice: "—", facilities: "泉水小岛 · 无矿道（仅 8 块地）", verdict: "稀缺海景收藏", tone: "badge-unknown" },
-  { slug: "laiquahresta", tax: "3%", avgPrice: "约 3 金 89 银", minPrice: "—", facilities: "绿之岸 · 无矿道（仅 6 块地）", verdict: "稀缺度假收藏", tone: "badge-unknown" },
-  { slug: "helkanore", tax: "3%", avgPrice: "约 4 金 85 银", minPrice: "最高 5 金", facilities: "冰岩火山 · 4 洞 37 脉全图最肥（无艾达/仓库）", verdict: "顶级矿业地标", tone: "badge-danger" },
-  { slug: "tol-lome", tax: "3%", avgPrice: "约 4 金 95 银", minPrice: "最高 5 金", facilities: "暮之岛 · 无矿道（全图仅 2 块绝版地）", verdict: "全服绝版藏品", tone: "badge-danger" }
+  { slug: "aldanore", tax: "9%", avgPrice: "约 1 金 09 银", minPrice: "约 60 银", facilities: "艾达商行 · Pelendur 仓库 · 4 大工作台 · 造船厂 · 苍火墓窟 · 响堂剧院 · 飞艇场 · 5 洞", verdict: "综合第一首选", tone: "badge-ready" },
+  { slug: "anarnore", tax: "6%", avgPrice: "约 77 银", minPrice: "约 50 银", facilities: "Mareta 镇 · 劳夫咖啡馆 · 飞艇场（配重场）· 2 洞 20 脉", verdict: "性价比入门", tone: "badge-accent" },
+  { slug: "narondo", tax: "3%", avgPrice: "约 2 金 58 银", minPrice: "约 2 金 20 银", facilities: "4 洞 32 脉（无固定艾达 / 仓库 NPC）", verdict: "矿业中转站", tone: "badge-imminent" },
+  { slug: "ehtele", tax: "3%", avgPrice: "约 3 金 99 银", minPrice: "约 3 金 62 银", facilities: "泉水小岛 · 无矿道（仅 8 块地）", verdict: "稀缺海景收藏", tone: "badge-unknown" },
+  { slug: "laiquahresta", tax: "3%", avgPrice: "约 3 金 98 银", minPrice: "约 3 金 56 银", facilities: "绿之岸 · 无矿道（仅 6 块地）", verdict: "稀缺度假收藏", tone: "badge-unknown" },
+  { slug: "helkanore", tax: "3%", avgPrice: "约 4 金 95 银", minPrice: "约 4 金 85 银", facilities: "冰岩火山 · 4 洞 37 脉全图最肥（无艾达/仓库）", verdict: "顶级矿业地标", tone: "badge-danger" },
+  { slug: "tol-lome", tax: "3%", avgPrice: "已售罄", minPrice: "已售罄", facilities: "暮之岛 · 无矿道（全图仅 2 块绝版地）", verdict: "全服绝版藏品", tone: "badge-danger" }
 ];
 
 function dist2(x1: number, z1: number, x2: number, z2: number): number {
@@ -45,6 +47,11 @@ function formatCopperPrice(copper: number | null): string {
   return parts.join(" ");
 }
 
+interface RecDistance {
+  label: string;
+  meters: number;
+}
+
 interface DynamicRecCard {
   tier: string;
   tierCls: string;
@@ -54,6 +61,18 @@ interface DynamicRecCard {
   title: string;
   why: string;
   soldOutText?: string;
+  distances?: RecDistance[];
+}
+
+function landmarkPoint(id: string, fallbackX: number, fallbackZ: number): { x: number; z: number } {
+  const lm = getLandmarkById(id);
+  return { x: lm?.x ?? fallbackX, z: lm?.z ?? fallbackZ };
+}
+
+function minePlaces(slug: string): Array<{ id: string; short: string; x: number; z: number }> {
+  return (worldData.tunnelsByIsland.get(slug) ?? [])
+    .filter((t) => t.kind !== "catacomb")
+    .map((t) => ({ id: t.id, short: t.short, x: t.mouth.x, z: t.mouth.z }));
 }
 
 export const landAdvisorModule: AtlasModule = {
@@ -75,16 +94,23 @@ export const landAdvisorModule: AtlasModule = {
     const cityZ = worldData.snapshot.city?.area.z ?? 1009;
     const harbX = alda?.harbour.x ?? -106.7;
     const harbZ = alda?.harbour.z ?? 1235.7;
-    const t4 = worldData.byTunnelId.get("aldanore-t4");
-    const t4X = t4?.mouth.x ?? 372;
-    const t4Z = t4?.mouth.z ?? 864;
-    const pfX = -415;
-    const pfZ = 626;
-    const airX = 820;
-    const airZ = 1180;
-    const helkaT4 = worldData.byTunnelId.get("helkanore-t4");
-    const helkaT2 = worldData.byTunnelId.get("helkanore-t2");
+    const catacomb = worldData.byTunnelId.get("aldanore-t5");
+    const pfX = catacomb?.mouth.x ?? -415;
+    const pfZ = catacomb?.mouth.z ?? 620;
+    const airfield = landmarkPoint("air1", 820, 1180);
+    const airX = airfield.x;
+    const airZ = airfield.z;
     const anar = worldData.byIslandSlug.get("anarnore");
+    const narondo = worldData.byIslandSlug.get("narondo");
+    const helka = worldData.byIslandSlug.get("helkanore");
+    const store = landmarkPoint("store", 224, 989);
+    const edda = landmarkPoint("edda", -104, 1051);
+    const saw = landmarkPoint("saw", 400, 969);
+    const furnace = landmarkPoint("furnace", 422, 934);
+    const cafe = landmarkPoint("cafe", 2622, 1929);
+    const roast = landmarkPoint("roast", 2702, 2158);
+    const anarAir = landmarkPoint("air3", 2812, 1960);
+    const mareta = worldData.snapshot.towns.find((t) => t.island === 3);
 
     // Static top answer banner
     const syncBanner = el("div", { className: "banner ok" });
@@ -186,204 +212,36 @@ export const landAdvisorModule: AtlasModule = {
 
     function buildRecommendations(): DynamicRecCard[] {
       const lm = stateStore.getLotMarket();
-      const picked = new Set<string>();
-      const cards: DynamicRecCard[] = [];
-
-      const unclaimed = (slug: string): LotEntry[] =>
-        (lotsSnapshot.islands[slug] ?? []).filter((l) => !stateStore.isLotClaimed(l) && !picked.has(l.id));
-
-      const takeBest = (slug: string, score: (l: LotEntry, price: number | null) => number, filter?: (l: LotEntry, price: number | null) => boolean): { lot: LotEntry; price: number | null } | null => {
-        const candidates = unclaimed(slug)
-          .map((lot) => ({ lot, price: stateStore.getLotPrice(lot) }))
-          .filter((x) => (filter ? filter(x.lot, x.price) : true));
-        if (candidates.length === 0) return null;
-        candidates.sort((a, b) => score(a.lot, a.price) - score(b.lot, b.price));
-        const chosen = candidates[0];
-        picked.add(chosen.lot.id);
-        return chosen;
-      };
-
-      // 1. <= 1 gold best value on Aldanore
-      const hasAldaPrices = unclaimed("aldanore").some((l) => stateStore.getLotPrice(l) !== null);
-      const cheapAlda = takeBest(
-        "aldanore",
-        (l) => dist2(l.x, l.z, cityX, cityZ) + dist2(l.x, l.z, harbX, harbZ) * 0.5,
-        hasAldaPrices ? (_l, p) => p !== null && p <= 10000 : undefined
-      );
-      if (cheapAlda) {
-        const dCity = Math.round(dist2(cheapAlda.lot.x, cheapAlda.lot.z, cityX, cityZ));
-        const dHarb = Math.round(dist2(cheapAlda.lot.x, cheapAlda.lot.z, harbX, harbZ));
-        cards.push({
-          tier: "1 金以内 · 主岛高性价比",
-          tierCls: "badge-ready",
-          lot: cheapAlda.lot,
-          islandSlug: "aldanore",
-          price: cheapAlda.price,
-          title: "1 金预算内距主城最近未售地块",
-          why: `距主城中心约 ${dCity}m、港口约 ${dHarb}m。${hasAldaPrices ? "实时价格 ≤ 1 金，" : "当前价格待同步，"}适合手头刚凑够 1 金想先上车主岛的玩家。`
-        });
-      }
-
-      // 2. 1~2 gold comprehensive hub on Aldanore
-      const hubAlda = takeBest(
-        "aldanore",
-        (l) =>
-          dist2(l.x, l.z, cityX, cityZ) +
-          dist2(l.x, l.z, harbX, harbZ) * 0.6 +
-          dist2(l.x, l.z, t4X, t4Z) * 0.7 +
-          dist2(l.x, l.z, pfX, pfZ) * 0.6,
-        hasAldaPrices ? (_l, p) => p === null || p <= 20000 : undefined
-      );
-      if (hubAlda) {
-        const dCity = Math.round(dist2(hubAlda.lot.x, hubAlda.lot.z, cityX, cityZ));
-        const dHarb = Math.round(dist2(hubAlda.lot.x, hubAlda.lot.z, harbX, harbZ));
-        const dT4 = Math.round(dist2(hubAlda.lot.x, hubAlda.lot.z, t4X, t4Z));
-        const dPf = Math.round(dist2(hubAlda.lot.x, hubAlda.lot.z, pfX, pfZ));
-        cards.push({
-          tier: "1~2 金 · 主岛综合地王",
-          tierCls: "badge-ready",
-          lot: hubAlda.lot,
-          islandSlug: "aldanore",
-          price: hubAlda.price,
-          title: "主城/港口/T4/墓窟四向均衡未售",
-          why: `距主城 ${dCity}m · 港口 ${dHarb}m · T4 ${dT4}m · 苍火墓窟 ${dPf}m。兼顾卖货、存仓、挖矿、刷本与挂招牌。`
-        });
-      }
-
-      // 3. Closest unclaimed to T4
-      const t4Pick = takeBest("aldanore", (l) => dist2(l.x, l.z, t4X, t4Z));
-      if (t4Pick) {
-        const dT4 = Math.round(dist2(t4Pick.lot.x, t4Pick.lot.z, t4X, t4Z));
-        const dCity = Math.round(dist2(t4Pick.lot.x, t4Pick.lot.z, cityX, cityZ));
-        cards.push({
-          tier: "矿工优选 · 距 T4 最近未售",
-          tierCls: "badge-accent",
-          lot: t4Pick.lot,
-          islandSlug: "aldanore",
-          price: t4Pick.price,
-          title: "T4 门户最近可用地块",
-          why: `距 T4 洞口仅 ${dT4}m、距主城 ${dCity}m。矿洞刷矿与 T4 深处木门探索往返最短。`
-        });
-      }
-
-      // 4. Closest unclaimed to Catacomb
-      const pfPick = takeBest("aldanore", (l) => dist2(l.x, l.z, pfX, pfZ));
-      if (pfPick) {
-        const dPf = Math.round(dist2(pfPick.lot.x, pfPick.lot.z, pfX, pfZ));
-        cards.push({
-          tier: "刷本优选 · 距苍火墓窟最近未售",
-          tierCls: "badge-catacomb",
-          lot: pfPick.lot,
-          islandSlug: "aldanore",
-          price: pfPick.price,
-          title: "苍火墓窟前哨集结点",
-          why: `距苍火墓窟入口仅 ${dPf}m！适合搭 Thole 7 人语音帐篷组队集结、挂井架招牌，开荒补给最近。`
-        });
-      }
-
-      // 5. Closest unclaimed to Airfield
-      const airPick = takeBest("aldanore", (l) => dist2(l.x, l.z, airX, airZ));
-      if (airPick) {
-        const dAir = Math.round(dist2(airPick.lot.x, airPick.lot.z, airX, airZ));
-        cards.push({
-          tier: "招牌曝光 · 距飞艇场最近未售",
-          tierCls: "badge-accent",
-          lot: airPick.lot,
-          islandSlug: "aldanore",
-          price: airPick.price,
-          title: "飞艇场人流门户",
-          why: `距主岛 ↔ 太阳岛飞艇场（鲸背草坪）仅 ${dAir}m。天然流量口，最适合立苏灯/铁索屏广告招牌或摆摊。`
-        });
-      }
-
-      // 6. Helkanore scarce unclaimed (or explicit sold-out card)
-      const helkaPick = takeBest("helkanore", (l) =>
-        Math.min(
-          dist2(l.x, l.z, helkaT4?.mouth.x ?? -4260, helkaT4?.mouth.z ?? -1340),
-          dist2(l.x, l.z, helkaT2?.mouth.x ?? -4580, helkaT2?.mouth.z ?? -1340)
-        )
-      );
-      if (helkaPick) {
-        const dT4 = Math.round(dist2(helkaPick.lot.x, helkaPick.lot.z, helkaT4?.mouth.x ?? -4260, helkaT4?.mouth.z ?? -1340));
-        cards.push({
-          tier: "高预算 · 冰岛稀缺未售",
-          tierCls: "badge-danger",
-          lot: helkaPick.lot,
-          islandSlug: "helkanore",
-          price: helkaPick.price,
-          title: "冰之地贴近 T4/T2 矿业地标",
-          why: `全岛仅 5 块地，此块距冰岛 T4 约 ${dT4}m。适合高预算建立外岛采矿前哨与长期收藏。`
-        });
-      } else {
-        const hTotal = lm?.byIsland.helkanore?.total ?? lotsSnapshot.islands.helkanore?.length ?? 5;
-        cards.push({
-          tier: "冰之地 · 已售罄",
-          tierCls: "badge-depleted",
-          lot: null,
-          islandSlug: "helkanore",
-          price: null,
-          title: `冰之地 ${hTotal}/${hTotal} 已全部售罄`,
-          why: "冰之地全部地块均已被其他玩家认领，暂不再推荐已售编号。可转看火之石岛（narondo）或主岛优质地块。",
-          soldOutText: "已售罄"
-        });
-      }
-
-      // 7. Tol Lome rare unclaimed (or explicit sold-out card)
-      const tolPick = takeBest("tol-lome", (l) => l.y);
-      if (tolPick) {
-        cards.push({
-          tier: "高预算 · 暮岛绝版未售",
-          tierCls: "badge-danger",
-          lot: tolPick.lot,
-          islandSlug: "tol-lome",
-          price: tolPick.price,
-          title: "暮之岛绝版稀缺藏品",
-          why: "全服仅 2 块绝版小岛地块，实用补给弱，纯粹身份象征与稀缺收藏。"
-        });
-      } else {
-        const tTotal = lm?.byIsland["tol-lome"]?.total ?? lotsSnapshot.islands["tol-lome"]?.length ?? 2;
-        cards.push({
-          tier: "暮之岛 · 已售罄",
-          tierCls: "badge-depleted",
-          lot: null,
-          islandSlug: "tol-lome",
-          price: null,
-          title: `暮之岛 ${tTotal}/${tTotal} 已全部售罄`,
-          why: "全服仅有的 2 块暮之岛地块均已被认领，暂无法购入。",
-          soldOutText: "已售罄"
-        });
-      }
-
-      // 8. Highest elevation unclaimed on Aldanore
-      const peakPick = takeBest("aldanore", (l) => -l.y);
-      if (peakPick) {
-        cards.push({
-          tier: "海景地标 · 主岛最高海拔未售",
-          tierCls: "badge-imminent",
-          lot: peakPick.lot,
-          islandSlug: "aldanore",
-          price: peakPick.price,
-          title: `海拔 ${peakPick.lot.y}m 俯瞰海景位`,
-          why: "当前主岛仍可认领的最高海拔地块，视野开阔，适合建观景台与夜间发光苏灯招牌。"
-        });
-      }
-
-      // 9. Anarnore budget starter
-      const anarPick = takeBest("anarnore", (l) => dist2(l.x, l.z, anar?.harbour.x ?? 2551, anar?.harbour.z ?? 2391));
-      if (anarPick) {
-        const dHarb = Math.round(dist2(anarPick.lot.x, anarPick.lot.z, anar?.harbour.x ?? 2551, anar?.harbour.z ?? 2391));
-        cards.push({
-          tier: "50~99 银 · 太阳岛入门未售",
-          tierCls: "badge-unknown",
-          lot: anarPick.lot,
-          islandSlug: "anarnore",
-          price: anarPick.price,
-          title: "太阳岛港口/镇旁性价比副基地",
-          why: `距太阳岛港口约 ${dHarb}m，交易税仅 6%（比主岛低 3%），适合预算有限或种咖啡的玩家。`
-        });
-      }
-
-      return cards;
+      return buildLandRecommendations({
+        lotsByIsland: lotsSnapshot.islands,
+        getMarket: (lot) => stateStore.getLotMarketEntry(lot as LotEntry),
+        places: {
+          city: { x: cityX, z: cityZ },
+          aldanoreHarbour: { x: harbX, z: harbZ },
+          store,
+          edda,
+          saw,
+          furnace,
+          airfield: { x: airX, z: airZ },
+          catacomb: { x: pfX, z: pfZ },
+          aldanoreMines: minePlaces("aldanore"),
+          anarnoreHarbour: { x: anar?.harbour.x ?? 2632.05, z: anar?.harbour.z ?? 1900.92 },
+          cafe,
+          town: { x: mareta?.area.x ?? 2716.88, z: mareta?.area.z ?? 2050.37 },
+          roast,
+          anarnoreAir: anarAir,
+          helkanoreHarbour: { x: helka?.harbour.x ?? -3893.86, z: helka?.harbour.z ?? -1692.98 },
+          helkanoreMines: minePlaces("helkanore"),
+          narondoHarbour: { x: narondo?.harbour.x ?? -877.48, z: narondo?.harbour.z ?? -3071.17 },
+          narondoMines: minePlaces("narondo")
+        },
+        islandAvailable: lm
+          ? Object.fromEntries(Object.entries(lm.byIsland).map(([slug, stat]) => [slug, stat.available]))
+          : undefined,
+        islandTotal: lm
+          ? Object.fromEntries(Object.entries(lm.byIsland).map(([slug, stat]) => [slug, stat.total]))
+          : undefined
+      }) as DynamicRecCard[];
     }
 
     function renderAll(): void {
@@ -491,7 +349,7 @@ export const landAdvisorModule: AtlasModule = {
 
       // Dynamic Recommendations Grid
       recHeading.textContent = lm
-        ? "动态推荐（已实时过滤全部已认领地块 · 按 L 键购前复核）"
+        ? "动态推荐（按实时未认领与仓库/矿洞/镇子距离重算 · 按 L 键购前复核）"
         : "按预算与玩法精选推荐（等待实时同步后将自动排除已认领地块）";
       recGrid.replaceChildren();
       for (const r of buildRecommendations()) {
@@ -527,6 +385,13 @@ export const landAdvisorModule: AtlasModule = {
             el("strong", { className: "mono", textContent: `${lot.id} · ${r.title}` }),
             el("div", { className: "small mono", style: "font-weight:700;color:var(--accent);", textContent: `参考/实时价：${formatCopperPrice(r.price)} · 海拔 ${lot.y}m` }),
             el("div", { className: "small muted", textContent: r.why }),
+            r.distances && r.distances.length > 0
+              ? el("div", { className: "dist-pills" },
+                  ...r.distances.map((d) =>
+                    el("span", { className: "badge badge-unknown mono", textContent: `${d.label} ${d.meters}m` })
+                  )
+                )
+              : null,
             el("div", { className: "toolbar", style: "margin-top:4px;" },
               el("span", { className: "small mono muted", textContent: `(${coordText})` }),
               el("div", { className: "btn-group" },

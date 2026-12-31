@@ -8,6 +8,7 @@ import { parseWorldStateInput } from "../src/services/parserCore.mjs";
 import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/freshnessCore.mjs";
 import { classifyDynamicVein, countOfficialStages, uncoveredDynamicStatus } from "../src/services/dynamicStageCore.mjs";
 import { collectNearbyPlaces, focusBoundsAroundLot, lotHalfSize } from "../src/services/lotMapCore.mjs";
+import { buildLandRecommendations } from "../src/services/landRecommendCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 import {
   buildTunnelHeat,
@@ -659,4 +660,99 @@ test("lot map helpers size 28m plots and rank nearby landmarks", () => {
   assert.ok(focus.minZ < 794.9 && focus.maxZ > 794.9);
   assert.ok(focus.maxX - focus.minX >= 420);
   assert.ok(focus.maxZ - focus.minZ >= 420);
+});
+
+test("land recommendations skip claimed lots and prefer useful remaining plots", () => {
+  const places = {
+    city: { x: 75.63, z: 1008.95 },
+    aldanoreHarbour: { x: -106.69, z: 1235.67 },
+    store: { x: 224, z: 989 },
+    edda: { x: -104, z: 1051 },
+    saw: { x: 400, z: 969 },
+    furnace: { x: 422, z: 934 },
+    airfield: { x: 820, z: 1180 },
+    catacomb: { x: -415, z: 620 },
+    aldanoreMines: [
+      { id: "aldanore-t1", short: "T1", x: 296, z: -112 },
+      { id: "aldanore-t2", short: "T2", x: 116, z: -568 },
+      { id: "aldanore-t3", short: "T3", x: -668, z: 360 },
+      { id: "aldanore-t4", short: "T4", x: 372, z: 864 }
+    ],
+    anarnoreHarbour: { x: 2632.05, z: 1900.92 },
+    cafe: { x: 2622, z: 1929 },
+    town: { x: 2716.88, z: 2050.37 },
+    roast: { x: 2702, z: 2158 },
+    anarnoreAir: { x: 2812, z: 1960 },
+    helkanoreHarbour: { x: -3893.86, z: -1692.98 },
+    helkanoreMines: [
+      { id: "helkanore-t2", short: "T2", x: -4232, z: -1736 },
+      { id: "helkanore-t4", short: "T4", x: -4288, z: -1524 }
+    ],
+    narondoHarbour: { x: -877.48, z: -3071.17 },
+    narondoMines: [{ id: "narondo-t1", short: "T1", x: -1676, z: -3696 }]
+  };
+
+  const lotsByIsland = {
+    aldanore: [
+      { id: "hub-near-store", x: 430, z: 900, y: 12 },
+      { id: "cheap-near-city", x: 80, z: 980, y: 10 },
+      { id: "cheap-near-t2", x: 100, z: -760, y: 6 },
+      { id: "cheap-far", x: -300, z: -240, y: 15 },
+      { id: "near-t3", x: -740, z: 390, y: 8 },
+      { id: "near-t4-claimed", x: 390, z: 900, y: 8 },
+      { id: "near-catacomb", x: -600, z: 720, y: 8 },
+      { id: "near-air", x: 900, z: 1100, y: 10 },
+      { id: "peak", x: 590, z: -210, y: 56 }
+    ],
+    anarnore: [
+      { id: "anar-near-town", x: 2700, z: 2100, y: 8 },
+      { id: "anar-far", x: 2517, z: 2748, y: 7 }
+    ],
+    helkanore: [{ id: "helka-near-t4", x: -4158, z: -1508, y: 6 }],
+    narondo: [{ id: "naro-near-harbour", x: -1111, z: -3090, y: 6 }],
+    "tol-lome": [{ id: "tol-claimed", x: 2424, z: -2946, y: 7 }]
+  };
+
+  const claimed = new Set(["near-t4-claimed", "cheap-near-city", "tol-claimed"]);
+  const prices = {
+    "hub-near-store": 18000,
+    "cheap-near-city": 8000,
+    "cheap-near-t2": 7600,
+    "cheap-far": 8300,
+    "near-t3": 13300,
+    "near-t4-claimed": 42000,
+    "near-catacomb": 22000,
+    "near-air": 17900,
+    peak: 11800,
+    "anar-near-town": 9000,
+    "anar-far": 10900,
+    "helka-near-t4": 48500,
+    "naro-near-harbour": 25600,
+    "tol-claimed": 50000
+  };
+
+  const cards = buildLandRecommendations({
+    lotsByIsland,
+    getMarket: (lot) => ({ claimed: claimed.has(lot.id), price: prices[lot.id] ?? null }),
+    places,
+    islandAvailable: { helkanore: 1, "tol-lome": 0 },
+    islandTotal: { helkanore: 5, "tol-lome": 2 }
+  });
+
+  const ids = cards.filter((c) => c.lot).map((c) => c.lot.id);
+  assert.equal(new Set(ids).size, ids.length, "recommended lots must be unique");
+  assert.ok(!ids.includes("near-t4-claimed"));
+  assert.ok(!ids.includes("cheap-near-city"));
+  assert.ok(!ids.includes("tol-claimed"));
+
+  const byTier = Object.fromEntries(cards.map((c) => [c.tier, c]));
+  assert.equal(byTier["主岛日常枢纽"].lot.id, "hub-near-store");
+  assert.equal(byTier["1 金以内 · 主岛低预算"].lot.id, "cheap-far");
+  assert.equal(byTier["矿工优选 · 距矿洞最近未售"].lot.id, "near-t3");
+  assert.equal(byTier["刷本优选 · 距苍火墓窟最近未售"].lot.id, "near-catacomb");
+  assert.equal(byTier["太阳岛入门 · 当前最近未售"].lot.id, "anar-near-town");
+  assert.equal(byTier["高预算 · 冰岛稀缺未售"].lot.id, "helka-near-t4");
+  assert.equal(byTier["火之石 · 低税率矿业中转"].lot.id, "naro-near-harbour");
+  assert.equal(byTier["海景地标 · 主岛最高海拔未售"].lot.id, "peak");
+  assert.equal(byTier["暮之岛 · 已售罄"].lot, null);
 });

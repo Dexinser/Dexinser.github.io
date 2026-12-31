@@ -1,6 +1,6 @@
 {
-  "syncedAt": 1798691771975,
-  "serverNow": 1798691771.974614,
+  "syncedAt": 1798692134514,
+  "serverNow": 1798692134.514083,
   "mineMode": "dynamic-v0126",
   "mineCount": 0,
   "coveredTunnels": [
@@ -32,7 +32,7 @@
         "yaw": 0.74,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp8",
@@ -43,7 +43,7 @@
         "yaw": 0.65,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp10",
@@ -65,7 +65,7 @@
         "yaw": -2.41,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp21",
@@ -76,7 +76,7 @@
         "yaw": 0.6,
         "depleted": true,
         "depletedRaw": null,
-        "stage": "bare"
+        "stage": "soon"
       },
       {
         "id": "anarnore-t2-vp23",
@@ -139,11 +139,11 @@
     "total": 10,
     "active": 0,
     "depleted": 10,
-    "soon": 1,
+    "soon": 5,
     "tunnelsCovered": 1,
     "byStage": {
-      "bare": 8,
-      "soon": 1,
+      "soon": 5,
+      "bare": 4,
       "fresh": 1
     }
   },
@@ -612,16 +612,16 @@
       },
       "laiquahresta": {
         "total": 1,
-        "anchored": 1,
-        "sailing": 0,
+        "anchored": 0,
+        "sailing": 1,
         "byType": {
           "tenma": 1
         }
       },
       "helkanore": {
         "total": 6,
-        "anchored": 5,
-        "sailing": 1,
+        "anchored": 6,
+        "sailing": 0,
         "byType": {
           "tenma": 5,
           "vesper": 1

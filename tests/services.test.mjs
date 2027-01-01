@@ -9,6 +9,7 @@ import { classifyVeinStatus, shouldOverwriteVeinEntry } from "../src/services/fr
 import { classifyDynamicVein, countOfficialStages, uncoveredDynamicStatus } from "../src/services/dynamicStageCore.mjs";
 import { collectNearbyPlaces, focusBoundsAroundLot, lotHalfSize } from "../src/services/lotMapCore.mjs";
 import { buildLandRecommendations } from "../src/services/landRecommendCore.mjs";
+import { evaluateCraftArbitrage } from "../src/services/craftProfitCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 import {
   buildTunnelHeat,
@@ -791,4 +792,48 @@ test("fetch-live-state sanitizeWaresData parses object/array shapes and strips A
   assert.ok(!JSON.stringify(fromArr).includes("bob"), "sanitizeWaresData (array) leaked owner");
 
   assert.equal(sanitizeWaresData({ error: "too_far" }), null);
+});
+
+test("evaluateCraftArbitrage computes break-even thresholds, wild hemp mode, and best profit rankings", () => {
+  const paidRes = evaluateCraftArbitrage({
+    productPrices: { lantern: 30, iron_plate: 28, tent: 145 },
+    freeWildHemp: false
+  });
+  const paidById = Object.fromEntries(paidRes.rows.map((r) => [r.id, r]));
+
+  // Lantern: 3 iron (15) + 1 hemp (6) = 21 break-even; at 30c -> netGain 9, perIronIngot (30-6)/3 = 8
+  assert.equal(paidById.lantern.breakEvenPrice, 21);
+  assert.equal(paidById.lantern.netGain, 9);
+  assert.equal(paidById.lantern.perIronIngot, 8);
+
+  // Pure iron goods (4 iron ingots = 20 break-even)
+  assert.equal(paidById.iron_plate.breakEvenPrice, 20);
+  assert.equal(paidById.iron_chain.breakEvenPrice, 20);
+  assert.equal(paidById.iron_sign.breakEvenPrice, 20);
+  assert.equal(paidById.iron_plate.netGain, 8);
+  assert.equal(paidById.iron_plate.perIronIngot, 7);
+
+  // Tent: 5 iron (25) + 18 hemp (108) + 2 log (2) = 135 break-even; at 145c -> netGain 10, perIronIngot (145-110)/5 = 7
+  assert.equal(paidById.tent.breakEvenPrice, 135);
+  assert.equal(paidById.tent.netGain, 10);
+  assert.equal(paidById.tent.perIronIngot, 7);
+
+  // Best rankings in paid mode: tent has highest netGain (10), lantern has highest perIronIngot (8)
+  assert.equal(paidRes.bestNetGainId, "tent");
+  assert.equal(paidRes.bestPerIronId, "lantern");
+  assert.equal(paidRes.rows[0].id, "tent");
+
+  // Wild hemp mode (hemp = 0)
+  const wildRes = evaluateCraftArbitrage({
+    productPrices: { lantern: 30, iron_plate: 28, tent: 145 },
+    freeWildHemp: true
+  });
+  const wildById = Object.fromEntries(wildRes.rows.map((r) => [r.id, r]));
+  assert.equal(wildById.lantern.breakEvenPrice, 15);
+  assert.equal(wildById.lantern.netGain, 15);
+  assert.equal(wildById.lantern.perIronIngot, 10);
+  assert.equal(wildById.tent.breakEvenPrice, 27);
+  assert.equal(wildById.tent.netGain, 118);
+  assert.equal(wildRes.bestNetGainId, "tent");
+  assert.equal(wildRes.bestPerIronId, "tent");
 });

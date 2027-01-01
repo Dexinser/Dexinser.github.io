@@ -333,10 +333,22 @@ export interface ShopServiceData {
   shops: Record<string, ShopSummary>;
 }
 
+export interface WaresItemQuote {
+  buy: number | null;
+  sell: number | null;
+  stock: number | null;
+}
+
+export interface WaresServiceData {
+  items: Record<string, WaresItemQuote>;
+  rawCount: number;
+}
+
 export interface WorldServices {
   ferry: FerryServiceData | null;
   airship: AirshipServiceData | null;
   shop: ShopServiceData | null;
+  wares?: WaresServiceData | null;
 }
 
 export type MineMode = "legacy" | "dynamic-v0126";

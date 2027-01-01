@@ -1,6 +1,12 @@
 import { ADA_ITEMS, ECONOMY_RULES, MONEY_ROUTES, type AdaCategory } from "../data/economyData";
+import {
+  CRAFT_RECIPES,
+  DEFAULT_BASE_PRICES,
+  evaluateCraftArbitrage
+} from "../services/craftProfitCore.mjs";
+import type { CraftArbitrageRow, CraftBasePrices } from "../services/craftProfitCore";
 import { stateStore } from "../services/stateStore";
-import type { AtlasModule } from "../types/world";
+import type { AtlasModule, WaresItemQuote } from "../types/world";
 import { el, fmtClock, fmtRelativeAgo } from "../utils/dom";
 
 const SHOP_NAMES: Record<string, string> = {
@@ -14,11 +20,58 @@ const SHOP_ITEM_NAMES: Record<string, string> = {
 };
 
 const CUSTOM_PRICES_KEY = "v2ex_world_atlas_custom_prices_v1";
+const DAILY_ADA_PRICES_KEY = "v2ex_world_atlas_daily_ada_prices_v1";
 
 interface CustomPriceOverride {
   priceText?: string;
   adaPrice?: number | null;
   note?: string;
+}
+
+interface DailyAdaPriceState {
+  basePrices: Partial<CraftBasePrices>;
+  productPrices: Record<string, number | null>;
+  freeWildHemp: boolean;
+}
+
+function loadDailyAdaPrices(): DailyAdaPriceState {
+  try {
+    const raw = localStorage.getItem(DAILY_ADA_PRICES_KEY);
+    if (!raw) return { basePrices: {}, productPrices: {}, freeWildHemp: true };
+    const parsed = JSON.parse(raw) as Partial<DailyAdaPriceState>;
+    return {
+      basePrices: parsed.basePrices && typeof parsed.basePrices === "object" ? parsed.basePrices : {},
+      productPrices: parsed.productPrices && typeof parsed.productPrices === "object" ? parsed.productPrices : {},
+      freeWildHemp: typeof parsed.freeWildHemp === "boolean" ? parsed.freeWildHemp : true
+    };
+  } catch {
+    return { basePrices: {}, productPrices: {}, freeWildHemp: true };
+  }
+}
+
+function saveDailyAdaPrices(state: DailyAdaPriceState): void {
+  try {
+    localStorage.setItem(DAILY_ADA_PRICES_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+function lookupWaresBuy(items: Record<string, WaresItemQuote> | undefined, keys: string[]): number | null {
+  if (!items) return null;
+  for (const k of keys) {
+    const direct = items[k];
+    if (direct && typeof direct.buy === "number" && Number.isFinite(direct.buy) && direct.buy >= 0) {
+      return direct.buy;
+    }
+    const lower = k.toLowerCase();
+    for (const [ik, quote] of Object.entries(items)) {
+      if (ik.toLowerCase() === lower && quote && typeof quote.buy === "number" && Number.isFinite(quote.buy) && quote.buy >= 0) {
+        return quote.buy;
+      }
+    }
+  }
+  return null;
 }
 
 function loadOverrides(): Record<string, CustomPriceOverride> {
@@ -211,6 +264,370 @@ export const moneyGuideModule: AtlasModule = {
       );
     }
     root.appendChild(rulesStrip);
+
+    // Ada Daily Craft Arbitrage Comparator (Lantern vs Iron Goods vs Tent vs Charcoal)
+    let dailyState = loadDailyAdaPrices();
+    const arbCard = el("div", { className: "card", style: "display:grid;gap:10px;" });
+    const waresSourceBadge = el("span", { className: "badge badge-unknown", textContent: "等待行情" });
+    const waresNoticeEl = el("div", { className: "small muted", style: "padding:8px 10px;border-radius:var(--radius-sm);background:var(--surface-2);" });
+    const arbSummaryStrip = el("div", { className: "telemetry-strip" });
+    const arbTbody = el("tbody");
+
+    const inBaseIron = el("input", { id: "arb-base-iron", className: "input mono", type: "number", min: 0, max: 999, step: "0.5" });
+    const inBaseHemp = el("input", { id: "arb-base-hemp", className: "input mono", type: "number", min: 0, max: 999, step: "0.5" });
+    const inBaseLog = el("input", { id: "arb-base-log", className: "input mono", type: "number", min: 0, max: 999, step: "0.5" });
+
+    const btnWildHempFree = el("button", { type: "button", className: "btn sm" });
+    const btnWildHempPaid = el("button", { type: "button", className: "btn sm" });
+
+    interface ArbRowDom {
+      breakEvenEl: HTMLElement;
+      netGainEl: HTMLElement;
+      perIronEl: HTMLElement;
+      verdictEl: HTMLElement;
+      sourceBadgeEl: HTMLElement;
+      inputEl: HTMLInputElement;
+    }
+    const arbRowDoms = new Map<string, ArbRowDom>();
+
+    function resolveEffectiveInputs(): {
+      basePrices: CraftBasePrices;
+      productPrices: Record<string, number | null>;
+      productSource: Record<string, "manual" | "wares" | "default" | "none">;
+      waresCount: number;
+    } {
+      const wares = stateStore.getWorldServices()?.wares;
+      const wItems = wares?.items;
+      const waresCount = wItems ? Object.keys(wItems).length : 0;
+
+      const waresIron = lookupWaresBuy(wItems, ["iron_ingot", "ironIngot"]);
+      const waresHemp = lookupWaresBuy(wItems, ["hemp", "flax"]);
+      const waresLog = lookupWaresBuy(wItems, ["log", "wood_log"]);
+      const waresCharcoal = lookupWaresBuy(wItems, ["charcoal"]);
+
+      const basePrices: CraftBasePrices = {
+        ironIngot: dailyState.basePrices.ironIngot ?? waresIron ?? DEFAULT_BASE_PRICES.ironIngot,
+        hemp: dailyState.basePrices.hemp ?? waresHemp ?? DEFAULT_BASE_PRICES.hemp,
+        log: dailyState.basePrices.log ?? waresLog ?? DEFAULT_BASE_PRICES.log
+      };
+
+      const productPrices: Record<string, number | null> = {};
+      const productSource: Record<string, "manual" | "wares" | "default" | "none"> = {};
+      for (const r of CRAFT_RECIPES) {
+        if (Object.prototype.hasOwnProperty.call(dailyState.productPrices, r.id)) {
+          const manualVal = dailyState.productPrices[r.id];
+          productPrices[r.id] = manualVal;
+          productSource[r.id] = manualVal !== null ? "manual" : "none";
+          continue;
+        }
+        if (r.id === "charcoal_batch" && waresCharcoal !== null) {
+          productPrices[r.id] = Math.round(waresCharcoal * 2 * 100) / 100;
+          productSource[r.id] = "wares";
+          continue;
+        }
+        const liveBuy = lookupWaresBuy(wItems, r.waresKeys);
+        if (liveBuy !== null) {
+          productPrices[r.id] = liveBuy;
+          productSource[r.id] = "wares";
+          continue;
+        }
+        if (r.defaultPrice !== null) {
+          productPrices[r.id] = r.defaultPrice;
+          productSource[r.id] = "default";
+          continue;
+        }
+        productPrices[r.id] = null;
+        productSource[r.id] = "none";
+      }
+      return { basePrices, productPrices, productSource, waresCount };
+    }
+
+    function renderArbWaresStatus(waresCount: number): void {
+      if (waresCount > 0) {
+        waresSourceBadge.className = "badge badge-ready mono";
+        waresSourceBadge.textContent = `已接入 /world/wares（${waresCount} 项）`;
+        waresNoticeEl.textContent = "已自动读取 /world/wares 艾达实时收购价作为默认值；也可直接改写任意格子的今日收价（本地自动保存，优先于自动值）。";
+      } else {
+        waresSourceBadge.className = "badge badge-imminent";
+        waresSourceBadge.textContent = "手动填入 / 等待同步";
+        waresNoticeEl.textContent = "当前游戏标签页在线时服务端会返回 409 elsewhere 暂停自动抓取 /world/wares；关掉游戏页后下次 6 分钟同步会自动填入。现在可直接手动输入艾达今日收购价，本地自动保存！";
+      }
+    }
+
+    function renderVerdictBadges(container: HTMLElement, row: CraftArbitrageRow, bestNetGainId: string | null, bestPerIronId: string | null): void {
+      container.replaceChildren();
+      if (row.productPrice === null || row.netGain === null) {
+        container.appendChild(el("span", { className: "badge badge-cooling", textContent: "待填今日价" }));
+        return;
+      }
+      const isBestNet = row.id === bestNetGainId;
+      const isBestIron = row.id === bestPerIronId;
+      if (isBestNet) {
+        container.appendChild(el("span", { className: "badge badge-ready", textContent: "👑 单件净赚最高" }));
+      }
+      if (isBestIron) {
+        container.appendChild(el("span", { className: "badge badge-accent", textContent: "👑 铁锭单价最高" }));
+      }
+      if (!isBestNet && !isBestIron) {
+        if (row.netGain > 0) {
+          container.appendChild(el("span", { className: "badge badge-ready", textContent: "✅ 赚于原料直卖" }));
+        } else if (row.netGain === 0) {
+          container.appendChild(el("span", { className: "badge badge-unknown", textContent: "⚖️ 持平原料直卖" }));
+        } else {
+          container.appendChild(el("span", { className: "badge badge-danger", textContent: "⚠️ 低于原料直卖" }));
+        }
+      }
+    }
+
+    function updateArbCellsInPlace(): void {
+      const { basePrices, productPrices, productSource, waresCount } = resolveEffectiveInputs();
+      renderArbWaresStatus(waresCount);
+      const res = evaluateCraftArbitrage({ basePrices, productPrices, freeWildHemp: dailyState.freeWildHemp });
+      const byId = new Map(res.rows.map((r) => [r.id, r]));
+
+      btnWildHempFree.className = `btn sm${dailyState.freeWildHemp ? " active" : ""}`;
+      btnWildHempFree.textContent = "城中野生麻按 0 铜算（白捡）";
+      btnWildHempPaid.className = `btn sm${!dailyState.freeWildHemp ? " active" : ""}`;
+      btnWildHempPaid.textContent = `按艾达收价算机会成本（${basePrices.hemp} 铜/麻）`;
+
+      // Update summary strip
+      const bestNetRow = res.bestNetGainId ? byId.get(res.bestNetGainId) : null;
+      const bestIronRow = res.bestPerIronId ? byId.get(res.bestPerIronId) : null;
+      const lanternRow = byId.get("lantern");
+      const plateRow = byId.get("iron_plate");
+      arbSummaryStrip.replaceChildren(
+        el("div", { className: "metric-card" },
+          el("div", { className: "metric-label", textContent: "👑 单件净赚最高" }),
+          el("div", { className: "mono", style: "font-size:14px;font-weight:700;margin-top:2px;", textContent: bestNetRow ? `${bestNetRow.name}（+${bestNetRow.netGain} 铜）` : "待填今日价" }),
+          el("div", { className: "metric-sub", textContent: bestNetRow ? `收价 ${bestNetRow.productPrice} 铜 · 保本 ${bestNetRow.breakEvenPrice} 铜` : "填入艾达今日收价后自动标出" })
+        ),
+        el("div", { className: "metric-card" },
+          el("div", { className: "metric-label", textContent: "👑 铁锭单价最高" }),
+          el("div", { className: "mono", style: "font-size:14px;font-weight:700;margin-top:2px;", textContent: bestIronRow ? `${bestIronRow.name}（${bestIronRow.perIronIngot} 铜/锭）` : "待填含铁工艺价" }),
+          el("div", { className: "metric-sub", textContent: `直卖铁锭基准 ${basePrices.ironIngot} 铜/锭` })
+        ),
+        el("div", { className: "metric-card" },
+          el("div", { className: "metric-label", textContent: "提灯保本门槛（3铁+1麻）" }),
+          el("div", { className: "mono", style: "font-size:14px;font-weight:700;margin-top:2px;", textContent: `${lanternRow?.breakEvenPrice ?? 15} 铜` }),
+          el("div", { className: "metric-sub", textContent: dailyState.freeWildHemp ? "当前按野生麻 0 铜计算" : `当前按麻 ${basePrices.hemp} 铜计算` })
+        ),
+        el("div", { className: "metric-card" },
+          el("div", { className: "metric-label", textContent: "纯铁件保本门槛（4铁）" }),
+          el("div", { className: "mono", style: "font-size:14px;font-weight:700;margin-top:2px;", textContent: `${plateRow?.breakEvenPrice ?? 20} 铜` }),
+          el("div", { className: "metric-sub", textContent: "铁板 / 铁链 / 铁牌均不耗麻" })
+        )
+      );
+
+      for (const [id, dom] of arbRowDoms.entries()) {
+        const row = byId.get(id);
+        if (!row) continue;
+        dom.breakEvenEl.textContent = `${row.breakEvenPrice} 铜`;
+        if (row.productPrice !== null && row.netGain !== null) {
+          const sign = row.netGain > 0 ? "+" : "";
+          const pct = row.roiPct !== null ? ` (${sign}${row.roiPct}%)` : "";
+          dom.netGainEl.textContent = `${sign}${row.netGain} 铜${pct}`;
+          dom.netGainEl.style.color = row.netGain > 0 ? "var(--ready)" : row.netGain < 0 ? "var(--danger)" : "var(--muted)";
+        } else {
+          dom.netGainEl.textContent = "—";
+          dom.netGainEl.style.color = "var(--muted)";
+        }
+
+        if (row.perIronIngot !== null) {
+          dom.perIronEl.textContent = `${row.perIronIngot} 铜/锭`;
+        } else if (row.perHemp !== null) {
+          dom.perIronEl.textContent = `每麻 ${row.perHemp} 铜`;
+        } else {
+          dom.perIronEl.textContent = "—";
+        }
+
+        renderVerdictBadges(dom.verdictEl, row, res.bestNetGainId, res.bestPerIronId);
+        const src = productSource[id];
+        dom.sourceBadgeEl.textContent = src === "wares" ? "实时" : src === "manual" ? "手动" : src === "default" ? "参考" : "";
+        dom.sourceBadgeEl.hidden = src === "none";
+      }
+    }
+
+    function renderArbTable(): void {
+      const { basePrices, productPrices, productSource, waresCount } = resolveEffectiveInputs();
+      renderArbWaresStatus(waresCount);
+      inBaseIron.value = String(basePrices.ironIngot);
+      inBaseHemp.value = String(basePrices.hemp);
+      inBaseLog.value = String(basePrices.log);
+
+      const res = evaluateCraftArbitrage({ basePrices, productPrices, freeWildHemp: dailyState.freeWildHemp });
+      arbTbody.replaceChildren();
+      arbRowDoms.clear();
+
+      for (const row of res.rows) {
+        const src = productSource[row.id];
+        const priceInput = el("input", {
+          type: "number",
+          className: "input mono",
+          min: 0,
+          max: 9999,
+          step: "0.5",
+          placeholder: `>${row.breakEvenPrice} 铜赚`,
+          value: row.productPrice !== null ? String(row.productPrice) : "",
+          "aria-label": `${row.name} 今日艾达收购价`,
+          style: "inline-size:108px;"
+        });
+        const sourceBadgeEl = el("span", {
+          className: "badge badge-unknown",
+          style: "font-size:11px;",
+          textContent: src === "wares" ? "实时" : src === "manual" ? "手动" : src === "default" ? "参考" : ""
+        });
+        sourceBadgeEl.hidden = src === "none";
+
+        priceInput.addEventListener("input", () => {
+          const rawStr = priceInput.value.trim();
+          if (rawStr === "") {
+            dailyState = { ...dailyState, productPrices: { ...dailyState.productPrices, [row.id]: null } };
+          } else {
+            const num = Number(rawStr);
+            if (Number.isFinite(num) && num >= 0) {
+              dailyState = { ...dailyState, productPrices: { ...dailyState.productPrices, [row.id]: num } };
+            }
+          }
+          saveDailyAdaPrices(dailyState);
+          updateArbCellsInPlace();
+        });
+
+        const breakEvenEl = el("td", { dataset: { label: "保本门槛价" }, className: "mono small", style: "font-weight:700;" });
+        const netGainEl = el("td", { dataset: { label: "单件净赚" }, className: "mono small", style: "font-weight:700;" });
+        const perIronEl = el("td", { dataset: { label: "每块铁锭折合" }, className: "mono small" });
+        const verdictEl = el("div", { className: "btn-group" });
+
+        arbRowDoms.set(row.id, {
+          breakEvenEl,
+          netGainEl,
+          perIronEl,
+          verdictEl,
+          sourceBadgeEl,
+          inputEl: priceInput
+        });
+
+        arbTbody.appendChild(
+          el("tr", null,
+            el("th", null,
+              el("div", { textContent: row.name }),
+              el("div", { className: "small muted", style: "font-weight:400;", textContent: row.note })
+            ),
+            el("td", { dataset: { label: "基础原料折算" }, className: "small mono", textContent: row.formulaText }),
+            breakEvenEl,
+            el("td", { dataset: { label: "今日艾达收价" } },
+              el("div", { style: "display:flex;align-items:center;gap:6px;flex-wrap:wrap;" }, priceInput, sourceBadgeEl)
+            ),
+            netGainEl,
+            perIronEl,
+            el("td", { dataset: { label: "结论" } }, verdictEl)
+          )
+        );
+      }
+
+      updateArbCellsInPlace();
+    }
+
+    function onBaseInput(key: keyof CraftBasePrices, inp: HTMLInputElement): void {
+      const rawStr = inp.value.trim();
+      const num = Number(rawStr);
+      const nextBase = { ...dailyState.basePrices };
+      if (rawStr !== "" && Number.isFinite(num) && num >= 0) {
+        nextBase[key] = num;
+      } else {
+        delete nextBase[key];
+      }
+      dailyState = { ...dailyState, basePrices: nextBase };
+      saveDailyAdaPrices(dailyState);
+      updateArbCellsInPlace();
+    }
+
+    inBaseIron.addEventListener("input", () => onBaseInput("ironIngot", inBaseIron));
+    inBaseHemp.addEventListener("input", () => onBaseInput("hemp", inBaseHemp));
+    inBaseLog.addEventListener("input", () => onBaseInput("log", inBaseLog));
+
+    btnWildHempFree.addEventListener("click", () => {
+      dailyState = { ...dailyState, freeWildHemp: true };
+      saveDailyAdaPrices(dailyState);
+      renderArbTable();
+    });
+    btnWildHempPaid.addEventListener("click", () => {
+      dailyState = { ...dailyState, freeWildHemp: false };
+      saveDailyAdaPrices(dailyState);
+      renderArbTable();
+    });
+
+    arbCard.appendChild(
+      el("div", { className: "card-header", style: "margin-bottom:0;" },
+        el("div", { className: "btn-group" },
+          el("h2", { className: "card-title", textContent: "⚖️ 艾达今日工艺品套利对比器（提灯 vs 铁板/铁链/铁牌 vs 帐篷 vs 烧炭）" }),
+          waresSourceBadge
+        ),
+        el("div", { className: "btn-group" },
+          el("button", {
+            type: "button",
+            className: "btn sm",
+            textContent: "按净利重排",
+            onclick: () => renderArbTable()
+          }),
+          el("button", {
+            type: "button",
+            className: "btn sm",
+            textContent: "重置价格",
+            onclick: () => {
+              dailyState = { basePrices: {}, productPrices: {}, freeWildHemp: dailyState.freeWildHemp };
+              saveDailyAdaPrices(dailyState);
+              renderArbTable();
+              ctx.showToast("已重置今日艾达收价（恢复 /world/wares 与默认参考价）", "info");
+            }
+          })
+        )
+      )
+    );
+    arbCard.appendChild(waresNoticeEl);
+    arbCard.appendChild(
+      el("div", { className: "toolbar" },
+        el("div", { className: "btn-group" }, btnWildHempFree, btnWildHempPaid),
+        el("div", { className: "btn-group" },
+          el("label", { for: "arb-base-iron", className: "small muted", textContent: "铁锭" }),
+          inBaseIron,
+          el("label", { for: "arb-base-hemp", className: "small muted", textContent: "麻" }),
+          inBaseHemp,
+          el("label", { for: "arb-base-log", className: "small muted", textContent: "原木" }),
+          inBaseLog
+        )
+      )
+    );
+    arbCard.appendChild(arbSummaryStrip);
+    arbCard.appendChild(
+      el("div", { className: "table-wrapper", tabindex: "0", role: "region", "aria-label": "艾达工艺品套利对比表" },
+        el("table", null,
+          el("thead", null,
+            el("tr", null,
+              el("th", { textContent: "工艺品" }),
+              el("th", { textContent: "基础原料折算" }),
+              el("th", { textContent: "保本门槛价" }),
+              el("th", { textContent: "今日艾达收价（可直接输入）" }),
+              el("th", { textContent: "单件净赚" }),
+              el("th", { textContent: "每块铁锭折合" }),
+              el("th", { textContent: "结论徽章" })
+            )
+          ),
+          arbTbody
+        )
+      )
+    );
+    root.appendChild(arbCard);
+
+    function refreshWaresSafe(): void {
+      renderLiveShop();
+      const activeInsideArb = document.activeElement instanceof Node && arbCard.contains(document.activeElement);
+      if (activeInsideArb) {
+        const { waresCount } = resolveEffectiveInputs();
+        renderArbWaresStatus(waresCount);
+      } else {
+        renderArbTable();
+      }
+    }
 
     // Interactive Profit Calculator
     const calcCard = el("div", { className: "card", style: "display:grid;gap:10px;" });
@@ -475,12 +892,13 @@ export const moneyGuideModule: AtlasModule = {
     }
 
     renderLiveShop();
+    renderArbTable();
     updateCalc();
     renderTable();
 
     return {
-      onStateChange: renderLiveShop,
-      onShow: renderLiveShop
+      onStateChange: refreshWaresSafe,
+      onShow: refreshWaresSafe
     };
   }
 };

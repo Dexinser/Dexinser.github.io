@@ -17,6 +17,7 @@ import {
   sanitizeFerryData,
   sanitizeLotsData,
   sanitizeShopData,
+  sanitizeWaresData,
   summarizeBoats,
   summarizeSchema,
   summarizeStructures,
@@ -755,4 +756,39 @@ test("land recommendations skip claimed lots and prefer useful remaining plots",
   assert.equal(byTier["火之石 · 低税率矿业中转"].lot.id, "naro-near-harbour");
   assert.equal(byTier["海景地标 · 主岛最高海拔未售"].lot.id, "peak");
   assert.equal(byTier["暮之岛 · 已售罄"].lot, null);
+});
+
+test("fetch-live-state sanitizeWaresData parses object/array shapes and strips ALL PII", () => {
+  const fromMap = sanitizeWaresData({
+    money: { balance: 99999 },
+    bag: [{ item: "secret_sword" }],
+    owner: "alice_secret",
+    username: "Alice",
+    items: {
+      lantern: { buy: 42, sell: 68, stock: 3, coins: 123 },
+      iron_ingot: { buyPrice: 5, sellPrice: 20, qty: 15 },
+      rubber: { bid: 14, ask: 26, count: 2 }
+    }
+  });
+  assert.equal(fromMap.rawCount, 3);
+  assert.deepEqual(fromMap.items.lantern, { buy: 42, sell: 68, stock: 3 });
+  assert.deepEqual(fromMap.items.iron_ingot, { buy: 5, sell: 20, stock: 15 });
+  assert.deepEqual(fromMap.items.rubber, { buy: 14, sell: 26, stock: 2 });
+  const rawMap = JSON.stringify(fromMap);
+  for (const forbidden of ["money", "balance", "99999", "secret_sword", "alice_secret", "Alice", "coins", "owner", "username", "bag"]) {
+    assert.ok(!rawMap.includes(forbidden), `sanitizeWaresData (map) leaked ${forbidden}`);
+  }
+
+  const fromArr = sanitizeWaresData({
+    wares: [
+      { id: "iron_plate", buy: 24, sell: 40, stock: 1, owner: "bob" },
+      { item: "guestbook", buy: 18, price: 32 }
+    ]
+  });
+  assert.equal(fromArr.rawCount, 2);
+  assert.deepEqual(fromArr.items.iron_plate, { buy: 24, sell: 40, stock: 1 });
+  assert.deepEqual(fromArr.items.guestbook, { buy: 18, sell: 32, stock: null });
+  assert.ok(!JSON.stringify(fromArr).includes("bob"), "sanitizeWaresData (array) leaked owner");
+
+  assert.equal(sanitizeWaresData({ error: "too_far" }), null);
 });

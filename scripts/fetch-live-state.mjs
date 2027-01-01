@@ -195,6 +195,120 @@ export function sanitizeShopData(shopRaw) {
   };
 }
 
+/**
+ * Strict zero-PII allowlist sanitizer for GET /world/wares.
+ * Extracts ONLY item buy/sell/stock numbers. NEVER persists money, balance, coins,
+ * passage, owner, username, member, bag, or inventory fields.
+ */
+export function sanitizeWaresData(waresRaw) {
+  if (!waresRaw || typeof waresRaw !== "object") return null;
+  const items = {};
+  const ensureItem = (rawKey) => {
+    const id = String(rawKey).trim();
+    if (!id) return null;
+    if (!items[id]) items[id] = { buy: null, sell: null, stock: null };
+    return items[id];
+  };
+  const toNum = (v) => {
+    if (typeof v === "number" && Number.isFinite(v) && v >= 0) return v;
+    if (typeof v === "string" && v.trim() !== "") {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0) return n;
+    }
+    return null;
+  };
+  const ingestEntry = (key, val) => {
+    const rec = ensureItem(key);
+    if (!rec) return;
+    if (typeof val === "number" || typeof val === "string") {
+      const n = toNum(val);
+      if (n !== null && rec.buy === null) rec.buy = n;
+      return;
+    }
+    if (!val || typeof val !== "object" || Array.isArray(val)) return;
+    const buy = toNum(val.buy ?? val.buyPrice ?? val.buy_price ?? val.bid ?? val.adaBuy ?? val.ada_buy);
+    const sell = toNum(val.sell ?? val.sellPrice ?? val.sell_price ?? val.ask ?? val.price ?? val.cost);
+    const stock = toNum(val.stock ?? val.qty ?? val.count ?? val.amount ?? val.available);
+    if (buy !== null) rec.buy = buy;
+    if (sell !== null) rec.sell = sell;
+    if (stock !== null) rec.stock = stock;
+  };
+
+  const ingestCollection = (col, forcedField = null) => {
+    if (!col || typeof col !== "object") return;
+    if (Array.isArray(col)) {
+      for (const el of col) {
+        if (!el || typeof el !== "object") continue;
+        const id = el.id ?? el.item ?? el.key ?? el.code ?? el.name;
+        if (!id || typeof id === "object") continue;
+        if (forcedField) {
+          const rec = ensureItem(id);
+          const n = toNum(el[forcedField] ?? el.price ?? el.value ?? el.amount);
+          if (rec && n !== null) rec[forcedField] = n;
+        } else {
+          ingestEntry(id, el);
+        }
+      }
+      return;
+    }
+    for (const [k, v] of Object.entries(col)) {
+      if (forcedField) {
+        const rec = ensureItem(k);
+        const n = v && typeof v === "object" ? toNum(v[forcedField] ?? v.price ?? v.value) : toNum(v);
+        if (rec && n !== null) rec[forcedField] = n;
+      } else {
+        ingestEntry(k, v);
+      }
+    }
+  };
+
+  // Probe standard container keys
+  let foundContainer = false;
+  if (waresRaw.items && typeof waresRaw.items === "object") {
+    ingestCollection(waresRaw.items);
+    foundContainer = true;
+  }
+  if (waresRaw.wares && typeof waresRaw.wares === "object") {
+    ingestCollection(waresRaw.wares);
+    foundContainer = true;
+  }
+  if (waresRaw.prices && typeof waresRaw.prices === "object") {
+    ingestCollection(waresRaw.prices);
+    foundContainer = true;
+  }
+  if (waresRaw.buy && typeof waresRaw.buy === "object") {
+    ingestCollection(waresRaw.buy, "buy");
+    foundContainer = true;
+  }
+  if (waresRaw.sell && typeof waresRaw.sell === "object") {
+    ingestCollection(waresRaw.sell, "sell");
+    foundContainer = true;
+  }
+
+  // Fallback if top-level itself is an array or map of items
+  if (!foundContainer) {
+    if (Array.isArray(waresRaw)) {
+      ingestCollection(waresRaw);
+    } else {
+      for (const [k, v] of Object.entries(waresRaw)) {
+        if (SENSITIVE_KEY_RE.test(k) || /^(bag|inventory|money|passage|error|message|ok|now|day|hour)$/i.test(k)) continue;
+        if (v && typeof v === "object" && !Array.isArray(v)) {
+          const buy = toNum(v.buy ?? v.buyPrice ?? v.bid ?? v.adaBuy);
+          const sell = toNum(v.sell ?? v.sellPrice ?? v.ask ?? v.price);
+          const stock = toNum(v.stock ?? v.qty ?? v.count);
+          if (buy !== null || sell !== null || stock !== null) {
+            ingestEntry(k, v);
+          }
+        }
+      }
+    }
+  }
+
+  const rawCount = Object.keys(items).length;
+  if (rawCount === 0) return null;
+  return { items, rawCount };
+}
+
 export function classifyBoatIsland(x, z) {
   if (typeof x !== "number" || typeof z !== "number" || !Number.isFinite(x) || !Number.isFinite(z)) {
     return "open-sea";
@@ -861,10 +975,11 @@ async function fetchJsonOptional(endpoint, cookie) {
 }
 
 async function fetchWorldServices(cookie, fallback) {
-  const prev = fallback && typeof fallback === "object" ? fallback : { ferry: null, airship: null, shop: null };
+  const prev = fallback && typeof fallback === "object" ? fallback : { ferry: null, airship: null, shop: null, wares: null };
   let ferry = prev.ferry ?? null;
   let airship = prev.airship ?? null;
   let shop = prev.shop ?? null;
+  let wares = prev.wares ?? null;
 
   try {
     const [ferryStatic, ferryIsland1] = await Promise.all([
@@ -891,13 +1006,31 @@ async function fetchWorldServices(cookie, fallback) {
 
   try {
     const shopRaw = await fetchJsonOptional("/world/shop", cookie);
+    try {
+      console.log("[SHOP_SCHEMA]", JSON.stringify(summarizeSchema(shopRaw)));
+    } catch {
+      // Non-fatal schema probe
+    }
     const cleaned = sanitizeShopData(shopRaw);
     if (cleaned) shop = cleaned;
   } catch (err) {
     console.warn(`[WARN] shop sync skipped: ${err instanceof Error ? err.message : String(err)}`);
   }
 
-  return { ferry, airship, shop };
+  try {
+    const waresRaw = await fetchJsonOptional("/world/wares", cookie);
+    try {
+      console.log("[WARES_SCHEMA]", JSON.stringify(summarizeSchema(waresRaw)));
+    } catch {
+      // Non-fatal schema probe
+    }
+    const cleaned = sanitizeWaresData(waresRaw);
+    if (cleaned) wares = cleaned;
+  } catch (err) {
+    console.warn(`[WARN] wares sync skipped: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  return { ferry, airship, shop, wares };
 }
 
 async function fetchLotsMarket(cookie, prevLotMarket) {
@@ -948,12 +1081,18 @@ function stableOreFingerprint(obj) {
       (dynVeins[tid] || []).map((v) => `${v.id}:${v.depleted ? 1 : 0}:${v.stage ?? ""}`)
     ]);
   const ss = obj?.structureSummary;
+  const waresItems = obj?.worldServices?.wares?.items || {};
+  const waresDigest = Object.keys(waresItems)
+    .sort()
+    .map((k) => [k, waresItems[k]?.buy ?? null, waresItems[k]?.sell ?? null]);
   return JSON.stringify({
     ore: keys.map((k) => [k, ore[k]?.respawnAt ?? ore[k]?.depletedAt ?? ore[k]]),
     gold: obj?.gold || {},
     boats: obj?.boatSummary?.total ?? 0,
     airshipWeather: obj?.worldServices?.airship?.weatherStatus ?? null,
     shopSold,
+    waresCount: obj?.worldServices?.wares?.rawCount ?? 0,
+    waresDigest,
     dynamicVeinStats: obj?.dynamicVeinStats ?? null,
     dynDigest,
     structures: ss ? [ss.signs, ss.tents, ss.billboards, ss.hearths ?? 0] : null,

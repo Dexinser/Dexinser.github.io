@@ -39984,7 +39984,7 @@
   "syncHealth": {
     "ok": false,
     "code": "409_elsewhere",
-    "checkedAt": 1798885062931,
+    "checkedAt": 1798885426266,
     "message": "账号当前在游戏页面在线或旧 Cookie 会话已被顶掉（HTTP 409 elsewhere），云端矿脉抓取暂时跳过；可在页面点「手动粘贴最新」或关闭游戏页/更新 V2EX_WORLD_COOKIE"
   }
 }

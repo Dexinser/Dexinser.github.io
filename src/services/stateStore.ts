@@ -12,6 +12,7 @@ import type {
   MineMode,
   ParsedStateReport,
   StructureSummary,
+  SyncHealth,
   SyncMeta,
   TunnelHeatStat,
   OfficialStageKind,
@@ -43,6 +44,7 @@ export interface WorldTelemetry {
   boatSummary: BoatSummary | null;
   worldServices: WorldServices | null;
   lotMarket: LotMarketData | null;
+  syncHealth: SyncHealth | null;
 }
 
 const DEFAULT_TELEMETRY: WorldTelemetry = {
@@ -55,7 +57,8 @@ const DEFAULT_TELEMETRY: WorldTelemetry = {
   tunnelHeat: {},
   boatSummary: null,
   worldServices: null,
-  lotMarket: null
+  lotMarket: null,
+  syncHealth: null
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -134,6 +137,7 @@ export interface RemoteSnapshotPayload {
   boatSummary?: BoatSummary | null;
   worldServices?: WorldServices | null;
   lotMarket?: LotMarketData | null;
+  syncHealth?: SyncHealth | null;
   [key: string]: unknown;
 }
 
@@ -192,6 +196,8 @@ class StateStore {
   private alerted90 = new Set<string>();
   private alerted15 = new Set<string>();
   private alertedGold = new Set<string>();
+  private alertedDynamicSoon = new Set<string>();
+  private alertedDynamicReady = new Set<string>();
 
   constructor() {
     const rawEntries = readStorage<Record<string, VeinRuntimeEntry>>(STATE_KEY, {});
@@ -270,6 +276,27 @@ class StateStore {
 
     const effectiveNow = snapTimeMs > 0 ? snapTimeMs : Date.now();
     if (!force && !resetLocal && snapTimeMs > 0 && snapTimeMs <= (this.meta.lastSyncAt ?? 0)) {
+      let healthOrServicesUpdated = false;
+      if ("syncHealth" in snap && snap.syncHealth !== undefined) {
+        const prevHealth = this.telemetry.syncHealth;
+        const nextHealth = snap.syncHealth ?? null;
+        if ((prevHealth?.code ?? null) !== (nextHealth?.code ?? null) || (nextHealth?.checkedAt ?? 0) > (prevHealth?.checkedAt ?? 0)) {
+          this.telemetry.syncHealth = nextHealth;
+          healthOrServicesUpdated = true;
+        }
+      }
+      if (healthOrServicesUpdated) {
+        if (snap.worldServices && typeof snap.worldServices === "object") {
+          this.telemetry.worldServices = snap.worldServices;
+        }
+        if ("lotMarket" in snap && snap.lotMarket !== undefined) {
+          this.telemetry.lotMarket = snap.lotMarket ?? null;
+          this.rebuildClaimedLotsIndex();
+        }
+        writeStorage(TELEMETRY_KEY, this.telemetry);
+        this.emit();
+        return { updated: true, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report: null };
+      }
       return { updated: false, appliedCount: 0, skippedOlderCount: 0, syncedAt: effectiveNow, report: null };
     }
 
@@ -336,9 +363,11 @@ class StateStore {
         this.telemetry.mineMode = nextMode;
         telemetryChanged = true;
       }
+      let receivedDynamicVeins = false;
       if (snap.dynamicVeins && typeof snap.dynamicVeins === "object") {
         this.telemetry.dynamicVeins = snap.dynamicVeins;
         this.rebuildDynamicVeinIndex();
+        receivedDynamicVeins = true;
         telemetryChanged = true;
       }
       if ("dynamicVeinStats" in snap && snap.dynamicVeinStats !== undefined) {
@@ -376,8 +405,15 @@ class StateStore {
         this.rebuildClaimedLotsIndex();
         telemetryChanged = true;
       }
+      if ("syncHealth" in snap && snap.syncHealth !== undefined) {
+        this.telemetry.syncHealth = snap.syncHealth ?? null;
+        telemetryChanged = true;
+      }
       if (telemetryChanged) {
         writeStorage(TELEMETRY_KEY, this.telemetry);
+      }
+      if (receivedDynamicVeins) {
+        this.notifyDynamicVeins();
       }
     }
 
@@ -573,6 +609,10 @@ class StateStore {
 
   getStructureSummary(): StructureSummary | null {
     return this.telemetry.structureSummary;
+  }
+
+  getSyncHealth(): SyncHealth | null {
+    return this.telemetry.syncHealth ?? null;
   }
 
   getDynamicVeinById(id: string): DynamicVeinEntry | null {
@@ -869,7 +909,193 @@ class StateStore {
     this.emit();
   }
 
+  private notifyDynamicVeins(): void {
+    const currentSoon = new Set<string>();
+    const currentReady = new Set<string>();
+    for (const dv of this.dynamicVeinById.values()) {
+      if (dv.depleted === true && String(dv.stage ?? "").toLowerCase() === "soon") {
+        currentSoon.add(dv.id);
+      } else if (dv.depleted === false) {
+        currentReady.add(dv.id);
+      }
+    }
+    for (const prevId of Array.from(this.alertedDynamicSoon)) {
+      if (!currentSoon.has(prevId)) this.alertedDynamicSoon.delete(prevId);
+    }
+    for (const prevId of Array.from(this.alertedDynamicReady)) {
+      if (!currentReady.has(prevId)) this.alertedDynamicReady.delete(prevId);
+    }
+
+    const wantSound = this.settings.soundEnabled;
+    const wantNotify =
+      this.settings.desktopNotifyEnabled &&
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted";
+    if (!wantSound && !wantNotify) return;
+
+    const filterByWatch = this.watchedVeinIds.size > 0;
+    let playedDepart = false;
+    let playedPreAim = false;
+
+    for (const veinId of currentSoon) {
+      if (filterByWatch && !this.watchedVeinIds.has(veinId)) continue;
+      if (this.alertedDynamicSoon.has(veinId)) continue;
+      this.alertedDynamicSoon.add(veinId);
+      const v = this.getEffectiveVeinById(veinId);
+      const label = v ? `${v.islandSlug} · ${v.label}` : veinId;
+      if (wantSound && !playedDepart) {
+        playDepartAlert();
+        playedDepart = true;
+      }
+      if (wantNotify) {
+        try {
+          new Notification(`即将复原 (soon) · ${label}`, {
+            body: "官方动态阶段已进入 soon，可准备进洞抢矿。",
+            tag: `v2ex-dyn-soon-${veinId}`
+          });
+        } catch {
+          // Ignore notification errors
+        }
+      }
+    }
+
+    for (const veinId of currentReady) {
+      if (filterByWatch && !this.watchedVeinIds.has(veinId)) continue;
+      if (this.alertedDynamicReady.has(veinId)) continue;
+      this.alertedDynamicReady.add(veinId);
+      const v = this.getEffectiveVeinById(veinId);
+      const label = v ? `${v.islandSlug} · ${v.label}` : veinId;
+      if (wantSound && !playedPreAim) {
+        playPreAimAlert();
+        playedPreAim = true;
+      }
+      if (wantNotify) {
+        try {
+          new Notification(`发现可采矿脉！· ${label}`, {
+            body: "官方动态阶段显示当前可直接开采！",
+            tag: `v2ex-dyn-ready-${veinId}`
+          });
+        } catch {
+          // Ignore notification errors
+        }
+      }
+    }
+  }
+
+  applyDynamicStatePayload(
+    rawObj: Record<string, unknown>,
+    _coveredTunnels?: string[],
+    mode: "merge" | "replace" = "merge"
+  ): { total: number; active: number; soon: number; depleted: number; tunnelsCovered: number } {
+    const rawVeins = rawObj?.veins;
+    const cleanedIncoming: Record<string, DynamicVeinEntry[]> = {};
+    const round2 = (val: unknown): number => {
+      const n = Number(val);
+      return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
+    };
+
+    if (rawVeins && typeof rawVeins === "object" && !Array.isArray(rawVeins)) {
+      for (const [tunnelId, rawList] of Object.entries(rawVeins as Record<string, unknown>)) {
+        if (!Array.isArray(rawList)) continue;
+        const seen = new Map<string, DynamicVeinEntry>();
+        for (const item of rawList) {
+          if (!item || typeof item !== "object") continue;
+          const v = item as Record<string, unknown>;
+          if (typeof v.id !== "string" || !v.id.trim()) continue;
+          const id = v.id.trim();
+          const isDepleted = Boolean(v.depleted);
+          const depletedRaw = typeof v.depleted === "number" && Number.isFinite(v.depleted) ? v.depleted : null;
+          const stage =
+            (typeof v.stage === "number" && Number.isFinite(v.stage)) || typeof v.stage === "string"
+              ? v.stage
+              : null;
+          seen.set(id, {
+            id,
+            tunnelId,
+            x: round2(v.x),
+            y: round2(v.y),
+            z: round2(v.z),
+            yaw: round2(v.yaw),
+            depleted: isDepleted,
+            depletedRaw,
+            stage
+          });
+        }
+        const list = Array.from(seen.values());
+        if (list.length > 0) {
+          cleanedIncoming[tunnelId] = list;
+        }
+      }
+    }
+
+    const mergedVeins: Record<string, DynamicVeinEntry[]> =
+      mode === "replace"
+        ? cleanedIncoming
+        : { ...this.telemetry.dynamicVeins, ...cleanedIncoming };
+
+    const byStage: Record<string, number> = {};
+    let total = 0;
+    let active = 0;
+    let depleted = 0;
+    let soon = 0;
+    let tunnelsCovered = 0;
+    for (const list of Object.values(mergedVeins)) {
+      if (!Array.isArray(list) || list.length === 0) continue;
+      tunnelsCovered++;
+      for (const item of list) {
+        total++;
+        if (item.stage !== null && String(item.stage).trim() !== "") {
+          const sk = String(item.stage).trim();
+          byStage[sk] = (byStage[sk] || 0) + 1;
+        }
+        if (item.depleted) {
+          depleted++;
+          if (String(item.stage ?? "").toLowerCase() === "soon") soon++;
+        } else {
+          active++;
+        }
+      }
+    }
+
+    const rawNow = Number(rawObj?.now);
+    const nowMs =
+      Number.isFinite(rawNow) && rawNow > 1e8
+        ? (rawNow >= 1e12 ? Math.round(rawNow) : Math.round(rawNow * 1000))
+        : Date.now();
+
+    this.telemetry.mineMode = "dynamic-v0126";
+    this.telemetry.dynamicVeins = mergedVeins;
+    this.telemetry.dynamicVeinStats = { total, active, depleted, soon, tunnelsCovered, byStage };
+    this.telemetry.syncHealth = {
+      ok: true,
+      code: "manual_paste",
+      checkedAt: Date.now(),
+      message: "已通过手动粘贴同步最新动态矿脉"
+    };
+    if ("gold" in rawObj && rawObj.gold !== undefined) {
+      const nextGold = normalizeGoldMap(rawObj.gold);
+      this.notifyNewGold(nextGold);
+      this.telemetry.gold = nextGold;
+    }
+    this.rebuildDynamicVeinIndex();
+    writeStorage(TELEMETRY_KEY, this.telemetry);
+
+    this.meta = {
+      lastSyncAt: nowMs,
+      lastSource: "state-json",
+      lastSummary: `动态矿脉 · 可采 ${active} / 即将复原 ${soon} / 新矿痕 ${byStage.fresh ?? 0} / 裸岩 ${byStage.bare ?? 0}`,
+      extraSections: this.meta.extraSections
+    };
+    writeStorage(META_KEY, this.meta);
+
+    this.notifyDynamicVeins();
+    this.emit();
+    return { total, active, soon, depleted, tunnelsCovered };
+  }
+
   checkAlerts(now = Date.now()): void {
+    this.notifyDynamicVeins();
+
     const wantSound = this.settings.soundEnabled;
     const wantNotify =
       this.settings.desktopNotifyEnabled &&

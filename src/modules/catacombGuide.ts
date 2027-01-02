@@ -107,7 +107,7 @@ function saveChecks(map: Record<string, boolean>): void {
 export const catacombGuideModule: AtlasModule = {
   id: "catacomb-guide",
   title: "墓窟与Boss",
-  description: "WORLD 0.132.11 苍火墓窟、双 Boss 勘误、双宝箱 8h 倒计时、17 张工作台图纸与版本速查",
+  description: "WORLD 0.134.6 苍火墓窟、双 Boss 勘误、双宝箱 8h 倒计时、17 张工作台图纸与版本速查",
   mount(ctx) {
     const root = el("div", { className: "module-stack" });
     ctx.container.replaceChildren(root);
@@ -466,24 +466,25 @@ export const catacombGuideModule: AtlasModule = {
     renderRecipes();
     root.appendChild(recipeCard);
 
-    // WORLD 0.132.11 Version Highlights Quick Reference
+    // WORLD 0.134.6 Version Highlights Quick Reference
     const features = [
-      { title: "Aldanórë 高轮自行车", tag: "0.132.11", desc: "主岛 12 辆共 4 款各 3 辆（赤轮/绳编/红帆/飞鸿，10~15 铜/15 分钟），支持 Tab 随车储物与最后 2 分钟长按 E 无感续租。" },
+      { title: "武器与工具首次获得展示 & 端详", tag: "0.134.6", desc: "首次入手自动举起展示名称用途；背包/快捷栏选中按 E（手柄 R3）可在火光下自由旋转缩放细看，并对比当前手持属性。" },
+      { title: "V2EX 首页直显集市告示板", tag: "0.134.6", desc: "主站/Edge 桌面首页往下翻即可直看告示板（支持 **加粗** / *斜体*、回复小红旗、自然泛黄效果）；官方介绍站：https://world.v2ex.com/zh/" },
+      { title: "第三人称骑行 & 停车架亮灯", tag: "0.134.6", desc: "高轮自行车新增 3 处石座铁架停车架、夜间亮灯与大/小地图标出；支持第三人称骑行（键鼠 F+滚轮 / 手柄 R3+上下 / 手机按钮，自动避障并记住偏好）。" },
+      { title: "Safari / iOS 定格与浮空修复", tag: "0.134.6", desc: "修复 Safari / iOS / iPadOS 偶发永久定格卡死，以及走出矿洞后停车架浮空问题。" },
+      { title: "给木牌点赞 & 帧率优化", tag: "0.133.3", desc: "支持给他人地块木牌点赞；重点优化锯木厂附近与咖啡岛城区帧率。" },
       { title: "地块留言簿与神秘包裹", tag: "0.132.11", desc: "每块地可立 1 座留言簿，访客手写签名留言并附 1 件礼物包裹；新留言/包裹同步触发游戏聊天栏与 V2EX 站内提醒。" },
-      { title: "Ehtelë 橡胶林割胶", tag: "0.132.11", desc: "工作台造永不磨损「割胶工具」（木料 1 + 铁锭 2 + 麻 1），赴清泉岛泻湖南岸 1 分钟割 1 块生胶，单树休息 1 小时。" },
-      { title: "城中 12 株野生麻", tag: "0.132.11", desc: "Aldanórë 街道/广场/地块外草坪随机长出 12 株野生麻（地图不标记），按 E 无冷却直得麻 + 麻籽，摘后别处重生。" },
-      { title: "海滨商行每日浮动行情", tag: "0.132.11", desc: "橱窗/木架/柜台全量陈列，收购价随游戏日夜每日浮动；新增收购生胶、铁板及提灯/帆布/大梁/铁链/帐篷/木牌/铁牌/留言簿。" },
-      { title: "小地图彻底告别卡顿", tag: "0.132.11", desc: "底层渲染与数据更新优化，开启小地图跑图与航行彻底告别掉帧卡顿。" },
-      { title: "备用通道防落水黑屏修复", tag: "0.126.19", desc: "新增备用通道并修复切图/登岸偶发落水黑屏问题，长途航行与地下进出更稳。" },
-      { title: "响堂剧院、手柄与动态矿脉", tag: "0.126+", desc: "完整支持 Xbox/PS 手柄、Thole 7 人语音帐篷、响堂剧院演出打赏、勋章柜与动态矿脉机制。" }
+      { title: "Ehtelë 橡胶林割胶 & 城中野生麻", tag: "0.132.11", desc: "工作台造永不磨损「割胶工具」（木料 1 + 铁锭 2 + 麻 1）赴清泉岛割生胶；主岛草坪随机长 12 株无冷却野生麻。" },
+      { title: "海滨商行每日浮动行情", tag: "0.132.11", desc: "橱窗/木架/柜台全量陈列，收购价随游戏日夜每日浮动；新增收购生胶、铁板及提灯/帆布/大梁/铁链/帐篷/木牌/铁牌/留言簿。" }
     ];
     const featGrid = el("div", { className: "cards-grid" });
     for (const f of features) {
+      const isLatest = f.tag === "0.134.6" || f.tag === "0.133.3";
       featGrid.appendChild(
         el("div", { className: "card", style: "display:grid;gap:4px;" },
           el("div", { className: "card-header", style: "margin-bottom:0;" },
             el("strong", { textContent: f.title }),
-            el("span", { className: f.tag === "0.132.11" ? "badge badge-ready" : "badge badge-unknown", textContent: f.tag })
+            el("span", { className: isLatest ? "badge badge-ready" : "badge badge-unknown", textContent: f.tag })
           ),
           el("div", { className: "small muted", textContent: f.desc })
         )
@@ -491,7 +492,7 @@ export const catacombGuideModule: AtlasModule = {
     }
     root.appendChild(
       el("div", { style: "display:grid;gap:8px;" },
-        el("h2", { className: "card-title", style: "padding-inline:2px;", textContent: "WORLD 0.132.11 版本重大更新速查" }),
+        el("h2", { className: "card-title", style: "padding-inline:2px;", textContent: "WORLD 0.134.6 版本重大更新速查" }),
         featGrid
       )
     );

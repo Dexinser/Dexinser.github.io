@@ -110,7 +110,7 @@ const TAG_META = {
 export const moneyGuideModule: AtlasModule = {
   id: "money-guide",
   title: "赚钱攻略",
-  description: "WORLD 0.132.11 艾达每日浮动行情、最快赚钱路线与加工收益速算器",
+  description: "WORLD 0.134.6 艾达每日浮动行情、最快赚钱路线与加工收益速算器",
   mount(ctx) {
     const root = el("div", { className: "module-stack" });
     ctx.container.replaceChildren(root);

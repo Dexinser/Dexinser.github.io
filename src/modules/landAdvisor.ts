@@ -120,36 +120,36 @@ export const landAdvisorModule: AtlasModule = {
     const limitCard = el("div", { className: "card", style: "display:grid;gap:8px;" });
     root.appendChild(limitCard);
 
-    // 0.132 Land New Gameplay: Guestbook & Mystery Gift Parcel
+    // 0.132 ~ 0.134 Land New Gameplay: Guestbook, Sign Likes, Disassembly & Market Board
     root.appendChild(
       el("div", { className: "card", style: "display:grid;gap:8px;" },
         el("div", { className: "card-header", style: "margin-bottom:0;" },
           el("div", { className: "btn-group" },
-            el("h2", { className: "card-title", textContent: "📖 0.132 地块新玩法：留言簿与神秘礼物包裹" }),
-            el("span", { className: "badge badge-ready", textContent: "每块地可立 1 座" })
+            el("h2", { className: "card-title", textContent: "📖 0.132 ~ 0.134 地块玩法：留言簿、木牌点赞、无损拆装与告示板" }),
+            el("span", { className: "badge badge-ready", textContent: "0.133.3 / 0.134.6" })
           ),
-          el("span", { className: "small muted", textContent: "任意工作台制作 · 搬迁保留记录" })
+          el("span", { className: "small muted", textContent: "任意工作台制作 · 搬迁/拆装不丢材料" })
         ),
         el("div", { className: "telemetry-strip" },
           el("div", { className: "metric-card" },
-            el("div", { className: "metric-label", textContent: "放置与细节" }),
+            el("div", { className: "metric-label", textContent: "留言簿与神秘包裹（0.132）" }),
             el("strong", { className: "small", textContent: "每块地 1 座 · 搬迁保留" }),
-            el("div", { className: "metric-sub", textContent: "任意工作台制作立于自家地块；下雨自动合门、黄昏提灯自动亮起" })
+            el("div", { className: "metric-sub", textContent: "访客免费手写签名并附 1 件礼物包裹（30 天未拆自动退回），双端新消息提醒" })
           ),
           el("div", { className: "metric-card" },
-            el("div", { className: "metric-label", textContent: "访客免费留言" }),
-            el("strong", { className: "small", textContent: "专属手写笔迹签名" }),
-            el("div", { className: "metric-sub", textContent: "路过访客可免费留下手写体签名与问候" })
+            el("div", { className: "metric-label", textContent: "给木牌点赞（0.133.3）" }),
+            el("strong", { className: "small", textContent: "支持给他人地块木牌点赞" }),
+            el("div", { className: "metric-sub", textContent: "路过创意店铺或精品装饰地块时可顺手点赞互动，提升地标人气" })
           ),
           el("div", { className: "metric-card" },
-            el("div", { className: "metric-label", textContent: "神秘礼物包裹" }),
-            el("strong", { className: "small", textContent: "可附 1 件背包物品" }),
-            el("div", { className: "metric-sub", textContent: "打包放上小架子；未拆前可收回，划掉或满 30 天未拆自动退回" })
+            el("div", { className: "metric-label", textContent: "帐篷与招牌无损拆装（官方确认）" }),
+            el("strong", { className: "small", textContent: "拆回重搭不丢任何材料" }),
+            el("div", { className: "metric-sub", textContent: "帐篷与图片招牌展示架均可拆回重搭且不丢材料，换地或调整朝向零损耗" })
           ),
           el("div", { className: "metric-card" },
-            el("div", { className: "metric-label", textContent: "双端新消息提醒" }),
-            el("strong", { className: "small", textContent: "游戏聊天栏 + V2EX 站内" }),
-            el("div", { className: "metric-sub", textContent: "收到新留言或新包裹时会同时触发游戏聊天栏与 V2EX 站内提醒" })
+            el("div", { className: "metric-label", textContent: "V2EX 首页直看集市告示板（0.134.6）" }),
+            el("strong", { className: "small", textContent: "支持 **加粗** / *斜体* 宣传" }),
+            el("div", { className: "metric-sub", textContent: "主站/Edge 桌面首页往下翻直看告示板，适合发交易与地块开业宣传" })
           )
         )
       )

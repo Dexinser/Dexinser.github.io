@@ -914,6 +914,50 @@ function backfillHeatHistoryFromGit() {
   return history;
 }
 
+export function classifyFetchError(status, text = "") {
+  const trimmed = String(text ?? "").trim();
+  if (status === 409) {
+    let isElsewhere = /"error"\s*:\s*"elsewhere"/i.test(trimmed) || trimmed.toLowerCase().includes("elsewhere");
+    if (!isElsewhere && trimmed.startsWith("{")) {
+      try {
+        const j = JSON.parse(trimmed);
+        if (j && j.error === "elsewhere") isElsewhere = true;
+      } catch {
+        // Ignore parse error
+      }
+    }
+    if (isElsewhere) {
+      return {
+        code: "409_elsewhere",
+        message: "HTTP 409 (elsewhere): 账号当前在游戏页面在线或旧 Cookie 会话已被顶掉"
+      };
+    }
+  }
+  if (status === 403 && trimmed.startsWith("{")) {
+    try {
+      const j = JSON.parse(trimmed);
+      if (j.error === "signin" || j.error === "2fa") {
+        return {
+          code: `403_${j.error}`,
+          message: `HTTP 403 (${j.error}): Cookie 已失效或缺少 A2O（2FA 验证），请重新抓包并更新 GitHub Secret V2EX_WORLD_COOKIE。`
+        };
+      }
+    } catch {
+      // Ignore parse error
+    }
+  }
+  if (status === 403 && (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html") || /cloudflare|cf-challenge/i.test(trimmed))) {
+    return {
+      code: "403_cloudflare",
+      message: "HTTP 403 (Cloudflare 校验): 云端运行环境 IP 触发了 Cloudflare 拦截，请改用 workers/state-relay/（Cloudflare Workers 边缘节点）或本地同步。"
+    };
+  }
+  return {
+    code: `http_${status}`,
+    message: `HTTP ${status} 请求失败: ${trimmed.slice(0, 180)}`
+  };
+}
+
 async function fetchBatch(tunnelList, cookie) {
   const url = `https://edge.v2ex.com/world/state?tunnels=${encodeURIComponent(tunnelList.join(","))}`;
   const res = await fetch(url, {
@@ -928,25 +972,10 @@ async function fetchBatch(tunnelList, cookie) {
 
   const text = await res.text();
   if (!res.ok) {
-    const trimmed = text.trim();
-    if (res.status === 403 && trimmed.startsWith("{")) {
-      try {
-        const j = JSON.parse(trimmed);
-        if (j.error === "signin" || j.error === "2fa") {
-          throw new Error(
-            `HTTP 403 (${j.error}): Cookie 已失效或缺少 A2O（2FA 验证），请重新抓包并更新 GitHub Secret V2EX_WORLD_COOKIE。`
-          );
-        }
-      } catch (e) {
-        if (e.message.startsWith("HTTP 403")) throw e;
-      }
-    }
-    if (res.status === 403 && (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html") || /cloudflare|cf-challenge/i.test(trimmed))) {
-      throw new Error(
-        "HTTP 403 (Cloudflare 校验): 云端运行环境 IP 触发了 Cloudflare 拦截，请改用 workers/state-relay/（Cloudflare Workers 边缘节点）或本地同步。"
-      );
-    }
-    throw new Error(`HTTP ${res.status} 请求失败: ${trimmed.slice(0, 180)}`);
+    const classified = classifyFetchError(res.status, text);
+    const err = new Error(classified.message);
+    err.code = classified.code;
+    throw err;
   }
 
   let data;
@@ -1096,7 +1125,8 @@ function stableOreFingerprint(obj) {
     dynamicVeinStats: obj?.dynamicVeinStats ?? null,
     dynDigest,
     structures: ss ? [ss.signs, ss.tents, ss.billboards, ss.hearths ?? 0] : null,
-    lotsClaimed: obj?.lotMarket?.claimed ?? null
+    lotsClaimed: obj?.lotMarket?.claimed ?? null,
+    syncHealthCode: obj?.syncHealth?.code ?? null
   });
 }
 
@@ -1127,8 +1157,8 @@ async function main() {
     }
   }
 
-  const allOre = {};
-  const allGold = {};
+  let allOre = {};
+  let allGold = {};
   const allBoats = [];
   const allVeinsRaw = {};
   const allSigns = [];
@@ -1138,77 +1168,125 @@ async function main() {
   let probeTopKeys = [];
   let serverNow = null;
   let mineCount = 0;
+  let stateSkipped409 = false;
+  let syncHealth = null;
 
-  for (let i = 0; i < BATCHES.length; i++) {
-    const data = await fetchBatch(BATCHES[i], cookie);
-    if (i === 0 && data && typeof data === "object") {
-      probeTopKeys = Object.keys(data).slice(0, 20);
+  try {
+    for (let i = 0; i < BATCHES.length; i++) {
+      const data = await fetchBatch(BATCHES[i], cookie);
+      if (i === 0 && data && typeof data === "object") {
+        probeTopKeys = Object.keys(data).slice(0, 20);
+      }
+      const ore = data?.ore && typeof data.ore === "object" ? data.ore : {};
+      const gold = data?.gold && typeof data.gold === "object" ? data.gold : {};
+      if (data?.veins && typeof data.veins === "object" && !Array.isArray(data.veins)) {
+        Object.assign(allVeinsRaw, data.veins);
+      }
+      if (Array.isArray(data?.signs)) allSigns.push(...data.signs);
+      if (Array.isArray(data?.tents)) allTents.push(...data.tents);
+      if (Array.isArray(data?.billboards)) allBillboards.push(...data.billboards);
+      if (Array.isArray(data?.hearths)) allHearths.push(...data.hearths);
+      else if (data?.hearths && typeof data.hearths === "object") allHearths.push(...Object.values(data.hearths));
+      if (Array.isArray(data?.mine)) mineCount += data.mine.length;
+      else if (data?.mine && typeof data.mine === "object") mineCount += Object.keys(data.mine).length;
+      Object.assign(allOre, ore);
+      Object.assign(allGold, gold);
+      if (Array.isArray(data?.boats)) {
+        allBoats.push(...data.boats);
+      }
+      if (typeof data?.now === "number" && Number.isFinite(data.now)) {
+        serverNow = data.now;
+      }
+      console.log(
+        `Batch ${i + 1} (${BATCHES[i].length} tunnels): cooling=${Object.keys(ore).length}, dynamicVeinTunnels=${data?.veins && typeof data.veins === "object" ? Object.keys(data.veins).length : 0}, gold=${Object.keys(gold).length}`
+      );
     }
-    const ore = data?.ore && typeof data.ore === "object" ? data.ore : {};
-    const gold = data?.gold && typeof data.gold === "object" ? data.gold : {};
-    if (data?.veins && typeof data.veins === "object" && !Array.isArray(data.veins)) {
-      Object.assign(allVeinsRaw, data.veins);
+  } catch (err) {
+    if (err?.code === "409_elsewhere") {
+      stateSkipped409 = true;
+      console.warn(`[WARN] /world/state skipped (409_elsewhere): ${err.message}`);
+      syncHealth = {
+        ok: false,
+        code: "409_elsewhere",
+        checkedAt: Date.now(),
+        message: "账号当前在游戏页面在线或旧 Cookie 会话已被顶掉（HTTP 409 elsewhere），云端矿脉抓取暂时跳过；可在页面点「手动粘贴最新」或关闭游戏页/更新 V2EX_WORLD_COOKIE"
+      };
+    } else {
+      throw err;
     }
-    if (Array.isArray(data?.signs)) allSigns.push(...data.signs);
-    if (Array.isArray(data?.tents)) allTents.push(...data.tents);
-    if (Array.isArray(data?.billboards)) allBillboards.push(...data.billboards);
-    if (Array.isArray(data?.hearths)) allHearths.push(...data.hearths);
-    else if (data?.hearths && typeof data.hearths === "object") allHearths.push(...Object.values(data.hearths));
-    if (Array.isArray(data?.mine)) mineCount += data.mine.length;
-    else if (data?.mine && typeof data.mine === "object") mineCount += Object.keys(data.mine).length;
-    Object.assign(allOre, ore);
-    Object.assign(allGold, gold);
-    if (Array.isArray(data?.boats)) {
-      allBoats.push(...data.boats);
-    }
-    if (typeof data?.now === "number" && Number.isFinite(data.now)) {
-      serverNow = data.now;
-    }
-    console.log(
-      `Batch ${i + 1} (${BATCHES[i].length} tunnels): cooling=${Object.keys(ore).length}, dynamicVeinTunnels=${data?.veins && typeof data.veins === "object" ? Object.keys(data.veins).length : 0}, gold=${Object.keys(gold).length}`
-    );
   }
 
-  const nowSec = serverNow ?? Date.now() / 1000;
-  const nowMs = Math.round(nowSec * 1000);
-  const { dynamicVeins, dynamicVeinStats } = sanitizeDynamicVeins(allVeinsRaw);
-  const structureSummary = summarizeStructures(allSigns, allTents, allBillboards, allHearths);
-  const mineMode = Object.keys(allOre).length === 0 ? "dynamic-v0126" : "legacy";
+  let nowSec;
+  let nowMs;
+  let dynamicVeins;
+  let dynamicVeinStats;
+  let structureSummary;
+  let mineMode;
+  let heatHistory;
+  let tunnelHeat;
+  let goldHistory;
+  let boatSummary;
 
-  // Compact zero-PII probe log showing ONLY sanitized vein samples and structure counts
-  const sampleVeins = [];
-  for (const list of Object.values(dynamicVeins)) {
-    for (const v of list) {
-      sampleVeins.push(v);
+  if (stateSkipped409) {
+    nowSec = typeof prevState?.serverNow === "number" && Number.isFinite(prevState.serverNow) ? prevState.serverNow : Date.now() / 1000;
+    nowMs = typeof prevState?.syncedAt === "number" && Number.isFinite(prevState.syncedAt) ? prevState.syncedAt : Math.round(nowSec * 1000);
+    mineMode = prevState?.mineMode ?? "dynamic-v0126";
+    mineCount = typeof prevState?.mineCount === "number" && Number.isFinite(prevState.mineCount) ? prevState.mineCount : 0;
+    allOre = prevState?.ore && typeof prevState.ore === "object" ? prevState.ore : {};
+    dynamicVeins = prevState?.dynamicVeins && typeof prevState.dynamicVeins === "object" ? prevState.dynamicVeins : {};
+    dynamicVeinStats = prevState?.dynamicVeinStats ?? { total: 0, active: 0, depleted: 0, soon: 0, tunnelsCovered: 0, byStage: {} };
+    structureSummary = prevState?.structureSummary ?? { signs: 0, tents: 0, billboards: 0, hearths: 0, byIsland: {} };
+    allGold = prevState?.gold && typeof prevState.gold === "object" ? prevState.gold : {};
+    goldHistory = Array.isArray(prevState?.goldHistory) ? prevState.goldHistory : [];
+    heatHistory = prevState?.heatHistory && typeof prevState.heatHistory === "object" ? prevState.heatHistory : {};
+    tunnelHeat = prevState?.tunnelHeat && typeof prevState.tunnelHeat === "object" ? prevState.tunnelHeat : {};
+    boatSummary = prevState?.boatSummary ?? { total: 0, anchored: 0, sailing: 0, byIsland: {} };
+  } else {
+    nowSec = serverNow ?? Date.now() / 1000;
+    nowMs = Math.round(nowSec * 1000);
+    const sanitizedDyn = sanitizeDynamicVeins(allVeinsRaw);
+    dynamicVeins = sanitizedDyn.dynamicVeins;
+    dynamicVeinStats = sanitizedDyn.dynamicVeinStats;
+    structureSummary = summarizeStructures(allSigns, allTents, allBillboards, allHearths);
+    mineMode = Object.keys(allOre).length === 0 ? "dynamic-v0126" : "legacy";
+    syncHealth = { ok: true, code: "ok", checkedAt: nowMs, message: "云端同步正常" };
+
+    // Compact zero-PII probe log showing ONLY sanitized vein samples and structure counts
+    const sampleVeins = [];
+    for (const list of Object.values(dynamicVeins)) {
+      for (const v of list) {
+        sampleVeins.push(v);
+        if (sampleVeins.length >= 2) break;
+      }
       if (sampleVeins.length >= 2) break;
     }
-    if (sampleVeins.length >= 2) break;
-  }
-  console.log(
-    "[VEINS_0126]",
-    JSON.stringify({
-      topKeys: probeTopKeys,
-      veinTunnels: Object.keys(dynamicVeins).length,
-      dynamicVeinStats,
-      sampleVeins,
-      structureSummary: {
-        signs: structureSummary.signs,
-        tents: structureSummary.tents,
-        billboards: structureSummary.billboards,
-        hearths: structureSummary.hearths
-      }
-    })
-  );
+    console.log(
+      "[VEINS_0126]",
+      JSON.stringify({
+        topKeys: probeTopKeys,
+        veinTunnels: Object.keys(dynamicVeins).length,
+        dynamicVeinStats,
+        sampleVeins,
+        structureSummary: {
+          signs: structureSummary.signs,
+          tents: structureSummary.tents,
+          billboards: structureSummary.billboards,
+          hearths: structureSummary.hearths
+        }
+      })
+    );
 
-  let baseHeatHistory = prevState?.heatHistory;
-  if (!baseHeatHistory || typeof baseHeatHistory !== "object" || Object.keys(baseHeatHistory).length === 0) {
-    baseHeatHistory = backfillHeatHistoryFromGit();
-    console.log(`Backfilled heatHistory from git: tunnels=${Object.keys(baseHeatHistory).length}`);
+    let baseHeatHistory = prevState?.heatHistory;
+    if (!baseHeatHistory || typeof baseHeatHistory !== "object" || Object.keys(baseHeatHistory).length === 0) {
+      baseHeatHistory = backfillHeatHistoryFromGit();
+      console.log(`Backfilled heatHistory from git: tunnels=${Object.keys(baseHeatHistory).length}`);
+    }
+    heatHistory = updateHeatHistory(prevState?.ore, allOre, baseHeatHistory);
+    tunnelHeat = buildTunnelHeat(heatHistory);
+    goldHistory = updateGoldHistory(prevState?.goldHistory, allGold, nowMs);
+    boatSummary = summarizeBoats(allBoats);
   }
-  const heatHistory = updateHeatHistory(prevState?.ore, allOre, baseHeatHistory);
-  const tunnelHeat = buildTunnelHeat(heatHistory);
-  const goldHistory = updateGoldHistory(prevState?.goldHistory, allGold, nowMs);
-  const boatSummary = summarizeBoats(allBoats);
+
   const [worldServices, lotMarket] = await Promise.all([
     fetchWorldServices(cookie, prevState?.worldServices),
     fetchLotsMarket(cookie, prevState?.lotMarket)
@@ -1231,7 +1309,8 @@ async function main() {
     tunnelHeat,
     boatSummary,
     worldServices,
-    lotMarket
+    lotMarket,
+    syncHealth
   };
 
   const serialized = JSON.stringify(sanitized, null, 2) + "\n";

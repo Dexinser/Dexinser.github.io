@@ -29,6 +29,7 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   // Default to Batch 1 (6 tunnels <= 8 limit) so clicking immediately returns HTTP 200
   const selectedTunnels = new Set<string>(batch1);
   let lastReport: ParsedStateReport | null = null;
+  let lastDynamicPayload: Record<string, unknown> | null = null;
   let applyMode: "merge" | "replace" = "merge";
   let inferMissingReady = true;
   let allowEmptyInference = false;
@@ -212,12 +213,71 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
 
   function runPreview(): void {
     previewBox.replaceChildren();
+    lastDynamicPayload = null;
     const raw = textarea.value.trim();
     if (!raw) {
       lastReport = null;
       applyBtn.disabled = true;
       previewBox.appendChild(el("div", { className: "small muted", textContent: "等待粘贴 JSON… 解析预览会自动显示在这里。" }));
       return;
+    }
+
+    // Native 0.126+ / 0.134 dynamic `veins` JSON detection before legacy emptyOreWarning
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const rec = parsed as Record<string, unknown>;
+        const rawVeins = rec.veins;
+        if (rawVeins && typeof rawVeins === "object" && !Array.isArray(rawVeins)) {
+          const entries = Object.entries(rawVeins as Record<string, unknown>);
+          let tunnelsCovered = 0;
+          let total = 0;
+          let active = 0;
+          let soon = 0;
+          let depleted = 0;
+          for (const [, list] of entries) {
+            if (!Array.isArray(list) || list.length === 0) continue;
+            let tunnelValid = 0;
+            for (const item of list) {
+              if (!item || typeof item !== "object") continue;
+              const v = item as Record<string, unknown>;
+              if (typeof v.id !== "string" || !v.id.trim()) continue;
+              tunnelValid++;
+              total++;
+              if (v.depleted) {
+                depleted++;
+                if (String(v.stage ?? "").toLowerCase() === "soon") soon++;
+              } else {
+                active++;
+              }
+            }
+            if (tunnelValid > 0) tunnelsCovered++;
+          }
+          if (entries.length > 0 && total > 0) {
+            lastDynamicPayload = rec;
+            lastReport = null;
+            applyBtn.disabled = false;
+            previewBox.appendChild(
+              el("div", { className: "btn-group" },
+                el("span", {
+                  className: "badge badge-ready",
+                  textContent: `已识别 0.126+ 动态 veins 数据：覆盖 ${tunnelsCovered} 洞 · 共 ${total} 脉（可采 ${active} · 即将复原 ${soon} · 枯竭 ${depleted}）`
+                })
+              )
+            );
+            previewBox.appendChild(
+              el("div", {
+                className: "small muted",
+                style: "margin-top:6px;",
+                textContent: "点击下方「确认同步到面板」即可立即更新动态矿脉阶段、金矿雷达与提醒状态（支持分批粘贴合并）。"
+              })
+            );
+            return;
+          }
+        }
+      }
+    } catch {
+      // Fall through to legacy parser error diagnostics
     }
 
     const report = parseWorldStateInput(raw, {
@@ -318,6 +378,15 @@ export function renderSyncDialogContent(opts: SyncDialogOptions): void {
   bodyHost.appendChild(previewBox);
 
   applyBtn.addEventListener("click", () => {
+    if (lastDynamicPayload) {
+      const stats = stateStore.applyDynamicStatePayload(lastDynamicPayload, Array.from(selectedTunnels), applyMode);
+      showToast(
+        `已同步动态矿脉：覆盖 ${stats.tunnelsCovered} 洞 · 共 ${stats.total} 脉（可采 ${stats.active} · 即将复原 ${stats.soon} · 枯竭 ${stats.depleted}）`,
+        "ok"
+      );
+      dialog.close();
+      return;
+    }
     if (!lastReport || lastReport.entries.length === 0) return;
     stateStore.applyParsedReport(lastReport, applyMode, "state-json");
     showToast(

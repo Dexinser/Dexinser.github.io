@@ -13,6 +13,7 @@ import { evaluateCraftArbitrage } from "../src/services/craftProfitCore.mjs";
 import { decodeShareHash, encodeShareHash } from "../src/services/shareCore.mjs";
 import {
   buildTunnelHeat,
+  classifyFetchError,
   sanitizeAirshipData,
   sanitizeDynamicVeins,
   sanitizeFerryData,
@@ -836,4 +837,23 @@ test("evaluateCraftArbitrage computes break-even thresholds, wild hemp mode, and
   assert.equal(wildById.tent.netGain, 118);
   assert.equal(wildRes.bestNetGainId, "tent");
   assert.equal(wildRes.bestPerIronId, "tent");
+});
+
+test("fetch-live-state classifyFetchError identifies 409_elsewhere and 403/500 errors", () => {
+  const e409 = classifyFetchError(409, '{"error":"elsewhere"}');
+  assert.equal(e409.code, "409_elsewhere");
+  assert.ok(e409.message.includes("409"));
+
+  const e403Signin = classifyFetchError(403, '{"error":"signin"}');
+  assert.equal(e403Signin.code, "403_signin");
+
+  const e403TwoFa = classifyFetchError(403, '{"error":"2fa"}');
+  assert.equal(e403TwoFa.code, "403_2fa");
+
+  const e403Cf = classifyFetchError(403, "<!DOCTYPE html><html>Cloudflare cf-challenge</html>");
+  assert.equal(e403Cf.code, "403_cloudflare");
+
+  const e500 = classifyFetchError(500, "Internal Server Error");
+  assert.equal(e500.code, "http_500");
+  assert.ok(e500.message.includes("500"));
 });

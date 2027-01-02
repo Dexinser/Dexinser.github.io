@@ -546,7 +546,7 @@ export const sailingNavModule: AtlasModule = {
       )
     );
 
-    // Card 5: Aldanórë Penny-Farthing Bicycle Rental (0.132.11)
+    // Card 5: Aldanórë Penny-Farthing Bicycle Rental (0.132.11 ~ 0.134.6)
     const bikeModels = [
       { name: "赤轮", style: "轻快迅捷", price: "15 铜 / 15 分钟", cargo: "1 行载货", tone: "badge-danger" },
       { name: "绳编", style: "编织车架", price: "14 铜 / 15 分钟", cargo: "2 行载货", tone: "badge-accent" },
@@ -557,10 +557,10 @@ export const sailingNavModule: AtlasModule = {
       el("div", { className: "card", style: "display:grid;gap:10px;" },
         el("div", { className: "card-header", style: "margin-bottom:0;" },
           el("div", { className: "btn-group" },
-            el("h2", { className: "card-title", textContent: "🚲 Aldanórë 高轮自行车租赁（0.132.11）" }),
-            el("span", { className: "badge badge-ready", textContent: "主岛 12 辆 · 4 款各 3 辆" })
+            el("h2", { className: "card-title", textContent: "🚲 Aldanórë 高轮自行车租赁（0.133.3 / 0.134.6）" }),
+            el("span", { className: "badge badge-ready", textContent: "主岛 12 辆 · 3 处停车架" })
           ),
-          el("span", { className: "small muted", textContent: "15 分钟 / 次 · 城内跑腿与巡采野生麻利器" })
+          el("span", { className: "small muted", textContent: "15 分钟 / 次 · 城内跑腿、运货与巡采野生麻利器" })
         ),
         el("div", { className: "telemetry-strip" },
           ...bikeModels.map((b) =>
@@ -570,14 +570,15 @@ export const sailingNavModule: AtlasModule = {
                 el("span", { className: `badge ${b.tone} mono`, textContent: b.cargo })
               ),
               el("div", { className: "mono", style: "font-size:13.5px;font-weight:700;margin-top:2px;", textContent: b.price }),
-              el("div", { className: "metric-sub", textContent: "主岛租赁点共配 3 辆" })
+              el("div", { className: "metric-sub", textContent: "主岛共配 3 辆" })
             )
           )
         ),
         el("ul", { className: "small muted", style: "margin:0;padding-left:18px;display:grid;gap:4px;" },
-          el("li", null, "骑行与储物：按 E 骑行，按 Tab（手柄 X）打开随车储物格；下坡自动轻刹控速，遇墙、码头或崖边自动稳停。"),
-          el("li", null, "无感续租：租期最后 2 分钟内长按 E（手柄 Y）可原地无感续租，无需回租赁点。"),
-          el("li", null, "到期保留：到期后原地为你专属保留 2 分钟；若不续租，随车货物自动退回背包（背包装不下则打成包袱留在原租赁点）。")
+          el("li", null, "三处专属石座铁架停车架（城里 9 辆立架，另外 3 辆仍在矿洞口）：仓库旁的路口、锯木厂前的草地、渡轮码头的登岸处；看着车按 E 直接在架前朝外出发，附近下车自动立回架上，逾期货物整齐留在架后。"),
+          el("li", null, "夜间亮灯与地图标出（0.133.3 / 0.134.6）：空闲可租车夜晚亮灯，小地图可见，大地图同一停车架 3 辆并排标出。"),
+          el("li", null, "第三人称骑行视角（0.134.6）：键鼠 F 切换 + 滚轮缩放；手柄 R3 切换 + 方向键上下缩放；手机点击地名旁「第三人称」按钮；自动避障并记住偏好。"),
+          el("li", null, "骑行、储物与续租：按 Tab（手柄 X）打开随车储物格；下坡自动轻刹控速，遇墙/码头/崖边自动稳停；租期最后 2 分钟内长按 E（手柄 Y）原地无感续租，到期专属保留 2 分钟。")
         )
       )
     );

@@ -110,6 +110,13 @@ export interface DynamicVeinStats {
   byStage?: Record<string, number>;
 }
 
+export interface SyncHealth {
+  ok: boolean;
+  code: string;
+  checkedAt: number;
+  message: string;
+}
+
 export interface IslandStructureCount {
   signs: number;
   tents: number;

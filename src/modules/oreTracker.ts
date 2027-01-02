@@ -68,6 +68,27 @@ export const oreTrackerModule: AtlasModule = {
     );
     root.appendChild(quickSyncRow);
 
+    // 409 elsewhere Sync Health Diagnostic Banner
+    const syncHealthTitle = el("div", { className: "banner-title", textContent: "云端矿脉抓取暂时跳过（HTTP 409 elsewhere）" });
+    const syncHealthText = el("div", {
+      className: "small muted",
+      textContent: "账号当前在浏览器游戏标签页在线或旧 Cookie 会话已被顶掉，云端暂时保留上次矿脉快照（渡船/飞艇/商行/地块仍继续实时同步）。可点击右侧「手动粘贴最新」，或关闭游戏页 / 更新 GitHub Secret V2EX_WORLD_COOKIE 以恢复每 6 分钟自动同步。"
+    });
+    const syncHealthBanner = el("div", { className: "banner danger", hidden: true },
+      el("div", { className: "toolbar" },
+        el("div", null, syncHealthTitle, syncHealthText),
+        el("div", { className: "btn-group" },
+          el("button", {
+            type: "button",
+            className: "btn sm primary",
+            textContent: "手动粘贴最新（支持 0.134 动态 veins）",
+            onclick: () => ctx.onOpenSyncDialog()
+          })
+        )
+      )
+    );
+    root.appendChild(syncHealthBanner);
+
     // 0.126.15 Dynamic Ore Mode Notice Banner
     const dynamicBannerTitle = el("div", { className: "banner-title", textContent: "已适配 WORLD 0.126.15 动态矿脉机制" });
     const dynamicBannerText = el("div", {
@@ -506,8 +527,14 @@ export const oreTrackerModule: AtlasModule = {
       }
 
       const meta = stateStore.getMeta();
+      const syncHealth = stateStore.getSyncHealth();
+      const is409Elsewhere = syncHealth?.code === "409_elsewhere";
+      syncHealthBanner.hidden = !is409Elsewhere;
+      if (is409Elsewhere && syncHealth?.checkedAt) {
+        syncHealthTitle.textContent = `云端矿脉抓取暂时跳过（HTTP 409 elsewhere · 检测于 ${fmtClock(syncHealth.checkedAt)}）`;
+      }
       const isDynamicMode = stateStore.getMineMode() === "dynamic-v0126";
-      dynamicBanner.hidden = !isDynamicMode;
+      dynamicBanner.hidden = !isDynamicMode || is409Elsewhere;
       if (isDynamicMode) {
         dynamicStatsRow.replaceChildren();
         const dvs = stateStore.getDynamicVeinStats();
